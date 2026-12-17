@@ -16,9 +16,27 @@ dependencies = [
     "alembic>=1.14",
     "openpyxl>=3.1",
     "trimesh>=4",
+    # trimesh собирает контуры сечений (lines_to_path) через scipy.sparse.csgraph:
+    # без него анализ STL падает — «Could not analyze STL for process planning».
+    "scipy>=1.11",
+    "python-multipart>=0.0.20",
+    "pillow>=12",
+    # trimesh section/to_2D (морфология «тело вращения» по сечению;
+    # rtree нужен контурам с внутренними петлями — отверсти травления)
+    "shapely>=2.0",
+    "networkx>=3.0",
+    "rtree>=1.2",
+    # Volumetric Delta Guard: точные булевы объёмы стружки маршрута.
+    # В manifold3d 4 убраны FillRule и circular_segments — движок написан под API 3.x.
+    "manifold3d>=3.5,<4",
+    # Спецификатор numpy у manifold3d (>=1.26.0b1) разрешает pip ставить rc-сборки;
+    # граница отсекает предрелизы и мажор выше проверенного.
+    "numpy<2.6rc0",
 ]
 
 [project.optional-dependencies]
+step = ["cadquery-ocp-novtk==7.9.3.1.1"]
+recognition-pilot = ["quiddity==0.7.0"]
 dev = [
     "ruff>=0.8",
     "black>=24.10",
@@ -34,6 +52,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+"app.domain.presets" = ["*.json"]
 
 [tool.ruff]
 line-length = 88
@@ -59,6 +80,14 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = "trimesh.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "manifold3d.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["OCP.*", "quiddity.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

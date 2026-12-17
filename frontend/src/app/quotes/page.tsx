@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { ProjectSections } from "@/components/navigation/ProjectSections";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -13,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApiError, apiDownload, apiFetch } from "@/lib/api";
+import { CALCULATION_MODE_LABELS, type CalculationMode } from "@/lib/separate-cost";
 import type { Quote, QuoteDetail } from "@/lib/types";
 import { useAuthStore } from "@/stores/auth";
 import { useConstructorStore } from "@/stores/constructor";
@@ -26,7 +29,11 @@ export default function QuotesPage() {
   const hydrateFromRequest = useConstructorStore(
     (s) => s.hydrateFromRequest,
   );
-  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [quotes, setQuotes] = useState<Quote[] | null>(null);
+  const [modeFilter, setModeFilter] = useState<"all" | CalculationMode>("all");
+  const visibleQuotes = (quotes ?? []).filter((quote) =>
+    modeFilter === "all" || (quote.calculation_mode ?? "integral") === modeFilter,
+  );
   const [error, setError] = useState<string | null>(null);
   const [openingId, setOpeningId] = useState<number | null>(null);
 
@@ -59,7 +66,14 @@ export default function QuotesPage() {
     setOpeningId(id);
     try {
       const detail = await apiFetch<QuoteDetail>(`/quotes/${id}`, token);
-      hydrateFromRequest(detail.request, detail.material_id);
+      hydrateFromRequest(
+        detail.request,
+        detail.material_id,
+        detail.baseline,
+        detail.route_declarations,
+        detail.drawing && user ? { userId: user.id, document: detail.drawing } : null,
+      );
+      useConstructorStore.getState().setPartName(detail.name);
       router.push("/constructor");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка открытия");
@@ -99,7 +113,7 @@ function formatDate(iso: string): string {
   return (
     <div className="min-h-screen bg-zinc-50">
       <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <h1 className="text-lg font-semibold">Сохранённые расчёты</h1>
           <div className="flex items-center gap-3 text-sm text-zinc-600">
             <a href="/constructor" className="rounded-md border px-3 py-1.5 hover:bg-zinc-100">
@@ -108,6 +122,7 @@ function formatDate(iso: string): string {
             <span>
               {user?.email} · {user?.role}
             </span>
+            <ProjectSections />
             <Button
               variant="outline"
               size="sm"
@@ -127,30 +142,57 @@ function formatDate(iso: string): string {
             {error}
           </p>
         )}
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <label className="flex items-center gap-2">
+            Режим расчёта
+            <select value={modeFilter} onChange={(event) => setModeFilter(event.target.value as typeof modeFilter)}
+              className="rounded-md border bg-white px-2 py-1.5">
+              <option value="all">Все</option>
+              <option value="integral">{CALCULATION_MODE_LABELS.integral}</option>
+              <option value="separate">{CALCULATION_MODE_LABELS.separate}</option>
+            </select>
+          </label>
+          <p className="text-zinc-600">Календарный план и бронь открываются в отчёте раздельного КП с маршрутом.</p>
+        </div>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Дата</TableHead>
               <TableHead>Название</TableHead>
+              <TableHead>Режим</TableHead>
               <TableHead className="text-right">Партия</TableHead>
-              <TableHead className="text-right">Цена/дет, ₽</TableHead>
-              <TableHead className="text-right">Итого, ₽</TableHead>
+              <TableHead className="text-right">Цена КП/дет., ₽</TableHead>
+              <TableHead className="text-right">КП за партию, ₽</TableHead>
               <TableHead>Автор</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
-            {quotes.map((quote) => (
+            {visibleQuotes.map((quote) => (
               <TableRow key={quote.id}>
                 <TableCell>{formatDate(quote.created_at)}</TableCell>
-                <TableCell className="font-medium">{quote.name}</TableCell>
+                <TableCell className="font-medium">
+                  {quote.name}
+                  {quote.status === "draft" && (
+                    <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800">
+                      Черновик
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell>{CALCULATION_MODE_LABELS[quote.calculation_mode ?? "integral"]}</TableCell>
                 <TableCell className="text-right">{quote.batch_size}</TableCell>
-                <TableCell className="text-right">{quote.price_per_part}</TableCell>
+                <TableCell className="text-right">{quote.price_per_part ?? "—"}</TableCell>
                 <TableCell className="text-right">
-                  {quote.batch_total_price}
+                  {quote.batch_total_price ?? "—"}
                 </TableCell>
                 <TableCell>{quote.author_email}</TableCell>
                 <TableCell className="space-x-2 text-right whitespace-nowrap">
+                  <Link
+                    href={`/quotes/${quote.id}/report`}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    Отчёт
+                  </Link>
                   <Button
                     variant="outline"
                     size="sm"
@@ -187,10 +229,17 @@ function formatDate(iso: string): string {
                 </TableCell>
               </TableRow>
             ))}
-            {quotes.length === 0 && (
+            {visibleQuotes.length === 0 && !error && (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-zinc-500">
-                  Нет сохранённых расчётов — создайте их в конструкторе
+                <TableCell colSpan={8} className="text-center text-zinc-500">
+                  {quotes == null ? "Загрузка расчётов…" : (
+                    <>
+                      {modeFilter === "all"
+                        ? "Журнал пока пуст."
+                        : "Сохранённых КП в выбранном режиме пока нет."}
+                      {" "}<Link href="/constructor" className="text-sky-800 underline underline-offset-2">Открыть конструктор</Link>
+                    </>
+                  )}
                 </TableCell>
               </TableRow>
             )}

@@ -9,9 +9,22 @@ export class ApiError extends Error {
   }
 }
 
+/** Диагностика сбоев для UI (инцидент 2026-11-05: лежачий PG давал 500
+ * на всех auth-эндпоинтах, а фронт писал «Ошибка компиляции SCAD»). */
+export function isServerUnreachable(err: unknown): boolean {
+  if (err instanceof ApiError) return err.status >= 500;
+  // fetch падает TypeError'ом при обрыве сети/DNS; ApiError — нет
+  return err instanceof TypeError;
+}
+
+export const SERVER_UNREACHABLE_MESSAGE =
+  "Сервер недоступен (проверьте, что backend и база данных запущены) — повторите попытку позже";
+
 interface RequestOptions {
   method?: string;
   body?: unknown;
+  /** P1: отмена устаревшего запроса (debounce ползунков не штормит сеть). */
+  signal?: AbortSignal;
 }
 
 export const UNAUTHORIZED_EVENT = "qcs:unauthorized";
@@ -29,19 +42,33 @@ function notifyUnauthorized(path: string): void {
   window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
 }
 
-export async function apiDownload(
+async function checkResponse(path: string, response: Response): Promise<void> {
+  if (response.ok) return;
+  if (response.status === 401) notifyUnauthorized(path);
+  const payload: unknown = await response.json().catch(() => null);
+  const detail = payload && typeof payload === "object" && "detail" in payload
+    && typeof payload.detail === "string" ? payload.detail : `HTTP ${response.status}`;
+  throw new ApiError(response.status, detail);
+}
+
+export async function apiBlob(
   path: string,
   token: string,
-  filename: string,
-): Promise<void> {
+  signal?: AbortSignal,
+): Promise<Blob> {
   const response = await fetch(`${API_BASE}${path}`, {
     headers: { Authorization: `Bearer ${token}` },
+    signal,
   });
-  if (!response.ok) {
-    if (response.status === 401) notifyUnauthorized(path);
-    throw new ApiError(response.status, `HTTP ${response.status}`);
-  }
-  const blob = await response.blob();
+  await checkResponse(path, response);
+  return response.blob();
+}
+
+export async function apiDownload(path: string, token: string, filename: string): Promise<void> {
+  downloadBlob(await apiBlob(path, token), filename);
+}
+
+export function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -59,26 +86,25 @@ export async function apiFetch<T>(
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  if (options.body !== undefined) {
+  // FormData (multipart, загрузка STL): Content-Type не задаём — boundary
+  // проставит браузер; JSON.stringify превратил бы файл в "{}"
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
+  if (options.body !== undefined && !isFormData) {
     headers["Content-Type"] = "application/json";
   }
   const response = await fetch(`${API_BASE}${path}`, {
     method: options.method ?? "GET",
     headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    signal: options.signal,
+    body:
+      options.body === undefined
+        ? undefined
+        : isFormData
+          ? (options.body as FormData)
+          : JSON.stringify(options.body),
   });
-  if (!response.ok) {
-    if (response.status === 401) notifyUnauthorized(path);
-    const payload: unknown = await response.json().catch(() => null);
-    const detail =
-      payload &&
-      typeof payload === "object" &&
-      "detail" in payload &&
-      typeof payload.detail === "string"
-        ? payload.detail
-        : `HTTP ${response.status}`;
-    throw new ApiError(response.status, detail);
-  }
+  await checkResponse(path, response);
   if (response.status === 204) {
     return undefined as T;
   }

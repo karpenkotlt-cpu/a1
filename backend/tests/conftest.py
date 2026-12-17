@@ -39,6 +39,7 @@ from app.main import app as fastapi_app
 
 ADMIN_EMAIL = "admin@example.com"
 MANAGER_EMAIL = "manager@example.com"
+TECHNOLOGIST_EMAIL = "technologist@example.com"
 PASSWORD = "password123"
 
 DRILLING_BANDS = [
@@ -134,6 +135,21 @@ def _master_data() -> list[object]:
             code="IT7",
             multiplier=Decimal("2.600"),
         ),
+        Coefficient(
+            coef_type=CoefficientType.SETUP_5AXIS,
+            code="DEFAULT",
+            multiplier=Decimal("1.500"),
+        ),
+        Coefficient(
+            coef_type=CoefficientType.ROUGHNESS,
+            code="DEFAULT",
+            multiplier=Decimal("1.300"),
+        ),
+        Coefficient(
+            coef_type=CoefficientType.GEAR_PRESSURE_ANGLE,
+            code="DEFAULT",
+            multiplier=Decimal("20.000"),
+        ),
     ]
     drilling = [
         DrillingRate(
@@ -165,6 +181,29 @@ def _master_data() -> list[object]:
             tool_set_cost=Decimal("4500.00"),
             tool_life_min=Decimal("55"),
             regrindable=False,
+        ),
+        ToolBasket(
+            operation_group="TURN_CNC_INT",
+            material_iso_group="P",
+            tool_set_cost=Decimal("5200.00"),
+            tool_life_min=Decimal("50"),
+            regrindable=False,
+        ),
+        ToolBasket(
+            operation_group="MILL_CNC_FACE",
+            material_iso_group="P",
+            tool_set_cost=Decimal("6000.00"),
+            tool_life_min=Decimal("50"),
+            regrindable=False,
+        ),
+        ToolBasket(
+            operation_group="DRILL_CARBIDE",
+            material_iso_group="P",
+            tool_set_cost=Decimal("3600.00"),
+            tool_life_min=Decimal("50"),
+            regrindable=True,
+            diameter_from_mm=Decimal("6.0"),
+            diameter_to_mm=Decimal("10.5"),
         ),
         ToolBasket(
             operation_group="DRILL_CARBIDE",
@@ -238,6 +277,12 @@ def client() -> Iterator[TestClient]:
                         full_name="Manager",
                         password_hash=hash_password(PASSWORD),
                         role=UserRole.MANAGER,
+                    ),
+                    User(
+                        email=TECHNOLOGIST_EMAIL,
+                        full_name="Technologist",
+                        password_hash=hash_password(PASSWORD),
+                        role=UserRole.TECHNOLOGIST,
                     ),
                     *(_master_data()),
                 ]

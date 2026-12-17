@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.domain.dto.procurement import StockProcurementTermsDTO
+
 
 class MaterialBase(BaseModel):
     grade: str = Field(min_length=2, max_length=100)
@@ -41,3 +43,19 @@ class MaterialRead(MaterialBase):
     id: int
     k_mach_finish: Decimal | None = None
     tool_wear: Decimal | None = None
+
+
+class RoundAssortmentWrite(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    size_mm: Decimal = Field(gt=0, max_digits=8, decimal_places=3)
+    standard: str = Field(min_length=1, max_length=80)
+
+
+class RoundAssortmentRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    size_mm: Decimal
+    standard: str | None
+    procurement: StockProcurementTermsDTO | None = None

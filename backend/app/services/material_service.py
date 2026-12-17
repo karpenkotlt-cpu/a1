@@ -1,11 +1,26 @@
 from collections.abc import Sequence
 
-from app.db.models import Material, MaterialMachinability
-from app.domain.dto.material import MaterialCreate, MaterialRead, MaterialUpdate
+from sqlalchemy.exc import IntegrityError
+
+from app.db.models import Material, MaterialAssortment, MaterialMachinability
+from app.db.models.enums import MaterialProfile
+from app.domain.dto.material import (
+    MaterialCreate,
+    MaterialRead,
+    MaterialUpdate,
+    RoundAssortmentRead,
+    RoundAssortmentWrite,
+)
+from app.domain.dto.procurement import StockProcurementTermsDTO
 from app.repositories.uow import UnitOfWork
+from app.services.nsi_audit import log_nsi_change
 
 
 class MaterialAlreadyExistsError(Exception):
+    pass
+
+
+class AssortmentConflictError(Exception):
     pass
 
 
@@ -37,7 +52,9 @@ class MaterialService:
             raise MaterialAlreadyExistsError(dto.grade)
         material = Material(**dto.model_dump())
         self._uow.materials.add(material)
-        await self._uow.commit()
+        await self._uow.session.flush()
+        log_nsi_change(self._uow.session, "material", material.id, dto.model_dump())
+        await self._uow.commit_nsi()
         fetched = await self._uow.materials.get_with_machinability(material.id)
         assert fetched is not None
         return _to_read(fetched)
@@ -55,7 +72,8 @@ class MaterialService:
                 raise MaterialAlreadyExistsError(str(data["grade"]))
         for field, value in data.items():
             setattr(material, field, value)
-        await self._uow.commit()
+        log_nsi_change(self._uow.session, "material", material.id, data)
+        await self._uow.commit_nsi()
         fetched = await self._uow.materials.get_with_machinability(material_id)
         assert fetched is not None
         return _to_read(fetched)
@@ -64,6 +82,85 @@ class MaterialService:
         material = await self._uow.materials.get(material_id)
         if material is None:
             return False
+        log_nsi_change(
+            self._uow.session,
+            "material",
+            material.id,
+            {"deleted": True, "grade": material.grade},
+        )
         await self._uow.materials.delete(material)
-        await self._uow.commit()
+        await self._uow.commit_nsi()
         return True
+
+    async def round_assortment(
+        self, material_id: int
+    ) -> list[RoundAssortmentRead] | None:
+        if await self._uow.materials.get(material_id) is None:
+            return None
+        rows = await self._uow.materials.list_round_assortment(material_id)
+        return [RoundAssortmentRead.model_validate(row) for row in rows]
+
+    async def save_round_assortment(
+        self, material_id: int, dto: RoundAssortmentWrite, row_id: int | None = None
+    ) -> RoundAssortmentRead | None:
+        row: MaterialAssortment
+        if row_id is None:
+            if await self._uow.materials.get(material_id) is None:
+                return None
+            row = MaterialAssortment(
+                material_id=material_id, profile=MaterialProfile.ROD
+            )
+            self._uow.session.add(row)
+        else:
+            existing = await self._uow.materials.get_round_assortment(
+                material_id, row_id
+            )
+            if existing is None:
+                return None
+            row = existing
+        row.size_mm = dto.size_mm
+        row.standard = dto.standard
+        try:
+            await self._uow.session.flush()
+            log_nsi_change(
+                self._uow.session,
+                "material_assortment",
+                row.id,
+                {"material_id": material_id, **dto.model_dump()},
+            )
+            await self._uow.commit_nsi()
+        except IntegrityError as exc:
+            raise AssortmentConflictError from exc
+        return RoundAssortmentRead.model_validate(row)
+
+    async def delete_round_assortment(self, material_id: int, row_id: int) -> bool:
+        row = await self._uow.materials.get_round_assortment(material_id, row_id)
+        if row is None:
+            return False
+        log_nsi_change(
+            self._uow.session,
+            "material_assortment",
+            row.id,
+            {"material_id": material_id, "deleted": True},
+        )
+        await self._uow.session.delete(row)
+        await self._uow.commit_nsi()
+        return True
+
+    async def save_stock_procurement(
+        self, material_id: int, row_id: int, terms: StockProcurementTermsDTO
+    ) -> RoundAssortmentRead | None:
+        row = await self._uow.materials.get_round_assortment(material_id, row_id)
+        if row is None:
+            return None
+        row.procurement = (
+            terms.model_dump(mode="json") if terms.bars or terms.cut_pieces else None
+        )
+        log_nsi_change(
+            self._uow.session,
+            "stock_procurement",
+            row.id,
+            {"material_id": material_id, "procurement": row.procurement},
+        )
+        await self._uow.commit_nsi()
+        return RoundAssortmentRead.model_validate(row)

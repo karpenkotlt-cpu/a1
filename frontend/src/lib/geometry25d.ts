@@ -1,8 +1,15 @@
 import * as THREE from "three";
 
+/**
+ * ⚠️ АРХИВНЫЙ МОДУЛЬ («правки.md», Блок 1.2): процедурная генерация
+ * 2.5D-геометрии (buildPartGeometry/buildPreview) больше не вызывается
+ * в UI — вьюпорт рендерит только STL (SCAD-компиляция или MODEL-режим).
+ * Сохранён как справочник формул объёмов/превью и на случай отката.
+ */
+
 import type {
-  ConstructorFeature,
   HoleArrayFeature,
+  RectPocketFeature,
   T1Dimensions,
   T2Dimensions,
   T3Dimensions,
@@ -11,6 +18,9 @@ import type {
   TemplateType,
 } from "@/lib/constructor-types";
 
+/** Шаблонные фичи для 2.5D-превью (CSG/теги рендерятся во вьюпорте MODEL). */
+export type PreviewFeature = HoleArrayFeature | RectPocketFeature;
+
 export interface PreviewSpec {
   templateType: TemplateType;
   t1: T1Dimensions;
@@ -18,12 +28,15 @@ export interface PreviewSpec {
   t3: T3Dimensions;
   t4: T4Dimensions;
   t5: T5Dimensions;
-  features: ConstructorFeature[];
+  features: PreviewFeature[];
 }
 
 export interface PreviewModel {
   part: THREE.BufferGeometry;
   cutters: THREE.BufferGeometry[];
+  /** Параллельно cutters: id фичи-владельца (null = служебный вырез,
+   * например окна T5). P3: кликабельные зоны превью. */
+  cutterFeatureIds: (string | null)[];
 }
 
 function outerProfile(steps: { diameter: number; length: number }[]): {
@@ -187,6 +200,8 @@ function ensureCcw(points: THREE.Vector2[]): THREE.Vector2[] {
 export function buildPreview(spec: PreviewSpec): PreviewModel {
   const { templateType } = spec;
   const features = spec.features.filter((feature) => feature.enabled);
+  const owned: { cutter: THREE.BufferGeometry; featureId: string | null }[] =
+    [];
 
   if (templateType === "T4_PLATE" || templateType === "T5_HOUSING") {
     const isHousing = templateType === "T5_HOUSING";
@@ -194,7 +209,6 @@ export function buildPreview(spec: PreviewSpec): PreviewModel {
     const { length, width, height } = dims;
     const part = new THREE.BoxGeometry(length, height, width);
     part.translate(length / 2, height / 2, width / 2);
-    const cutters: THREE.BufferGeometry[] = [];
     if (isHousing) {
       const ratio = spec.t5.removal_ratio;
       const windows = ratio < 0.35 ? 1 : ratio < 0.7 ? 2 : 3;
@@ -203,7 +217,10 @@ export function buildPreview(spec: PreviewSpec): PreviewModel {
       for (let i = 0; i < windows; i += 1) {
         const x =
           length / 2 + (i - (windows - 1) / 2) * (length * 0.45);
-        cutters.push(pocketCutter(wl, ww, height + 4, x, width / 2, height, -1));
+        owned.push({
+          cutter: pocketCutter(wl, ww, height + 4, x, width / 2, height, -1),
+          featureId: null,
+        });
       }
     }
     for (const feature of features) {
@@ -211,11 +228,19 @@ export function buildPreview(spec: PreviewSpec): PreviewModel {
         const positions = grid(feature.count, length * 0.7, width * 0.7).map(
           ([x, z]) => [x + length / 2, z + width / 2] as [number, number],
         );
-        cutters.push(...holeCutters(feature, positions, height, height, -1));
+        for (const cutter of holeCutters(
+          feature,
+          positions,
+          height,
+          height,
+          -1,
+        )) {
+          owned.push({ cutter, featureId: feature.id });
+        }
       } else {
         for (const [x] of grid(feature.count, length * 0.7, width * 0.7)) {
-          cutters.push(
-            pocketCutter(
+          owned.push({
+            cutter: pocketCutter(
               feature.length,
               feature.width,
               feature.depth,
@@ -224,11 +249,12 @@ export function buildPreview(spec: PreviewSpec): PreviewModel {
               height,
               -1,
             ),
-          );
+            featureId: feature.id,
+          });
         }
       }
     }
-    return centerAll(part, cutters);
+    return centerAll(part, owned);
   }
 
   let profile: THREE.Vector2[];
@@ -272,7 +298,6 @@ export function buildPreview(spec: PreviewSpec): PreviewModel {
   }
 
   const part = new THREE.LatheGeometry(ensureCcw(profile), 64);
-  const cutters: THREE.BufferGeometry[] = [];
   const boltRadius =
     firstInnerRadius > 0
       ? (maxOuterRadius + firstInnerRadius) / 2
@@ -283,33 +308,52 @@ export function buildPreview(spec: PreviewSpec): PreviewModel {
       const positions = boltCircle(feature.count, boltRadius);
       // Вход отверстий/цековок — с верхнего торца (как у T4/T5),
       // иначе глухие отверстия «сверлились» с нижней плоскости.
-      cutters.push(
-        ...holeCutters(feature, positions, totalLength, totalLength, -1),
-      );
+      for (const cutter of holeCutters(
+        feature,
+        positions,
+        totalLength,
+        totalLength,
+        -1,
+      )) {
+        owned.push({ cutter, featureId: feature.id });
+      }
     } else {
       const step = feature.length * 1.6;
       for (let i = 0; i < feature.count; i += 1) {
         const x = (i - (feature.count - 1) / 2) * step;
-        cutters.push(
-          pocketCutter(feature.length, feature.width, feature.depth, x, 0, 0, 1),
-        );
+        owned.push({
+          cutter: pocketCutter(
+            feature.length,
+            feature.width,
+            feature.depth,
+            x,
+            0,
+            0,
+            1,
+          ),
+          featureId: feature.id,
+        });
       }
     }
   }
 
-  return centerAll(part, cutters);
+  return centerAll(part, owned);
 }
 
 function centerAll(
   part: THREE.BufferGeometry,
-  cutters: THREE.BufferGeometry[],
+  owned: { cutter: THREE.BufferGeometry; featureId: string | null }[],
 ): PreviewModel {
   part.computeBoundingBox();
   const box = part.boundingBox ?? new THREE.Box3();
   const center = box.getCenter(new THREE.Vector3());
   part.translate(-center.x, -center.y, -center.z);
-  for (const cutter of cutters) {
+  for (const { cutter } of owned) {
     cutter.translate(-center.x, -center.y, -center.z);
   }
-  return { part, cutters };
+  return {
+    part,
+    cutters: owned.map((item) => item.cutter),
+    cutterFeatureIds: owned.map((item) => item.featureId),
+  };
 }

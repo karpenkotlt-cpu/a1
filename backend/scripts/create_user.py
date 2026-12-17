@@ -1,10 +1,12 @@
 import asyncio
 import sys
 
+from sqlalchemy import select
+
 from app.core.security import hash_password
 from app.db.models import User
-from app.db.models.user import UserRole
 from app.db.session import session_factory
+from app.domain.enums import UserRole
 
 
 async def main() -> None:
@@ -12,6 +14,10 @@ async def main() -> None:
         raise SystemExit("Usage: python -m scripts.create_user EMAIL PASSWORD ROLE")
     email, password, role = sys.argv[1], sys.argv[2], sys.argv[3]
     async with session_factory() as session:
+        existing = await session.scalar(select(User).where(User.email == email))
+        if existing is not None:
+            print(f"User {email} already exists with role {existing.role}, skipped")
+            return
         session.add(
             User(
                 email=email,

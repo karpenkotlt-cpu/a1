@@ -1,0 +1,1795 @@
+{
+  "title": "Демо раздельного расчёта T1",
+  "version": 1,
+  "material": "Сталь 45",
+  "request": {
+    "project_id": "00000000-0000-0000-0000-000000000000",
+    "batch_size": 20,
+    "material": {
+      "iso_group": "P",
+      "k_mach_rough": "1.00",
+      "k_mach_finish": "1.00",
+      "density_g_cm3": "7.8200",
+      "cost_per_kg": "120.50",
+      "scrap_price_per_kg": "15.00"
+    },
+    "base_template": {
+      "type": "T1_STEPPED_SHAFT",
+      "dimensions": {
+        "steps": [
+          {
+            "diameter": 40.0,
+            "length": 50.0
+          },
+          {
+            "diameter": 20.0,
+            "length": 30.0
+          }
+        ]
+      }
+    },
+    "margin_percent": "35.00",
+    "scad_code": "$fn=96;\nunion() {\n  cylinder(d=40,h=50);\n  translate([0,0,50]) cylinder(d=20,h=30);\n}\n",
+    "calculation_mode": "separate",
+    "cost_policy_version": 1
+  },
+  "result": {
+    "v_net_cm3": 72.205,
+    "v_gross_cm3": 136.777,
+    "v_removed_cm3": 64.572,
+    "m_net_kg": 0.565,
+    "m_gross_kg": 1.07,
+    "material_cost": "126.16",
+    "machine_time_min": 12.0,
+    "setup_time_min": 24.0,
+    "price_per_part": "504.24",
+    "batch_total_price": "10084.76",
+    "tool_cost": "85.91",
+    "operations": [
+      {
+        "code": "sawing:10:45:-5:-1",
+        "name": "Отрезка заготовки",
+        "machine_time_min": 6.0,
+        "setup_time_min": 12.0,
+        "machine_rate_per_min": null,
+        "cost": "53.60"
+      },
+      {
+        "code": "facing:15:45:80:81",
+        "name": "Подрезка торца (припуск 1.0 мм)",
+        "machine_time_min": 1.0,
+        "setup_time_min": 12.0,
+        "machine_rate_per_min": null,
+        "cost": "15.27",
+        "tool_cost": "85.91"
+      },
+      {
+        "code": "facing:20:45:-1:0",
+        "name": "Подрезка торца (припуск 1.0 мм)",
+        "machine_time_min": 1.0,
+        "setup_time_min": 0.0,
+        "machine_rate_per_min": null,
+        "cost": "7.67"
+      },
+      {
+        "code": "turning_rough:25:40:0:80",
+        "name": "Черновое точение Ø45.0 → Ø40.0 мм (L=80.0 мм)",
+        "machine_time_min": 1.0,
+        "setup_time_min": 0.0,
+        "machine_rate_per_min": null,
+        "cost": "7.67"
+      },
+      {
+        "code": "turning_rough:30:20:50:80",
+        "name": "Черновое точение Ø40.0 → Ø20.0 мм (L=30.0 мм)",
+        "machine_time_min": 1.0,
+        "setup_time_min": 0.0,
+        "machine_rate_per_min": null,
+        "cost": "7.67"
+      },
+      {
+        "code": "turning_finish:35:40:0:50",
+        "name": "Чистовое точение Ø40.0 (L=50.0 мм, припуск 0.5 мм по поверхности)",
+        "machine_time_min": 1.0,
+        "setup_time_min": 0.0,
+        "machine_rate_per_min": null,
+        "cost": "7.67"
+      },
+      {
+        "code": "turning_finish:40:20:50:80",
+        "name": "Чистовое точение Ø20.0 (L=30.0 мм, припуск 0.5 мм по поверхности)",
+        "machine_time_min": 1.0,
+        "setup_time_min": 0.0,
+        "machine_rate_per_min": null,
+        "cost": "7.67"
+      },
+      {
+        "code": "aux:FITTING",
+        "name": "Слесарная (снятие заусенцев)",
+        "machine_time_min": 3.0,
+        "setup_time_min": 0.0,
+        "machine_rate_per_min": null,
+        "cost": "3.60"
+      },
+      {
+        "code": "aux:QC",
+        "name": "ОТК (контроль размеров)",
+        "machine_time_min": 2.5,
+        "setup_time_min": 0.0,
+        "machine_rate_per_min": null,
+        "cost": "3.00"
+      }
+    ],
+    "floor_price_per_part": "132.38",
+    "standard_stock_diameter_mm": 45.0,
+    "blank_length_mm": 86.0,
+    "blank_weight_kg": 1.07,
+    "net_weight_kg": 0.565,
+    "chip_weight_kg": 0.505,
+    "kim": 0.528,
+    "machine_time_per_unit_min": 12.0,
+    "setup_time_total_min": 24.0,
+    "setup_count": 2,
+    "production_cycle_working_days": 2.0,
+    "inter_operation_hours": 4.0,
+    "report": {
+      "schema_version": 1,
+      "stepped_shaft": {
+        "stock": {
+          "variant_id": "round:45:86.0",
+          "rule_version": 1,
+          "purchase": {
+            "diameter_mm": 45.0,
+            "length_mm": 86.0,
+            "volume_mm3": 136777.09,
+            "mass_kg": 1.07
+          },
+          "after_sawing": {
+            "diameter_mm": 45.0,
+            "length_mm": 82.0,
+            "volume_mm3": 130415.365,
+            "mass_kg": 1.02
+          },
+          "saw_kerf_mm": 4.0,
+          "facing_allowance_mm": 2.0
+        },
+        "steps": [
+          {
+            "step_id": "sawing:10:45:-5:-1",
+            "step_order": 10,
+            "operation_code": "sawing",
+            "title": "Отрезка заготовки",
+            "depends_on": [],
+            "setup_number": 0,
+            "geometry": {
+              "z_start_mm": -5.0,
+              "z_end_mm": -1.0,
+              "diameter_mm": 45.0,
+              "d_from_mm": null,
+              "d_to_mm": null,
+              "zone_segments": [],
+              "cut_zones": [
+                {
+                  "x_mm": 0.0,
+                  "y_mm": 0.0,
+                  "z_min_mm": -5.0,
+                  "z_max_mm": -1.0,
+                  "r_inner_mm": 0.0,
+                  "r_outer_mm": 22.5
+                }
+              ]
+            },
+            "removed_mm3": 6361.1,
+            "time_status": "confirmed",
+            "norm_code": "№1",
+            "resources": {
+              "status": "compatible",
+              "candidates": [
+                {
+                  "center_code": "SAW_T1_DEMO",
+                  "center_name": "Тестовая ленточная пила",
+                  "workholding": "Призма",
+                  "tools": [
+                    "Тестовый инструмент"
+                  ]
+                }
+              ]
+            },
+            "assigned_resource": {
+              "center_code": "SAW_T1_DEMO",
+              "center_name": "Тестовая ленточная пила",
+              "workholding": "Призма",
+              "tools": [
+                "Тестовый инструмент"
+              ]
+            },
+            "resource_source": "automatic"
+          },
+          {
+            "step_id": "facing:15:45:80:81",
+            "step_order": 15,
+            "operation_code": "facing",
+            "title": "Подрезка торца (припуск 1.0 мм)",
+            "depends_on": [
+              "sawing:10:45:-5:-1"
+            ],
+            "setup_number": 1,
+            "geometry": {
+              "z_start_mm": 80.0,
+              "z_end_mm": 81.0,
+              "diameter_mm": 45.0,
+              "d_from_mm": 0.0,
+              "d_to_mm": 45.0,
+              "zone_segments": [],
+              "cut_zones": [
+                {
+                  "x_mm": 0.0,
+                  "y_mm": 0.0,
+                  "z_min_mm": 80.0,
+                  "z_max_mm": 81.0,
+                  "r_inner_mm": 0.0,
+                  "r_outer_mm": 22.5
+                }
+              ]
+            },
+            "removed_mm3": 1590.3,
+            "time_status": "confirmed",
+            "norm_code": "№1",
+            "resources": {
+              "status": "compatible",
+              "candidates": [
+                {
+                  "center_code": "TURN_CNC_01",
+                  "center_name": "Токарный ЧПУ 16А20Ф3",
+                  "workholding": "Патрон",
+                  "tools": [
+                    "Тестовый инструмент"
+                  ]
+                }
+              ]
+            },
+            "assigned_resource": {
+              "center_code": "TURN_CNC_01",
+              "center_name": "Токарный ЧПУ 16А20Ф3",
+              "workholding": "Патрон",
+              "tools": [
+                "Тестовый инструмент"
+              ]
+            },
+            "resource_source": "automatic"
+          },
+          {
+            "step_id": "facing:20:45:-1:0",
+            "step_order": 20,
+            "operation_code": "facing",
+            "title": "Подрезка торца (припуск 1.0 мм)",
+            "depends_on": [
+              "facing:15:45:80:81"
+            ],
+            "setup_number": 1,
+            "geometry": {
+              "z_start_mm": -1.0,
+              "z_end_mm": 0.0,
+              "diameter_mm": 45.0,
+              "d_from_mm": 0.0,
+              "d_to_mm": 45.0,
+              "zone_segments": [],
+              "cut_zones": [
+                {
+                  "x_mm": 0.0,
+                  "y_mm": 0.0,
+                  "z_min_mm": -1.0,
+                  "z_max_mm": 0.0,
+                  "r_inner_mm": 0.0,
+                  "r_outer_mm": 22.5
+                }
+              ]
+            },
+            "removed_mm3": 1590.3,
+            "time_status": "confirmed",
+            "norm_code": "№1",
+            "resources": {
+              "status": "compatible",
+              "candidates": [
+                {
+                  "center_code": "TURN_CNC_01",
+                  "center_name": "Токарный ЧПУ 16А20Ф3",
+                  "workholding": "Патрон",
+                  "tools": [
+                    "Тестовый инструмент"
+                  ]
+                }
+              ]
+            },
+            "assigned_resource": {
+              "center_code": "TURN_CNC_01",
+              "center_name": "Токарный ЧПУ 16А20Ф3",
+              "workholding": "Патрон",
+              "tools": [
+                "Тестовый инструмент"
+              ]
+            },
+            "resource_source": "automatic"
+          },
+          {
+            "step_id": "turning_rough:25:40:0:80",
+            "step_order": 25,
+            "operation_code": "turning_rough",
+            "title": "Черновое точение Ø45.0 → Ø40.0 мм (L=80.0 мм)",
+            "depends_on": [
+              "facing:20:45:-1:0"
+            ],
+            "setup_number": 1,
+            "geometry": {
+              "z_start_mm": 0.0,
+              "z_end_mm": 80.0,
+              "diameter_mm": 40.0,
+              "d_from_mm": 45.0,
+              "d_to_mm": 40.0,
+              "zone_segments": [
+                [
+                  0.0,
+                  80.0
+                ]
+              ],
+              "cut_zones": [
+                {
+                  "x_mm": 0.0,
+                  "y_mm": 0.0,
+                  "z_min_mm": 0.0,
+                  "z_max_mm": 80.0,
+                  "r_inner_mm": 20.0,
+                  "r_outer_mm": 22.5
+                }
+              ]
+            },
+            "removed_mm3": 26700.7,
+            "time_status": "confirmed",
+            "norm_code": "№1",
+            "resources": {
+              "status": "compatible",
+              "candidates": [
+                {
+                  "center_code": "TURN_CNC_01",
+                  "center_name": "Токарный ЧПУ 16А20Ф3",
+                  "workholding": "Патрон",
+                  "tools": [
+                    "Тестовый инструмент"
+                  ]
+                }
+              ]
+            },
+            "assigned_resource": {
+              "center_code": "TURN_CNC_01",
+              "center_name": "Токарный ЧПУ 16А20Ф3",
+              "workholding": "Патрон",
+              "tools": [
+                "Тестовый инструмент"
+              ]
+            },
+            "resource_source": "automatic"
+          },
+          {
+            "step_id": "turning_rough:30:20:50:80",
+            "step_order": 30,
+            "operation_code": "turning_rough",
+            "title": "Черновое точение Ø40.0 → Ø20.0 мм (L=30.0 мм)",
+            "depends_on": [
+              "turning_rough:25:40:0:80"
+            ],
+            "setup_number": 1,
+            "geometry": {
+              "z_start_mm": 50.0,
+              "z_end_mm": 80.0,
+              "diameter_mm": 20.0,
+              "d_from_mm": 40.0,
+              "d_to_mm": 20.0,
+              "zone_segments": [
+                [
+                  50.0,
+                  80.0
+                ]
+              ],
+              "cut_zones": [
+                {
+                  "x_mm": 0.0,
+                  "y_mm": 0.0,
+                  "z_min_mm": 50.0,
+                  "z_max_mm": 80.0,
+                  "r_inner_mm": 10.0,
+                  "r_outer_mm": 20.0
+                }
+              ]
+            },
+            "removed_mm3": 28271.5,
+            "time_status": "confirmed",
+            "norm_code": "№1",
+            "resources": {
+              "status": "compatible",
+              "candidates": [
+                {
+                  "center_code": "TURN_CNC_01",
+                  "center_name": "Токарный ЧПУ 16А20Ф3",
+                  "workholding": "Патрон",
+                  "tools": [
+                    "Тестовый инструмент"
+                  ]
+                }
+              ]
+            },
+            "assigned_resource": {
+              "center_code": "TURN_CNC_01",
+              "center_name": "Токарный ЧПУ 16А20Ф3",
+              "workholding": "Патрон",
+              "tools": [
+                "Тестовый инструмент"
+              ]
+            },
+            "resource_source": "automatic"
+          },
+          {
+            "step_id": "turning_finish:35:40:0:50",
+            "step_order": 35,
+            "operation_code": "turning_finish",
+            "title": "Чистовое точение Ø40.0 (L=50.0 мм, припуск 0.5 мм по поверхности)",
+            "depends_on": [
+              "turning_rough:30:20:50:80"
+            ],
+            "setup_number": 1,
+            "geometry": {
+              "z_start_mm": 0.0,
+              "z_end_mm": 50.0,
+              "diameter_mm": 40.0,
+              "d_from_mm": null,
+              "d_to_mm": null,
+              "zone_segments": [],
+              "cut_zones": []
+            },
+            "time_status": "confirmed",
+            "norm_code": "№1",
+            "resources": {
+              "status": "compatible",
+              "candidates": [
+                {
+                  "center_code": "TURN_CNC_01",
+                  "center_name": "Токарный ЧПУ 16А20Ф3",
+                  "workholding": "Патрон",
+                  "tools": [
+                    "Тестовый инструмент"
+                  ]
+                }
+              ]
+            },
+            "assigned_resource": {
+              "center_code": "TURN_CNC_01",
+              "center_name": "Токарный ЧПУ 16А20Ф3",
+              "workholding": "Патрон",
+              "tools": [
+                "Тестовый инструмент"
+              ]
+            },
+            "resource_source": "automatic"
+          },
+          {
+            "step_id": "turning_finish:40:20:50:80",
+            "step_order": 40,
+            "operation_code": "turning_finish",
+            "title": "Чистовое точение Ø20.0 (L=30.0 мм, припуск 0.5 мм по поверхности)",
+            "depends_on": [
+              "turning_finish:35:40:0:50"
+            ],
+            "setup_number": 1,
+            "geometry": {
+              "z_start_mm": 50.0,
+              "z_end_mm": 80.0,
+              "diameter_mm": 20.0,
+              "d_from_mm": null,
+              "d_to_mm": null,
+              "zone_segments": [],
+              "cut_zones": []
+            },
+            "time_status": "confirmed",
+            "norm_code": "№1",
+            "resources": {
+              "status": "compatible",
+              "candidates": [
+                {
+                  "center_code": "TURN_CNC_01",
+                  "center_name": "Токарный ЧПУ 16А20Ф3",
+                  "workholding": "Патрон",
+                  "tools": [
+                    "Тестовый инструмент"
+                  ]
+                }
+              ]
+            },
+            "assigned_resource": {
+              "center_code": "TURN_CNC_01",
+              "center_name": "Токарный ЧПУ 16А20Ф3",
+              "workholding": "Патрон",
+              "tools": [
+                "Тестовый инструмент"
+              ]
+            },
+            "resource_source": "automatic"
+          }
+        ],
+        "axis_rotation": null,
+        "stock_center_xy": [
+          0.0,
+          0.0
+        ],
+        "stock_z_start_mm": -5.0,
+        "mesh_face_count": 764,
+        "total_removed_mm3": 64572.036,
+        "allocated_removed_mm3": 64513.9,
+        "remaining_removed_mm3": 58.136,
+        "diagnostics": []
+      },
+      "separate_cost": {
+        "route_key": "ce275ab040d72c7e7c56c02e88a3b659fe9bfb8c16837cac0f7fbb9006470379",
+        "policy": {
+          "name": "Изолированная тестовая политика T1",
+          "rounding": "HALF_UP",
+          "scrap_recovery": "0.7",
+          "energy_tariff_per_kwh": "8",
+          "material_tzr": {
+            "percent": "2",
+            "base": [
+              "material_purchase"
+            ]
+          },
+          "additional_labor": {
+            "percent": "10",
+            "base": [
+              "labor"
+            ]
+          },
+          "contributions": {
+            "percent": "30",
+            "base": [
+              "labor",
+              "additional_labor"
+            ]
+          },
+          "shop_overhead": {
+            "percent": "10",
+            "base": [
+              "labor"
+            ]
+          },
+          "plant_overhead": {
+            "percent": "5",
+            "base": [
+              "labor",
+              "shop_overhead"
+            ]
+          },
+          "commercial": {
+            "percent": "2",
+            "base": [
+              "labor",
+              "plant_overhead"
+            ]
+          },
+          "floor_articles": [
+            "material_purchase",
+            "scrap_credit",
+            "energy"
+          ],
+          "version": 1
+        },
+        "norms": {
+          "route_key": "ce275ab040d72c7e7c56c02e88a3b659fe9bfb8c16837cac0f7fbb9006470379",
+          "steps": {
+            "sawing:10:45:-5:-1": {
+              "minutes_per_part": "6",
+              "operator_fraction": "0.5",
+              "tool_basket_code": null
+            },
+            "facing:15:45:80:81": {
+              "minutes_per_part": "1",
+              "operator_fraction": "0.5",
+              "tool_basket_code": "TURN_CNC_EXT"
+            },
+            "facing:20:45:-1:0": {
+              "minutes_per_part": "1",
+              "operator_fraction": "0.5",
+              "tool_basket_code": null
+            },
+            "turning_rough:25:40:0:80": {
+              "minutes_per_part": "1",
+              "operator_fraction": "0.5",
+              "tool_basket_code": null
+            },
+            "turning_rough:30:20:50:80": {
+              "minutes_per_part": "1",
+              "operator_fraction": "0.5",
+              "tool_basket_code": null
+            },
+            "turning_finish:35:40:0:50": {
+              "minutes_per_part": "1",
+              "operator_fraction": "0.5",
+              "tool_basket_code": null
+            },
+            "turning_finish:40:20:50:80": {
+              "minutes_per_part": "1",
+              "operator_fraction": "0.5",
+              "tool_basket_code": null
+            }
+          },
+          "setups": {
+            "0": {
+              "minutes_per_batch": "12",
+              "operator_fraction": "1"
+            },
+            "1": {
+              "minutes_per_batch": "12",
+              "operator_fraction": "1"
+            }
+          },
+          "version": 1
+        },
+        "profiles": {
+          "SAW_T1_DEMO": {
+            "operator_rate_per_hour": "600",
+            "depreciation_per_hour": "120",
+            "electric_power_kw": "10",
+            "electric_load_factor": "0.5"
+          },
+          "TURN_CNC_01": {
+            "operator_rate_per_hour": "600",
+            "depreciation_per_hour": "120",
+            "electric_power_kw": "10",
+            "electric_load_factor": "0.5"
+          }
+        },
+        "lines": [
+          {
+            "code": "material_purchase",
+            "title": "Закупка заготовки",
+            "source": "Заготовка и материал",
+            "basis": "21.3919369003461029680",
+            "basis_unit": "кг",
+            "rate": "120.50",
+            "rate_unit": "₽/кг",
+            "amount": {
+              "batch": "2577.73",
+              "unit": "128.89"
+            }
+          },
+          {
+            "code": "scrap_credit",
+            "title": "Возврат отходов",
+            "source": "Политика №1",
+            "basis": "10.0990664433925483840",
+            "basis_unit": "кг",
+            "rate": "-10.500",
+            "rate_unit": "₽/кг",
+            "amount": {
+              "batch": "-106.04",
+              "unit": "-5.30"
+            }
+          },
+          {
+            "code": "material_tzr",
+            "title": "Транспортно-заготовительные расходы",
+            "source": "Политика №1",
+            "basis": "2577.73",
+            "basis_unit": "₽",
+            "rate": "2",
+            "rate_unit": "%",
+            "amount": {
+              "batch": "51.55",
+              "unit": "2.58"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "source": "SAW_T1_DEMO · Нормы маршрута №1",
+            "basis": "1.0",
+            "basis_unit": "ч",
+            "rate": "600",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "600.00",
+              "unit": "30.00"
+            }
+          },
+          {
+            "code": "depreciation",
+            "title": "Амортизация",
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "source": "SAW_T1_DEMO · Нормы маршрута №1",
+            "basis": "2",
+            "basis_unit": "ч",
+            "rate": "120",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "240.00",
+              "unit": "12.00"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "source": "SAW_T1_DEMO · Нормы маршрута №1",
+            "basis": "10.0",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "80.00",
+              "unit": "4.00"
+            }
+          },
+          {
+            "code": "tools",
+            "title": "Инструмент",
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "source": "Нормы маршрута №1",
+            "basis": "120",
+            "basis_unit": "мин",
+            "rate": "0",
+            "rate_unit": "₽/мин",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "is_setup": true,
+            "source": "SAW_T1_DEMO · Нормы маршрута №1",
+            "basis": "0.2",
+            "basis_unit": "ч",
+            "rate": "600",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "120.00",
+              "unit": "6.00"
+            }
+          },
+          {
+            "code": "depreciation",
+            "title": "Амортизация",
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "is_setup": true,
+            "source": "SAW_T1_DEMO · Нормы маршрута №1",
+            "basis": "0.2",
+            "basis_unit": "ч",
+            "rate": "120",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "24.00",
+              "unit": "1.20"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "is_setup": true,
+            "source": "SAW_T1_DEMO · Нормы маршрута №1",
+            "basis": "1.00",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "8.00",
+              "unit": "0.40"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.1666666666666666666666666666",
+            "basis_unit": "ч",
+            "rate": "600",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "100.00",
+              "unit": "5.00"
+            }
+          },
+          {
+            "code": "depreciation",
+            "title": "Амортизация",
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.3333333333333333333333333333",
+            "basis_unit": "ч",
+            "rate": "120",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "40.00",
+              "unit": "2.00"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "1.666666666666666666666666666",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "code": "tools",
+            "title": "Инструмент",
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "source": "Корзина TURN_CNC_EXT",
+            "basis": "20",
+            "basis_unit": "мин",
+            "rate": "85.90909090909090909090909091",
+            "rate_unit": "₽/мин",
+            "amount": {
+              "batch": "1718.18",
+              "unit": "85.91"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "is_setup": true,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.2",
+            "basis_unit": "ч",
+            "rate": "600",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "120.00",
+              "unit": "6.00"
+            }
+          },
+          {
+            "code": "depreciation",
+            "title": "Амортизация",
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "is_setup": true,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.2",
+            "basis_unit": "ч",
+            "rate": "120",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "24.00",
+              "unit": "1.20"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "is_setup": true,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "1.00",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "8.00",
+              "unit": "0.40"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "facing:20:45:-1:0",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.1666666666666666666666666666",
+            "basis_unit": "ч",
+            "rate": "600",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "100.00",
+              "unit": "5.00"
+            }
+          },
+          {
+            "code": "depreciation",
+            "title": "Амортизация",
+            "step_id": "facing:20:45:-1:0",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.3333333333333333333333333333",
+            "basis_unit": "ч",
+            "rate": "120",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "40.00",
+              "unit": "2.00"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "facing:20:45:-1:0",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "1.666666666666666666666666666",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "code": "tools",
+            "title": "Инструмент",
+            "step_id": "facing:20:45:-1:0",
+            "setup_number": 1,
+            "source": "Нормы маршрута №1",
+            "basis": "20",
+            "basis_unit": "мин",
+            "rate": "0",
+            "rate_unit": "₽/мин",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "turning_rough:25:40:0:80",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.1666666666666666666666666666",
+            "basis_unit": "ч",
+            "rate": "600",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "100.00",
+              "unit": "5.00"
+            }
+          },
+          {
+            "code": "depreciation",
+            "title": "Амортизация",
+            "step_id": "turning_rough:25:40:0:80",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.3333333333333333333333333333",
+            "basis_unit": "ч",
+            "rate": "120",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "40.00",
+              "unit": "2.00"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "turning_rough:25:40:0:80",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "1.666666666666666666666666666",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "code": "tools",
+            "title": "Инструмент",
+            "step_id": "turning_rough:25:40:0:80",
+            "setup_number": 1,
+            "source": "Нормы маршрута №1",
+            "basis": "20",
+            "basis_unit": "мин",
+            "rate": "0",
+            "rate_unit": "₽/мин",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "turning_rough:30:20:50:80",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.1666666666666666666666666666",
+            "basis_unit": "ч",
+            "rate": "600",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "100.00",
+              "unit": "5.00"
+            }
+          },
+          {
+            "code": "depreciation",
+            "title": "Амортизация",
+            "step_id": "turning_rough:30:20:50:80",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.3333333333333333333333333333",
+            "basis_unit": "ч",
+            "rate": "120",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "40.00",
+              "unit": "2.00"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "turning_rough:30:20:50:80",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "1.666666666666666666666666666",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "code": "tools",
+            "title": "Инструмент",
+            "step_id": "turning_rough:30:20:50:80",
+            "setup_number": 1,
+            "source": "Нормы маршрута №1",
+            "basis": "20",
+            "basis_unit": "мин",
+            "rate": "0",
+            "rate_unit": "₽/мин",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "turning_finish:35:40:0:50",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.1666666666666666666666666666",
+            "basis_unit": "ч",
+            "rate": "600",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "100.00",
+              "unit": "5.00"
+            }
+          },
+          {
+            "code": "depreciation",
+            "title": "Амортизация",
+            "step_id": "turning_finish:35:40:0:50",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.3333333333333333333333333333",
+            "basis_unit": "ч",
+            "rate": "120",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "40.00",
+              "unit": "2.00"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "turning_finish:35:40:0:50",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "1.666666666666666666666666666",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "code": "tools",
+            "title": "Инструмент",
+            "step_id": "turning_finish:35:40:0:50",
+            "setup_number": 1,
+            "source": "Нормы маршрута №1",
+            "basis": "20",
+            "basis_unit": "мин",
+            "rate": "0",
+            "rate_unit": "₽/мин",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "turning_finish:40:20:50:80",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.1666666666666666666666666666",
+            "basis_unit": "ч",
+            "rate": "600",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "100.00",
+              "unit": "5.00"
+            }
+          },
+          {
+            "code": "depreciation",
+            "title": "Амортизация",
+            "step_id": "turning_finish:40:20:50:80",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "0.3333333333333333333333333333",
+            "basis_unit": "ч",
+            "rate": "120",
+            "rate_unit": "₽/ч",
+            "amount": {
+              "batch": "40.00",
+              "unit": "2.00"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "turning_finish:40:20:50:80",
+            "setup_number": 1,
+            "source": "TURN_CNC_01 · Нормы маршрута №1",
+            "basis": "1.666666666666666666666666666",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "code": "tools",
+            "title": "Инструмент",
+            "step_id": "turning_finish:40:20:50:80",
+            "setup_number": 1,
+            "source": "Нормы маршрута №1",
+            "basis": "20",
+            "basis_unit": "мин",
+            "rate": "0",
+            "rate_unit": "₽/мин",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "aux:FITTING",
+            "source": "FITTING",
+            "basis": "60.0",
+            "basis_unit": "мин",
+            "rate": "1.2000",
+            "rate_unit": "₽/мин",
+            "amount": {
+              "batch": "72.00",
+              "unit": "3.60"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "aux:FITTING",
+            "source": "FITTING",
+            "basis": "0",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "code": "labor",
+            "title": "Основной ФОТ",
+            "step_id": "aux:QC",
+            "source": "QC",
+            "basis": "50.0",
+            "basis_unit": "мин",
+            "rate": "1.2000",
+            "rate_unit": "₽/мин",
+            "amount": {
+              "batch": "60.00",
+              "unit": "3.00"
+            }
+          },
+          {
+            "code": "energy",
+            "title": "Электроэнергия",
+            "step_id": "aux:QC",
+            "source": "QC",
+            "basis": "0",
+            "basis_unit": "кВт·ч",
+            "rate": "8",
+            "rate_unit": "₽/кВт·ч",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "code": "special_tools",
+            "title": "Специнструмент",
+            "source": "Параметры КП",
+            "basis": "1",
+            "basis_unit": "партия",
+            "rate": "0.00",
+            "rate_unit": "₽/партия",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "code": "additional_labor",
+            "title": "Дополнительный ФОТ",
+            "source": "Политика №1",
+            "basis": "1572.00",
+            "basis_unit": "₽",
+            "rate": "10",
+            "rate_unit": "%",
+            "amount": {
+              "batch": "157.20",
+              "unit": "7.86"
+            }
+          },
+          {
+            "code": "contributions",
+            "title": "Взносы",
+            "source": "Политика №1",
+            "basis": "1729.20",
+            "basis_unit": "₽",
+            "rate": "30",
+            "rate_unit": "%",
+            "amount": {
+              "batch": "518.76",
+              "unit": "25.94"
+            }
+          },
+          {
+            "code": "shop_overhead",
+            "title": "РСЭО",
+            "source": "Политика №1",
+            "basis": "1572.00",
+            "basis_unit": "₽",
+            "rate": "10",
+            "rate_unit": "%",
+            "amount": {
+              "batch": "157.20",
+              "unit": "7.86"
+            }
+          },
+          {
+            "code": "plant_overhead",
+            "title": "Общехозяйственные расходы",
+            "source": "Политика №1",
+            "basis": "1729.20",
+            "basis_unit": "₽",
+            "rate": "5",
+            "rate_unit": "%",
+            "amount": {
+              "batch": "86.46",
+              "unit": "4.32"
+            }
+          },
+          {
+            "code": "commercial",
+            "title": "Коммерческие расходы",
+            "source": "Политика №1",
+            "basis": "1658.46",
+            "basis_unit": "₽",
+            "rate": "2",
+            "rate_unit": "%",
+            "amount": {
+              "batch": "33.17",
+              "unit": "1.66"
+            }
+          },
+          {
+            "code": "markup",
+            "title": "Наценка",
+            "source": "Наценка КП от полной себестоимости",
+            "basis": "7470.19",
+            "basis_unit": "₽",
+            "rate": "35.00",
+            "rate_unit": "%",
+            "amount": {
+              "batch": "2614.57",
+              "unit": "130.73"
+            }
+          }
+        ],
+        "energy": [
+          {
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "center_code": "SAW_T1_DEMO",
+            "power_kw": "10",
+            "hours": "2",
+            "load_factor": "0.5",
+            "tariff_per_kwh": "8",
+            "kwh": "10.0",
+            "amount": {
+              "batch": "80.00",
+              "unit": "4.00"
+            }
+          },
+          {
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "is_setup": true,
+            "center_code": "SAW_T1_DEMO",
+            "power_kw": "10",
+            "hours": "0.2",
+            "load_factor": "0.5",
+            "tariff_per_kwh": "8",
+            "kwh": "1.00",
+            "amount": {
+              "batch": "8.00",
+              "unit": "0.40"
+            }
+          },
+          {
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "center_code": "TURN_CNC_01",
+            "power_kw": "10",
+            "hours": "0.3333333333333333333333333333",
+            "load_factor": "0.5",
+            "tariff_per_kwh": "8",
+            "kwh": "1.666666666666666666666666666",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "is_setup": true,
+            "center_code": "TURN_CNC_01",
+            "power_kw": "10",
+            "hours": "0.2",
+            "load_factor": "0.5",
+            "tariff_per_kwh": "8",
+            "kwh": "1.00",
+            "amount": {
+              "batch": "8.00",
+              "unit": "0.40"
+            }
+          },
+          {
+            "step_id": "facing:20:45:-1:0",
+            "setup_number": 1,
+            "center_code": "TURN_CNC_01",
+            "power_kw": "10",
+            "hours": "0.3333333333333333333333333333",
+            "load_factor": "0.5",
+            "tariff_per_kwh": "8",
+            "kwh": "1.666666666666666666666666666",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "step_id": "turning_rough:25:40:0:80",
+            "setup_number": 1,
+            "center_code": "TURN_CNC_01",
+            "power_kw": "10",
+            "hours": "0.3333333333333333333333333333",
+            "load_factor": "0.5",
+            "tariff_per_kwh": "8",
+            "kwh": "1.666666666666666666666666666",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "step_id": "turning_rough:30:20:50:80",
+            "setup_number": 1,
+            "center_code": "TURN_CNC_01",
+            "power_kw": "10",
+            "hours": "0.3333333333333333333333333333",
+            "load_factor": "0.5",
+            "tariff_per_kwh": "8",
+            "kwh": "1.666666666666666666666666666",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "step_id": "turning_finish:35:40:0:50",
+            "setup_number": 1,
+            "center_code": "TURN_CNC_01",
+            "power_kw": "10",
+            "hours": "0.3333333333333333333333333333",
+            "load_factor": "0.5",
+            "tariff_per_kwh": "8",
+            "kwh": "1.666666666666666666666666666",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "step_id": "turning_finish:40:20:50:80",
+            "setup_number": 1,
+            "center_code": "TURN_CNC_01",
+            "power_kw": "10",
+            "hours": "0.3333333333333333333333333333",
+            "load_factor": "0.5",
+            "tariff_per_kwh": "8",
+            "kwh": "1.666666666666666666666666666",
+            "amount": {
+              "batch": "13.33",
+              "unit": "0.67"
+            }
+          },
+          {
+            "step_id": "aux:FITTING",
+            "center_code": null,
+            "power_kw": "0",
+            "hours": "1.0",
+            "load_factor": "0",
+            "tariff_per_kwh": "8",
+            "kwh": "0",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "step_id": "aux:QC",
+            "center_code": null,
+            "power_kw": "0",
+            "hours": "0.8333333333333333333333333333",
+            "load_factor": "0",
+            "tariff_per_kwh": "8",
+            "kwh": "0",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          }
+        ],
+        "time": [
+          {
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "title": "Отрезка заготовки",
+            "center_code": "SAW_T1_DEMO",
+            "minutes_per_part": "6",
+            "operator_fraction": "0.5"
+          },
+          {
+            "step_id": "sawing:10:45:-5:-1",
+            "setup_number": 0,
+            "is_setup": true,
+            "title": "Наладка отрезки",
+            "center_code": "SAW_T1_DEMO",
+            "minutes_per_batch": "12",
+            "operator_fraction": "1"
+          },
+          {
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "title": "Подрезка торца (припуск 1.0 мм)",
+            "center_code": "TURN_CNC_01",
+            "minutes_per_part": "1",
+            "operator_fraction": "0.5"
+          },
+          {
+            "step_id": "facing:15:45:80:81",
+            "setup_number": 1,
+            "is_setup": true,
+            "title": "Наладка установа 1",
+            "center_code": "TURN_CNC_01",
+            "minutes_per_batch": "12",
+            "operator_fraction": "1"
+          },
+          {
+            "step_id": "facing:20:45:-1:0",
+            "setup_number": 1,
+            "title": "Подрезка торца (припуск 1.0 мм)",
+            "center_code": "TURN_CNC_01",
+            "minutes_per_part": "1",
+            "operator_fraction": "0.5"
+          },
+          {
+            "step_id": "turning_rough:25:40:0:80",
+            "setup_number": 1,
+            "title": "Черновое точение Ø45.0 → Ø40.0 мм (L=80.0 мм)",
+            "center_code": "TURN_CNC_01",
+            "minutes_per_part": "1",
+            "operator_fraction": "0.5"
+          },
+          {
+            "step_id": "turning_rough:30:20:50:80",
+            "setup_number": 1,
+            "title": "Черновое точение Ø40.0 → Ø20.0 мм (L=30.0 мм)",
+            "center_code": "TURN_CNC_01",
+            "minutes_per_part": "1",
+            "operator_fraction": "0.5"
+          },
+          {
+            "step_id": "turning_finish:35:40:0:50",
+            "setup_number": 1,
+            "title": "Чистовое точение Ø40.0 (L=50.0 мм, припуск 0.5 мм по поверхности)",
+            "center_code": "TURN_CNC_01",
+            "minutes_per_part": "1",
+            "operator_fraction": "0.5"
+          },
+          {
+            "step_id": "turning_finish:40:20:50:80",
+            "setup_number": 1,
+            "title": "Чистовое точение Ø20.0 (L=30.0 мм, припуск 0.5 мм по поверхности)",
+            "center_code": "TURN_CNC_01",
+            "minutes_per_part": "1",
+            "operator_fraction": "0.5"
+          },
+          {
+            "step_id": "aux:FITTING",
+            "title": "Слесарная (снятие заусенцев)",
+            "center_code": null,
+            "minutes_per_part": "3.0",
+            "operator_fraction": "1"
+          },
+          {
+            "step_id": "aux:QC",
+            "title": "ОТК (контроль размеров)",
+            "center_code": null,
+            "minutes_per_part": "2.5",
+            "operator_fraction": "1"
+          }
+        ],
+        "time_plan": {
+          "intervals": [
+            {
+              "step_id": "sawing:10:45:-5:-1",
+              "title": "Отрезка заготовки",
+              "center_code": "SAW_T1_DEMO",
+              "start_min": "0",
+              "end_min": "6.6",
+              "duration_min": "6.6"
+            },
+            {
+              "step_id": "facing:15:45:80:81",
+              "title": "Подрезка торца (припуск 1.0 мм)",
+              "center_code": "TURN_CNC_01",
+              "start_min": "6.6",
+              "end_min": "8.2",
+              "duration_min": "1.6"
+            },
+            {
+              "step_id": "facing:20:45:-1:0",
+              "title": "Подрезка торца (припуск 1.0 мм)",
+              "center_code": "TURN_CNC_01",
+              "start_min": "8.2",
+              "end_min": "9.2",
+              "duration_min": "1"
+            },
+            {
+              "step_id": "turning_rough:25:40:0:80",
+              "title": "Черновое точение Ø45.0 → Ø40.0 мм (L=80.0 мм)",
+              "center_code": "TURN_CNC_01",
+              "start_min": "9.2",
+              "end_min": "10.2",
+              "duration_min": "1"
+            },
+            {
+              "step_id": "turning_rough:30:20:50:80",
+              "title": "Черновое точение Ø40.0 → Ø20.0 мм (L=30.0 мм)",
+              "center_code": "TURN_CNC_01",
+              "start_min": "10.2",
+              "end_min": "11.2",
+              "duration_min": "1"
+            },
+            {
+              "step_id": "turning_finish:35:40:0:50",
+              "title": "Чистовое точение Ø40.0 (L=50.0 мм, припуск 0.5 мм по поверхности)",
+              "center_code": "TURN_CNC_01",
+              "start_min": "11.2",
+              "end_min": "12.2",
+              "duration_min": "1"
+            },
+            {
+              "step_id": "turning_finish:40:20:50:80",
+              "title": "Чистовое точение Ø20.0 (L=30.0 мм, припуск 0.5 мм по поверхности)",
+              "center_code": "TURN_CNC_01",
+              "start_min": "12.2",
+              "end_min": "13.2",
+              "duration_min": "1"
+            },
+            {
+              "step_id": "aux:FITTING",
+              "title": "Слесарная (снятие заусенцев)",
+              "center_code": null,
+              "start_min": "13.2",
+              "end_min": "16.2",
+              "duration_min": "3.0"
+            },
+            {
+              "step_id": "aux:QC",
+              "title": "ОТК (контроль размеров)",
+              "center_code": null,
+              "start_min": "16.2",
+              "end_min": "18.7",
+              "duration_min": "2.5"
+            }
+          ],
+          "time_per_unit_with_setup_min": "18.7",
+          "work_minutes_batch": "350.0",
+          "setup_minutes_batch": "24",
+          "workday_minutes": 480.0,
+          "work_center_transitions": 1,
+          "pause_per_transition_minutes": 240.0,
+          "inter_operation_minutes": 240.0,
+          "cooperation_lead_days": 0.0,
+          "working_days": 2.0
+        },
+        "technology": {
+          "batch": "7193.36",
+          "unit": "359.67"
+        },
+        "shop": {
+          "batch": "7350.56",
+          "unit": "367.53"
+        },
+        "production": {
+          "batch": "7437.02",
+          "unit": "371.85"
+        },
+        "full": {
+          "batch": "7470.19",
+          "unit": "373.51"
+        },
+        "floor": {
+          "batch": "2647.67",
+          "unit": "132.38"
+        },
+        "price": {
+          "batch": "10084.76",
+          "unit": "504.24"
+        },
+        "structure": [
+          {
+            "title": "Материал",
+            "amount": {
+              "batch": "2523.24",
+              "unit": "126.16"
+            }
+          },
+          {
+            "title": "ФОТ",
+            "amount": {
+              "batch": "1729.20",
+              "unit": "86.46"
+            }
+          },
+          {
+            "title": "Взносы",
+            "amount": {
+              "batch": "518.76",
+              "unit": "25.94"
+            }
+          },
+          {
+            "title": "Амортизация",
+            "amount": {
+              "batch": "528.00",
+              "unit": "26.40"
+            }
+          },
+          {
+            "title": "Электроэнергия",
+            "amount": {
+              "batch": "175.98",
+              "unit": "8.80"
+            }
+          },
+          {
+            "title": "Инструмент",
+            "amount": {
+              "batch": "1718.18",
+              "unit": "85.91"
+            }
+          },
+          {
+            "title": "Кооперация",
+            "amount": {
+              "batch": "0.00",
+              "unit": "0.00"
+            }
+          },
+          {
+            "title": "РСЭО",
+            "amount": {
+              "batch": "157.20",
+              "unit": "7.86"
+            }
+          },
+          {
+            "title": "Общехозяйственные",
+            "amount": {
+              "batch": "86.46",
+              "unit": "4.32"
+            }
+          },
+          {
+            "title": "Коммерческие",
+            "amount": {
+              "batch": "33.17",
+              "unit": "1.66"
+            }
+          },
+          {
+            "title": "Наценка",
+            "amount": {
+              "batch": "2614.57",
+              "unit": "130.73"
+            }
+          }
+        ],
+        "missing": []
+      }
+    }
+  },
+  "decision": {
+    "code": "GO",
+    "title": "РЕКОМЕНДОВАНО В РАБОТУ",
+    "reasons": [],
+    "production_cost_per_unit": "371.85"
+  }
+}

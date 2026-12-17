@@ -438,17 +438,20 @@ async def seed_work_centers(session: AsyncSession) -> int:
         )
         center = result.scalars().one_or_none()
         if center is None:
-            center = WorkCenter(code=code)
-            session.add(center)
+            session.add(WorkCenter(
+                code=code,
+                name=name,
+                machine_type=MachineType(machine_type),
+                group_code=group_code,
+                spindle_power_kw=Decimal(power) if power else None,
+            ))
             count += 1
-        center.name = name
-        center.machine_type = MachineType(machine_type)
-        center.group_code = group_code
-        center.spindle_power_kw = Decimal(power) if power else None
     profile_result = await session.execute(select(WorkCenter))
     centers_by_code = {center.code: center for center in profile_result.scalars()}
     for code, fields in CENTER_PROFILES.items():
         center = centers_by_code[code]
+        if center.deleted_at is not None:
+            continue
         profile_select = await session.execute(
             select(MachineFinancialProfile).where(
                 MachineFinancialProfile.work_center_id == center.id
@@ -458,12 +461,12 @@ async def seed_work_centers(session: AsyncSession) -> int:
         if profile is None:
             profile = MachineFinancialProfile(work_center_id=center.id)
             session.add(profile)
-        for field, value in fields.items():
-            setattr(
-                profile,
-                field,
-                int(value) if field == "depreciation_years" else Decimal(value),
-            )
+            for field, value in fields.items():
+                setattr(
+                    profile,
+                    field,
+                    int(value) if field == "depreciation_years" else Decimal(value),
+                )
     return count
 
 

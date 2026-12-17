@@ -1,12 +1,13 @@
 from decimal import Decimal
 
-from sqlalchemy import Enum as SaEnum
 from sqlalchemy import (
+    JSON,
     ForeignKey,
     Numeric,
     String,
     UniqueConstraint,
 )
+from sqlalchemy import Enum as SaEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.models.base import Base, TimestampMixin
@@ -28,7 +29,7 @@ class Material(Base, TimestampMixin):
     )
 
     assortment: Mapped[list["MaterialAssortment"]] = relationship(
-        back_populates="material"
+        back_populates="material", cascade="all, delete-orphan"
     )
     machinability_overrides: Mapped[list["MaterialMachinability"]] = relationship(
         back_populates="material"
@@ -49,6 +50,10 @@ class MaterialAssortment(Base, TimestampMixin):
         SaEnum(MaterialProfile, native_enum=False, length=20)
     )
     size_mm: Mapped[Decimal] = mapped_column(Numeric(8, 3))
+    standard: Mapped[str | None] = mapped_column(String(80))
+    procurement: Mapped[dict[str, object] | None] = mapped_column(
+        JSON(none_as_null=True)
+    )
 
     material: Mapped[Material] = relationship(back_populates="assortment")
 

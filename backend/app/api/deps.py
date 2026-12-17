@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.audit_context import current_user_email, current_user_id
 from app.core.security import decode_access_token
 from app.db.models import User
 from app.db.session import get_session
@@ -36,6 +37,9 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or inactive",
         )
+    # Контекст аудита НСИ (Этап 4): живёт до конца запроса
+    current_user_email.set(user.email)
+    current_user_id.set(user.id)
     return user
 
 

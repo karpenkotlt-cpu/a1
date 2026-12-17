@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Сторонний бандл веб-редактора (scripts/download_solidcraft_web.ps1).
+    "public/**",
   ]),
   {
     rules: {

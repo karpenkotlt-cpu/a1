@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from sqlalchemy import Boolean, Index, Numeric, String, text
+from sqlalchemy import JSON, Boolean, Index, Numeric, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.models.base import Base, TimestampMixin
@@ -28,3 +28,13 @@ class ToolBasket(Base, TimestampMixin):
         Numeric(5, 1), default=None
     )
     diameter_to_mm: Mapped[Decimal | None] = mapped_column(Numeric(5, 1), default=None)
+    items: Mapped[list[dict[str, str | None]] | None] = mapped_column(
+        JSON(none_as_null=True), default=None
+    )
+
+
+class ToolRegistryItem(Base, TimestampMixin):
+    __tablename__ = "tool_registry_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    data: Mapped[dict[str, object]] = mapped_column(JSON)

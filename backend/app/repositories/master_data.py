@@ -50,6 +50,18 @@ class ToolBasketRepository(Repository[ToolBasket]):
         )
         return result.scalars().one_or_none()
 
+    async def get_general_basket(
+        self, operation_group: str, material_iso_group: str
+    ) -> ToolBasket | None:
+        return await self.session.scalar(
+            select(ToolBasket).where(
+                ToolBasket.operation_group == operation_group,
+                ToolBasket.material_iso_group == material_iso_group,
+                ToolBasket.diameter_from_mm.is_(None),
+                ToolBasket.diameter_to_mm.is_(None),
+            )
+        )
+
     async def list_drill_baskets(self) -> Sequence[ToolBasket]:
         result = await self.session.execute(
             select(ToolBasket)
@@ -106,6 +118,14 @@ class DrillingRateRepository(Repository[DrillingRate]):
 class CoefficientRepository(Repository[Coefficient]):
     model = Coefficient
 
+    async def multipliers_for(self, coef_type: CoefficientType) -> dict[str, float]:
+        rows = await self.session.execute(
+            select(Coefficient.code, Coefficient.multiplier).where(
+                Coefficient.coef_type == coef_type
+            )
+        )
+        return {code: float(multiplier) for code, multiplier in rows}
+
     async def get_multiplier(
         self, coef_type: CoefficientType, code: str
     ) -> float | None:
@@ -146,17 +166,50 @@ class CapacityLoadRepository(Repository[ShopCapacityLoad]):
         )
         return result.scalars().one_or_none()
 
+    async def get_for_groups(self, groups: set[str]) -> Sequence[ShopCapacityLoad]:
+        if not groups:
+            return ()
+        return (
+            await self.session.scalars(
+                select(ShopCapacityLoad).where(
+                    ShopCapacityLoad.work_center_group.in_(groups)
+                )
+            )
+        ).all()
+
 
 class WorkCenterRepository(Repository[WorkCenter]):
     model = WorkCenter
 
+    async def get_active_by_codes(
+        self, codes: set[str], *, for_update: bool = False
+    ) -> Sequence[WorkCenter]:
+        if not codes:
+            return ()
+        query = select(WorkCenter).where(
+            WorkCenter.code.in_(codes), WorkCenter.is_active.is_(True)
+        )
+        if for_update:
+            query = query.order_by(WorkCenter.id).with_for_update()
+        result = await self.session.scalars(query)
+        return result.all()
+
     async def list_with_profiles(self) -> Sequence[WorkCenter]:
         result = await self.session.execute(
             select(WorkCenter)
+            .where(WorkCenter.deleted_at.is_(None))
             .options(selectinload(WorkCenter.financial_profile))
             .order_by(WorkCenter.id)
         )
         return result.scalars().all()
+
+    async def lock_catalog_center(self, center_id: int) -> WorkCenter | None:
+        return await self.session.scalar(
+            select(WorkCenter)
+            .where(WorkCenter.id == center_id, WorkCenter.deleted_at.is_(None))
+            .options(selectinload(WorkCenter.financial_profile))
+            .with_for_update()
+        )
 
     async def get_rate_for_group(self, group_code: str) -> Decimal | None:
         result = await self.session.execute(
@@ -165,6 +218,7 @@ class WorkCenterRepository(Repository[WorkCenter]):
             .where(
                 WorkCenter.group_code == group_code,
                 WorkCenter.is_active.is_(True),
+                MachineFinancialProfile.machine_rate_per_min > 0,
             )
             .order_by(MachineFinancialProfile.machine_rate_per_min)
             .limit(1)

@@ -17,9 +17,14 @@ class MachineType(enum.StrEnum):
     GRINDING = "GRINDING"
     WEDM = "WEDM"
     BANDSAW = "BANDSAW"
+    GEAR_CUTTING = "GEAR_CUTTING"
+    KEYWAY = "KEYWAY"
     LASER = "LASER"
     PRESS_BRAKE = "PRESS_BRAKE"
     WELDING_POST = "WELDING_POST"
+    TAPPING = "TAPPING"
+    EDM_DRILLING = "EDM_DRILLING"
+    GEAR_CUTTING_ATTACHMENT = "GEAR_CUTTING_ATTACHMENT"
 
 
 class OperationType(enum.StrEnum):
@@ -39,6 +44,12 @@ class CoefficientType(enum.StrEnum):
     ROUGHNESS = "ROUGHNESS"
     SLENDERNESS = "SLENDERNESS"
     GEOMETRY = "GEOMETRY"
+    # MODEL-режим: наценка наладки при фичах вне главных осей (4/5-я ось
+    # или синусные тиски); строка DEFAULT, отсутствие = множитель 1.0
+    SETUP_5AXIS = "SETUP_5AXIS"
+    # Стадия 1 (венец без объявления чертежа): угол профиля исходного контура
+    # в градусах; строка DEFAULT, отсутствие = 20° по ГОСТ 13755-81
+    GEAR_PRESSURE_ANGLE = "GEAR_PRESSURE_ANGLE"
 
 
 class CooperationServiceType(enum.StrEnum):

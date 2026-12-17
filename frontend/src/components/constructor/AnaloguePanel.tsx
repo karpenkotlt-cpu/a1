@@ -15,6 +15,8 @@ import type { AnalogueRow } from "@/lib/types";
 
 /** Зеркало _bbox_mm бэкенда: токарные → (Ømax, L), коробки → (L, W, H). */
 function buildQuery(request: CalculateRequest) {
+  // MODEL-КП (без шаблона) не ищет аналогов — нет габаритов шаблона
+  if (!request.base_template) return null;
   const { type, dimensions } = request.base_template;
   if (type === "T4_PLATE" || type === "T5_HOUSING") {
     const dims = dimensions as T4Dimensions; // T4 и T5 одинаковы по габариту
@@ -61,13 +63,19 @@ export function AnaloguePanel({
 
   async function handleSearch() {
     if (!request || !token) return;
+    const query = buildQuery(request);
+    if (!query) {
+      setError("Аналоги ищутся по габаритам шаблона — недоступно в MODEL-режиме");
+      setRows(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
       setRows(
         await apiFetch<AnalogueRow[]>("/quotes/similar", token, {
           method: "POST",
-          body: buildQuery(request),
+          body: query,
         }),
       );
     } catch (err) {

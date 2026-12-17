@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,8 +27,26 @@ class Settings(BaseSettings):
     # Предохранитель от аномальных сеток: 50 МБ ≈ 1 млн треугольников
     # (three.js тянет; >20 МБ дают только $fn>~500 или избыточные операции)
     scad_max_stl_mb: int = 50
+    # P1 (План улучшений, 4.2): параллельных процессов OpenSCAD на процесс
+    # сервера — защита от исчерпания CPU/RAM при одновременных пользователях
+    scad_max_parallel: int = 2
     # Запрет include/use/import/surface — изоляция ФС сервера от кода пользователя
     scad_block_file_io: bool = True
+    # Хранилище загруженных STL (M3): серверный import() только отсюда
+    stl_storage_dir: str = "app_data/stl"
+    step_enabled: bool = True
+    step_timeout_s: float = Field(default=30, gt=0)
+    step_max_mb: int = Field(default=25, gt=0)
+    step_worker_memory_mb: int = Field(default=1536, ge=256)
+    solidcraft_cli_bin: str = ""
+    solidcraft_timeout_s: int = 60
+    cad_storage_dir: str = "app_data/cad"
+    drawing_max_bytes: int = 16 * 1024 * 1024
+    drawing_max_pixels: int = 36_000_000
+    drawing_ocr_bin: str = ""
+    drawing_ocr_languages: str = "eng"
+    drawing_ocr_timeout_s: int = 20
+    billing_pilot_user_ids: set[int] = set()
 
 
 settings = Settings()

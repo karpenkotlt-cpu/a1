@@ -26,3 +26,17 @@ backend/vendor/
 
 # Temp
 *.tmp
+# Внешние CAD-бинарники (OpenCASCADE/qymcad): в git НЕ складываем,
+# скачиваются скриптом инициализации как backend/vendor (План улучшений, 4.1)
+qymcad-*/
+backend/app_data/
+solidcraft.exe
+
+# Тестовые STL заказчика (крупные бинарники; тесты skipif-защищены)
+Безымянный.stl
+
+# Скриншоты
+screen/
+
+# Сгенерированные материалы
+/output/

@@ -1,0 +1,175 @@
+{
+  "id": 5,
+  "name": "Контрольный вал T1 — проверка интерфейса",
+  "project_id": "d423ae28-df38-45f9-af73-5b343c548650",
+  "batch_size": 20,
+  "material_id": 1,
+  "price_per_part": "1204.99",
+  "batch_total_price": "24099.80",
+  "author_email": "report-test@example.com",
+  "created_at": "2026-11-24T13:47:10.764863",
+  "status": "final",
+  "target_price_per_unit": null,
+  "margin_pct": "25.00",
+  "request": {
+    "project_id": "d423ae28-df38-45f9-af73-5b343c548650",
+    "batch_size": 20,
+    "material": {
+      "iso_group": "P",
+      "k_mach_rough": "1.00",
+      "k_mach_finish": "1.00",
+      "density_g_cm3": "7.8200",
+      "cost_per_kg": "120.50",
+      "scrap_price_per_kg": "15.00",
+      "tool_wear": "1.00"
+    },
+    "base_template": {
+      "type": "T1_STEPPED_SHAFT",
+      "dimensions": {
+        "steps": [
+          {
+            "diameter": 40,
+            "length": 80
+          }
+        ]
+      }
+    },
+    "features": [],
+    "margin_percent": "35.00",
+    "special_tool_cost": "0.00",
+    "cooperation": [],
+    "scad_code": "$fn=96;\nunion() {\n  cylinder(d=40,h=50);\n  translate([0,0,50]) cylinder(d=20,h=30);\n}\n",
+    "blank_strategy": "BAR_OR_PLATE",
+    "allowance_mm": 3,
+    "model_stl_id": null,
+    "surface_roughness_ra": null
+  },
+  "result": {
+    "v_net_cm3": 72.205,
+    "v_gross_cm3": 136.777,
+    "v_removed_cm3": 64.572,
+    "m_net_kg": 0.565,
+    "m_gross_kg": 1.07,
+    "material_cost": "123.58",
+    "machine_time_min": 1.756,
+    "setup_time_min": 80,
+    "price_per_part": "1204.99",
+    "batch_total_price": "24099.80",
+    "tool_cost": "139.71",
+    "cooperation_cost": "0.00",
+    "operations": [
+      {
+        "code": "TURN_CNC_EXT",
+        "name": "Токарная ЧПУ: наружное точение (черновая: обдирка)",
+        "machine_time_min": 1.453,
+        "setup_time_min": 80,
+        "machine_rate_per_min": "30.0000",
+        "cost": "613.59",
+        "tool_cost": "115.57"
+      },
+      {
+        "code": "TURN_CNC_EXT",
+        "name": "Токарная ЧПУ: наружное точение (чистовая: доводка)",
+        "machine_time_min": 0.303,
+        "setup_time_min": 0,
+        "machine_rate_per_min": "30.0000",
+        "cost": "9.10",
+        "tool_cost": "24.14"
+      },
+      {
+        "code": "FITTING",
+        "name": "Слесарная (снятие заусенцев)",
+        "machine_time_min": 3,
+        "setup_time_min": 0,
+        "machine_rate_per_min": "1.2000",
+        "cost": "3.60",
+        "tool_cost": "0.00"
+      },
+      {
+        "code": "QC",
+        "name": "ОТК (контроль размеров)",
+        "machine_time_min": 2.5,
+        "setup_time_min": 0,
+        "machine_rate_per_min": "1.2000",
+        "cost": "3.00",
+        "tool_cost": "0.00"
+      }
+    ],
+    "cooperations": [],
+    "margin_multiplier": 1,
+    "capacity_utilization_percent": null,
+    "bottleneck_group": null,
+    "floor_price_per_part": "318.68",
+    "standard_stock_diameter_mm": 45,
+    "blank_length_mm": 86,
+    "blank_weight_kg": 1.07,
+    "net_weight_kg": 0.565,
+    "chip_weight_kg": 0.505,
+    "kim": 0.528,
+    "machine_time_per_unit_min": 1.756,
+    "setup_time_total_min": 80,
+    "setup_cost_share_per_unit": "120.00",
+    "aux_setup_time_per_unit_min": 15,
+    "setup_count": 2,
+    "production_cycle_working_days": 1,
+    "inter_operation_hours": 0,
+    "cooperation_lead_days": 0,
+    "capacity_zone": null,
+    "capacity_zone_title": null,
+    "rates_snapshot": {
+      "machine_rates_per_min": {
+        "TURN_CNC_EXT": "30.0000"
+      },
+      "material": {
+        "iso_group": "P",
+        "cost_per_kg": "120.50",
+        "scrap_price_per_kg": "15.00",
+        "density_g_cm3": "7.8200"
+      },
+      "coefficients": {
+        "kit_multiplier": 1,
+        "margin_multiplier": 1,
+        "setup_5axis_multiplier": 1,
+        "finish_ra_multiplier": 1
+      },
+      "cooperation": [],
+      "capacity_utilization_percent": null,
+      "bottleneck_group": null
+    },
+    "required_setups_count": 1,
+    "requires_5axis": false,
+    "detected_morphology": null,
+    "warnings": [],
+    "missing_normatives": [],
+    "calculation_version": "8f57705528686acb5f55d0a82e9d60846369d8b834dec3844b7de8ad56d7538d",
+    "report": null
+  },
+  "decision": {
+    "code": "GO",
+    "title": "РЕКОМЕНДОВАНО В РАБОТУ",
+    "reasons": [],
+    "production_cost_per_unit": "892.58"
+  },
+  "baseline": null,
+  "route_declarations": null,
+  "rates_snapshot": {
+    "machine_rates_per_min": {
+      "TURN_CNC_EXT": "30.0000"
+    },
+    "material": {
+      "iso_group": "P",
+      "cost_per_kg": "120.50",
+      "scrap_price_per_kg": "15.00",
+      "density_g_cm3": "7.8200"
+    },
+    "coefficients": {
+      "kit_multiplier": 1,
+      "margin_multiplier": 1,
+      "setup_5axis_multiplier": 1,
+      "finish_ra_multiplier": 1
+    },
+    "cooperation": [],
+    "capacity_utilization_percent": null,
+    "bottleneck_group": null
+  }
+}

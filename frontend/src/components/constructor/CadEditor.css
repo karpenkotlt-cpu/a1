@@ -1,0 +1,77 @@
+.cad-editor-toolbar,
+.cad-editor-toolbar-hint {
+  font-family: system-ui, sans-serif;
+}
+
+.cad-editor-toolbar {
+  --toolbar-gap: 0.375rem;
+
+  height: 2.5rem;
+  gap: var(--toolbar-gap);
+  padding-inline: var(--toolbar-gap);
+}
+
+.cad-editor-toolbar-identity {
+  gap: var(--toolbar-gap);
+}
+
+.cad-editor-toolbar-source {
+  padding-inline-start: var(--toolbar-gap);
+}
+
+.cad-editor-toolbar-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cad-editor-toolbar-icon {
+  width: 2rem;
+  padding-inline: 0;
+}
+
+.cad-editor-toolbar-actions {
+  gap: 0.25rem;
+}
+
+.cad-editor-toolbar-wide-label,
+.cad-editor-toolbar-full-transfer {
+  display: none;
+}
+
+.cad-editor-toolbar-hint {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+@media (min-width: 25rem) {
+  .cad-editor-toolbar-short-transfer {
+    display: none;
+  }
+
+  .cad-editor-toolbar-full-transfer {
+    display: inline;
+  }
+}
+
+@media (min-width: 40rem) {
+  .cad-editor-toolbar {
+    --toolbar-gap: 0.75rem;
+  }
+
+  .cad-editor-toolbar-icon {
+    width: auto;
+    padding-inline: 0.625rem;
+  }
+
+  .cad-editor-toolbar-actions {
+    gap: 0.5rem;
+  }
+
+  .cad-editor-toolbar-wide-label {
+    display: inline;
+  }
+}

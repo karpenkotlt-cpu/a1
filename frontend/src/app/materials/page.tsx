@@ -1,5 +1,6 @@
 "use client";
 
+import { ProjectSections } from "@/components/navigation/ProjectSections";
 import { useRouter } from "next/navigation";
 import {
   Fragment,
@@ -10,6 +11,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { RoundAssortmentEditor } from "@/components/materials/RoundAssortmentEditor";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -47,6 +49,7 @@ export default function MaterialsPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editDraft, setEditDraft] = useState(EMPTY_FORM);
+  const [assortmentId, setAssortmentId] = useState<number | null>(null);
   const isAdmin = user?.role === "ADMIN";
 
   const load = useCallback(async () => {
@@ -138,6 +141,7 @@ export default function MaterialsPage() {
             <span>
               {user?.email} · {user?.role}
             </span>
+            <ProjectSections />
             <Button
               variant="outline"
               size="sm"
@@ -167,7 +171,7 @@ export default function MaterialsPage() {
               <TableHead className="text-right">Kmach</TableHead>
               <TableHead className="text-right">Цена, ₽/кг</TableHead>
               <TableHead className="text-right">Стружка, ₽/кг</TableHead>
-              {isAdmin && <TableHead />}
+              <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -189,8 +193,12 @@ export default function MaterialsPage() {
                   <TableCell className="text-right">
                     {material.scrap_price_per_kg}
                   </TableCell>
-                  {isAdmin && (
-                    <TableCell className="space-x-2 text-right whitespace-nowrap">
+                  <TableCell className="space-x-2 text-right whitespace-nowrap">
+                    <Button variant="outline" size="sm" aria-expanded={assortmentId === material.id}
+                      onClick={() => setAssortmentId((current) => current === material.id ? null : material.id)}>
+                      Сортамент
+                    </Button>
+                    {isAdmin && (<>
                       <Button
                         variant="outline"
                         size="sm"
@@ -205,9 +213,16 @@ export default function MaterialsPage() {
                       >
                         Удалить
                       </Button>
-                    </TableCell>
-                  )}
+                    </>)}
+                  </TableCell>
                 </TableRow>
+                {token && assortmentId === material.id && (
+                  <TableRow>
+                    <TableCell colSpan={8}>
+                      <RoundAssortmentEditor materialId={material.id} token={token} canEdit={isAdmin} />
+                    </TableCell>
+                  </TableRow>
+                )}
                 {editingId === material.id && (
                   <TableRow key={`${material.id}-edit`}>
                     <TableCell colSpan={8}>

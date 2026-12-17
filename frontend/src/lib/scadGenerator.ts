@@ -64,7 +64,8 @@ type BaseTemplate = CalculateRequest["base_template"];
  * чтобы v_gross считался аналитически (припуски geometry.py), маршрут —
  * по группе операций кода (токарная/фрезерная). Расточка на оси → T2,
  * иначе INNER_OPERATION не попадёт в маршрут. Нет превью — текущий
- * шаблон как есть (фолбэк-аналитика).
+ * шаблон как есть (фолбэк-аналитика). Ось вращения определяется по
+ * поперечной паре bbox: лежачий вал (ось X/Y) даёт пруток Ø×L, а не диск.
  */
 export function autoTemplateFromScad(
   templateType: TemplateType,
@@ -77,6 +78,7 @@ export function autoTemplateFromScad(
     t4: T4Dimensions;
     t5: T5Dimensions;
   },
+  morphology?: string,
 ): BaseTemplate {
   const pick = (): BaseTemplate => {
     switch (templateType) {
@@ -100,9 +102,32 @@ export function autoTemplateFromScad(
     return pick();
   }
   const [x, y, z] = bbox;
-  const family = detectOperationFamily(scadCode);
+  const family = morphology === "ROTATIONAL_TURNING"
+    ? "TURNING"
+    : morphology === "PRISMATIC_MILLING"
+      ? "PRISMATIC"
+      : detectOperationFamily(scadCode);
   if (family === "TURNING") {
-    const d = Math.max(x, y);
+    // Ось вращения по поперечной паре габаритов (зеркало бэкенд-хелпера
+    // rotation_axis_by_extents): лежачий вал (rotate([0,90,0]) / STL с
+    // осью вдоль X/Y) имеет Y≈Z либо X≈Z — Ø берём из поперечной пары,
+    // длину — вдоль оси; иначе шаблон получался «диском» Ø=длине вала.
+    const eps = Math.max(x, y, z) * 0.05;
+    let d: number;
+    let l: number;
+    if (Math.abs(x - y) <= eps) {
+      d = Math.max(x, y);
+      l = z;
+    } else if (Math.abs(y - z) <= eps) {
+      d = Math.max(y, z);
+      l = x;
+    } else if (Math.abs(x - z) <= eps) {
+      d = Math.max(x, z);
+      l = y;
+    } else {
+      d = Math.max(x, y);
+      l = z;
+    }
     const bore = extractCentralBore(scadCode);
     if (bore) {
       // Расточка с литеральными размерами: T2 с реальной расточкой
@@ -110,11 +135,11 @@ export function autoTemplateFromScad(
       return {
         type: "T2_BUSHING",
         dimensions: {
-          outer_steps: [{ diameter: round(d), length: round(z) }],
+          outer_steps: [{ diameter: round(d), length: round(l) }],
           inner_steps: [
             {
               diameter: round(Math.min(bore.diameter, d)),
-              length: round(Math.min(bore.length, z)),
+              length: round(Math.min(bore.length, l)),
             },
           ],
         },
@@ -126,24 +151,24 @@ export function autoTemplateFromScad(
       return {
         type: "T2_BUSHING",
         dimensions: {
-          outer_steps: [{ diameter: round(d), length: round(z) }],
+          outer_steps: [{ diameter: round(d), length: round(l) }],
           inner_steps: current.t2.inner_steps,
         },
       };
     }
-    if (z <= d / 3) {
+    if (l <= d / 3) {
       return {
         type: "T3_FLANGE",
         dimensions: {
           outer_diameter: round(d),
-          thickness: round(z),
+          thickness: round(l),
           center_hole_diameter: 0,
         },
       };
     }
     return {
       type: "T1_STEPPED_SHAFT",
-      dimensions: { steps: [{ diameter: round(d), length: round(z) }] },
+      dimensions: { steps: [{ diameter: round(d), length: round(l) }] },
     };
   }
   if (family === "PRISMATIC") {
@@ -154,6 +179,68 @@ export function autoTemplateFromScad(
   }
   return pick();
 }
+
+/** Санитайзер старых вставок («правки-3.1»): до исправления вставки
+ * слипал фрагмент с закрывающей скобкой (`…cylinder(…);}`) — off/удаление
+ * такой строки гасили `}` и ломали синтаксис. Разлепляет statement и `}`. */
+export function normalizePickedCode(code: string): string {
+  const lines = code.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const current = lines[i] ?? "";
+    const isOffStatement = /^\s*\/\/\s*off:/.test(current);
+    const statementBody = isOffStatement
+      ? current.replace(/^\s*\/\/\s*off:\s*/, "")
+      : current;
+    const glued = /^(\s*)(.*;\s*)(\}\s*)$/.exec(statementBody);
+    if (
+      glued &&
+      /(cylinder|cube)\s*\(/.test(glued[2] ?? "") &&
+      i > 0 &&
+      PICKED_COMMENT.test(lines[i - 1] ?? "")
+    ) {
+      const prefix = isOffStatement
+        ? (current.match(/^\s*\/\/\s*off:\s*/) ?? [""])[0]
+        : "";
+      lines[i] =
+        prefix + (glued[1] ?? "") + (glued[2] ?? "").trimEnd();
+      lines.splice(i + 1, 0, (glued[3] ?? "").trim());
+      i += 1;
+    }
+  }
+  return lines.join("\n");
+}
+
+/** Авторемонт известных обрывов («правки-3.3»→«3.4»): черновик может
+ * содержать недописанную строку, причём обрыв случается в ПРОИЗВОЛЬНОЙ
+ * точке набора — `[r * co`, `[r * cos(`, `[r * cos(ang`, `function
+ * polar_to_xy(r,`… Любое НЕЗАВЕРШЁННОЕ определение polar_to_xy (строка
+ * без закрывающего `];`) заменяется полной корректной формой; завершённые
+ * определения (включая пользовательские варианты иного содержания) и
+ * многострочные (продолжение на следующей строке) не затрагиваются. */
+const POLAR_DEF_START = /^(\s*)function\s+polar_to_xy\b/;
+const COMPLETE_DEF_TAIL = /\]\s*;\s*$/;
+
+export function repairTruncatedHelpers(code: string): string {
+  const lines = code.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    if (!POLAR_DEF_START.test(line)) continue;
+    if (COMPLETE_DEF_TAIL.test(line)) continue; // завершено — не трогаем
+    // Многострочное определение (выражение продолжается следующей
+    // строкой с `[` или let( ) — валидный OpenSCAD, не ремонтируем
+    const next = (lines[i + 1] ?? "").trim();
+    if (next.startsWith("[") || /^let\s*\(/.test(next)) continue;
+    lines[i] = `${line.match(/^\s*/)?.[0] ?? ""}function polar_to_xy(r, ang) = [r * cos(ang), r * sin(ang)];`;
+  }
+  return lines.join("\n");
+}
+
+/* --- CRUD пикнутых вырезов («правки-3»): строка statement + смежные
+ * комментарии // @picked / // @feature образуют «блок» пикнутой фичи;
+ * правки/отключение/удаление дерева синхронизируют код. Комментарий
+ * блока может быть погашен префиксом `// off:` (состояние отключено). --- */
+
+const PICKED_COMMENT = /^(\s*\/\/\s*off:\s*)?\s*\/\/\s*@((picked)|(feature\b.*))/;
 
 function round(value: number): number {
   return Math.round(value * 10) / 10;
@@ -413,7 +500,7 @@ function prismaticCutters(
           `        cylinder(h = ${num(feature.counterbore_depth + 1)}, d = ${num(feature.counterbore_diameter)}, $fn = 48);`,
         );
       }
-    } else {
+    } else if (feature.type === "RECT_POCKET") {
       lines.push(
         `  for (i = [0 : ${feature.count} - 1])`,
         `    let (p = grid_pos(${feature.count}, i, ${num(length * 0.7)}, 0))`,
@@ -421,6 +508,7 @@ function prismaticCutters(
         `        cube([${num(feature.length)}, ${num(feature.width)}, ${num(feature.depth + 1)}]);`,
       );
     }
+    // CSG_FEATURE/SURFACE_TAG в генератор шаблона не попадают (MODEL-режим)
   }
   return lines;
 }

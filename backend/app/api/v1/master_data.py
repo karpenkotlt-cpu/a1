@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 
 from app.api.deps import get_current_user, get_uow, require_roles
 from app.db.models import User
@@ -17,18 +17,76 @@ from app.domain.dto.master_data import (
     CooperationServiceUpdateDTO,
     DrillingRateReadDTO,
     DrillingRateUpdateDTO,
+    MeshOperationCreateDTO,
+    NsiAuditRowDTO,
     OperationRateReadDTO,
     OperationRateUpdateDTO,
     OperationReadDTO,
     OperationUpdateDTO,
+    WorkCenterCreateDTO,
     WorkCenterReadDTO,
     WorkCenterUpdateDTO,
 )
+from app.domain.dto.separate_cost import (
+    CostPolicyDTO,
+    CostPolicyVersionDTO,
+    ShaftCostNormsDTO,
+    ShaftCostNormsVersionDTO,
+)
 from app.domain.enums import UserRole
 from app.repositories.uow import UnitOfWork
+from app.services.cost_policy_service import CostPolicyService
 from app.services.master_data_service import MasterDataService
+from app.services.production_reference import T1PlanningPresetDTO, t1_planning_preset
 
 router = APIRouter(tags=["master-data"])
+
+
+@router.get("/production-reference/t1/2026/1")
+async def get_t1_planning_preset(
+    user: Annotated[User, Depends(get_current_user)],
+) -> T1PlanningPresetDTO:
+    return t1_planning_preset()
+
+
+@router.get("/cost-policies")
+async def list_cost_policies(
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> list[CostPolicyVersionDTO]:
+    return await CostPolicyService(uow).list_policies()
+
+
+@router.post("/cost-policies", status_code=status.HTTP_201_CREATED)
+async def publish_cost_policy(
+    payload: CostPolicyDTO,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(require_roles(UserRole.ADMIN))],
+) -> CostPolicyVersionDTO:
+    return await CostPolicyService(uow).publish_policy(payload)
+
+
+@router.get("/shaft-cost-norms/{route_key}")
+async def get_shaft_cost_norms(
+    route_key: Annotated[str, Path(pattern=r"^[0-9a-f]{64}$")],
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> ShaftCostNormsVersionDTO | None:
+    return await CostPolicyService(uow).get_norms(route_key)
+
+
+@router.post("/shaft-cost-norms", status_code=status.HTTP_201_CREATED)
+async def publish_shaft_cost_norms(
+    payload: ShaftCostNormsDTO,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[
+        User, Depends(require_roles(UserRole.TECHNOLOGIST, UserRole.ADMIN))
+    ],
+) -> ShaftCostNormsVersionDTO:
+    try:
+        return await CostPolicyService(uow).publish_norms(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.get("/operations")
@@ -37,6 +95,31 @@ async def list_operations(
     user: Annotated[User, Depends(get_current_user)],
 ) -> list[OperationReadDTO]:
     return list(await MasterDataService(uow).list_operations())
+
+
+@router.post("/operations", status_code=status.HTTP_201_CREATED)
+async def create_mesh_operation(
+    payload: MeshOperationCreateDTO,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(require_roles(UserRole.ADMIN))],
+) -> OperationReadDTO:
+    try:
+        operation = await MasterDataService(uow).create_mesh_operation(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if operation is None:
+        raise HTTPException(status_code=409, detail="Операция уже существует.")
+    return operation
+
+
+@router.get("/nsi-audit")
+async def list_nsi_audit(
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+    limit: int = 50,
+) -> list[NsiAuditRowDTO]:
+    """Журнал изменений НСИ: кто/когда/что («честность», Этап 4)."""
+    return list(await MasterDataService(uow).list_audit(limit=max(1, min(limit, 200))))
 
 
 @router.patch("/operations/{operation_id}")
@@ -79,6 +162,20 @@ async def list_work_centers(
     return list(await MasterDataService(uow).list_work_centers())
 
 
+@router.post("/work-centers", status_code=status.HTTP_201_CREATED)
+async def create_work_center(
+    payload: WorkCenterCreateDTO,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(require_roles(UserRole.ADMIN))],
+) -> WorkCenterReadDTO:
+    center = await MasterDataService(uow).create_work_center(payload)
+    if center is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Код станка уже занят"
+        )
+    return center
+
+
 @router.patch("/work-centers/{center_id}")
 async def update_work_center(
     center_id: int,
@@ -93,6 +190,19 @@ async def update_work_center(
             detail="Рабочий центр не найден",
         )
     return center
+
+
+@router.delete("/work-centers/{center_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_work_center(
+    center_id: int,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(require_roles(UserRole.ADMIN))],
+) -> None:
+    if not await MasterDataService(uow).delete_work_center(center_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Рабочий центр не найден",
+        )
 
 
 @router.get("/coefficients")
