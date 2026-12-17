@@ -1,0 +1,20 @@
+{
+  "occurrence_id": "1.1",
+  "geometry_links": [
+    {
+      "operation_id": "U2/03",
+      "step_face_ids": [3, 5, 7, 9],
+      "diameter_mm": 12.2,
+      "review_status": "candidate",
+      "evidence": "Карта наладки: 4 сквозных отверстия Ø12,2, сверло S12.2; грани сетки 3, 5, 7, 9."
+    }
+  ],
+  "manual_links": [
+    {
+      "operation_id": "U4/01",
+      "step_face_ids": [20],
+      "status": "candidate",
+      "evidence": "Карта наладки: отверстие Ø43,5 фрезеруется MILL16R0; грань сетки 20."
+    }
+  ]
+}

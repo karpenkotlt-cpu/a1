@@ -1,5 +1,13 @@
 # tasks.md — повторяющиеся задачи и их workflows
 
+## Разобрать карту наладки и сопоставить её с КП
+
+1. Положить HTML-карту («Карта наладки», формат `setup-sections-v1`) в корень проекта. Из `backend` выполнить `python -m scripts.setup_card "..\<карта>.html" --json tests\fixtures\<деталь>.json`: проверить число установов, переходов и цикл. Колонки инструментов читаются по `data-tool-column-id`, операций — по `data-column-id`; строки в `<template>` и `<script>` — заготовки редактора, они пропускаются.
+2. Подготовить `<деталь>-links.json` с `occurrence_id` позиции сборки, `geometry_links` и `manual_links` (номера граней — по `face_triangle_ranges` в `backend/app_data/stl/<model_stl_id>.step.json`). Собрать эталон сверки: `python -m scripts.setup_card "..\<карта>.html" --setup-reference app_data\setup-references\<деталь>-setup-reference.json --step-sha256 <SHA-256 STEP> --links tests\fixtures\<деталь>-links.json`. SHA-256 и позиция — в `report.recognition.source` сохранённого КП.
+3. Проверить без записи в базу: `python app_data\diag\recalculate_etalon.py <КП.json> <эталон.json> <результат.json> <X> <Y> <Z>` — прикрепляет эталон и пересчитывает с плитой карты. Ожидать `reference_status: compared`; 409 означает другую ревизию или позицию STEP. КП выгружает `app_data\diag\dump_quotes.py`.
+4. Сопоставить с картой: `python -m scripts.setup_card tests\fixtures\<деталь>.json --compare <результат.json> --report ..\output\<папка>\compare.md` (и `.json`). Сверить по семействам переходы, время карты и расчёта, съём, площадь и столбец «На минуту карты».
+5. В интерфейсе: «Прикрепить карту (JSON)» → файл эталона → «Применить размеры из карты» → пересчитать → сохранить. Для NVR262904209AA контрольные числа: установы 5 = 5, U2/03 совпал, U4/01 расходится, съём 1231,33 см³, остаток 166,46 см³, 503,27 мин цикла карты. [Эталон](history.md#2026-12-17--эталон-nvr262904209aa-карта-наладки-как-эталон-расчёта)
+
 ## Проверить маршрут OpenSCAD, SolidCraft или сохранённой STL
 
 1. В `/constructor` открыть вкладку SCAD и вставить код, передать деталь из редактора или открыть сохранённое КП с STL. Сверить габариты и заготовку. Контрольные исходники — `backend/tests/fixtures/helical_gear.scad` и `backend/tests/fixtures/worm_shaft.scad`. Для STL модуль, угол профиля и допуски уточняются в форме маршрута.
@@ -108,6 +116,7 @@
 - Репозиторий публичный: документы проекта, попавшие в коммит, видны всем.
 - Данные БД и `backend/app_data` на GitHub не попадают — для них нужна резервная копия кластера.
 - Правки memory bank, сделанные после коммита, тоже фиксировать коммитом, иначе дерево остаётся грязным.
+- Исходники заказчика в git не входят: HTML-карта наладки со встроенной сеткой (12 МБ) лежит в корне и игнорируется `.gitignore`; в репозиторий попадает только разобранный эталон `backend/tests/fixtures/setup-card-*.json`. Поэтому staging делать по именам файлов, а не `git add -A`.
 
 ## Подключить другую версию SolidCraft CLI или обновить веб-редактор
 **Last performed:** 2026-12-17
