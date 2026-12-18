@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.domain.dto.adem90 import AdemSourceDTO
 from app.domain.dto.procurement import StockProcurementTermsDTO
 
 
@@ -43,6 +44,8 @@ class MaterialRead(MaterialBase):
     id: int
     k_mach_finish: Decimal | None = None
     tool_wear: Decimal | None = None
+    # Происхождение из пакета ADEM90: привязанные марки, отличия, предложения.
+    adem: AdemSourceDTO | None = None
 
 
 class RoundAssortmentWrite(BaseModel):

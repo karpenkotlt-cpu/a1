@@ -6,6 +6,11 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.audit import NsiAuditLog, NsiRevision
+from app.repositories.adem90 import (
+    AdemBindingRepository,
+    AdemPackageRepository,
+    AdemTableRepository,
+)
 from app.repositories.drawings import DrawingRepository
 from app.repositories.master_data import (
     AuxiliaryOperationRepository,
@@ -42,6 +47,9 @@ class UnitOfWork:
         self.drawings = DrawingRepository(session)
         self.auxiliary_operations = AuxiliaryOperationRepository(session)
         self.tool_baskets = ToolBasketRepository(session)
+        self.adem_packages = AdemPackageRepository(session)
+        self.adem_tables = AdemTableRepository(session)
+        self.adem_bindings = AdemBindingRepository(session)
 
     async def __aenter__(self) -> Self:
         return self

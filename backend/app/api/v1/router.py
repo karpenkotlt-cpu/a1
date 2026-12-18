@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    adem90,
     auth,
     billing,
     cad,
@@ -33,3 +34,4 @@ api_router.include_router(tool_baskets.router)
 api_router.include_router(tool_baskets.registry_router)
 api_router.include_router(master_data.router)
 api_router.include_router(resource_calendar.router)
+api_router.include_router(adem90.router)

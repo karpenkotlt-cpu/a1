@@ -40,6 +40,21 @@ class CenterCapability:
     axes: int | None = None
     max_turning_diameter_mm: float | None = None
     registry: dict[int, ToolRegistryItemDTO] = field(default_factory=dict)
+    # Основание ограничения: поле карточки → источник («ADEM · OBORPTOK · 16К20»).
+    sources: dict[str, str] = field(default_factory=dict)
+    # Обязательные поля паспорта без значения ни в карточке, ни в ADEM.
+    required_missing: tuple[str, ...] = ()
+
+
+def _limit_reason(
+    center: CenterCapability, fields: str | tuple[str, ...], text: str
+) -> str:
+    """Причина отказа с основанием: из какого паспорта взято ограничение."""
+    names = (fields,) if isinstance(fields, str) else fields
+    source = next(
+        (center.sources[name] for name in names if center.sources.get(name)), None
+    )
+    return f"{text} Ограничение: {source}." if source else text
 
 
 def assess_operation(
@@ -73,13 +88,21 @@ def assess_operation(
         ):
             reasons.add("Размер детали превышает предел закрепления.")
             continue
-        if (
-            step.process in {"turning", "boring", "face_recess"}
-            and center.max_turning_diameter_mm is not None
-            and step.part_diameter_mm > center.max_turning_diameter_mm
-        ):
-            reasons.add("Диаметр заготовки превышает проходной диаметр станка.")
-            continue
+        if step.process in {"turning", "boring", "face_recess"}:
+            limit = center.max_turning_diameter_mm
+            over_bed = "Диаметр заготовки превышает проходной диаметр станка."
+            if limit is not None and step.part_diameter_mm > limit:
+                reasons.add(_limit_reason(center, "max_turning_diameter_mm", over_bed))
+                continue
+            # Паспорт станка привязан, а проходного диаметра нет ни в карточке,
+            # ни в ADEM: назначение требует данных, а не «тихого» пропуска.
+            if limit is None and "max_turning_diameter_mm" in center.required_missing:
+                pending = True
+                reasons.add(
+                    f"Паспорт станка {center.code} не заполнен: "
+                    "максимальный диаметр над станиной."
+                )
+                continue
         if (
             step.stock_size_mm is not None
             and center.workspace_mm is not None
@@ -90,7 +113,13 @@ def assess_operation(
                 )
             )
         ):
-            reasons.add("Заготовка выходит за пределы рабочей зоны станка.")
+            reasons.add(
+                _limit_reason(
+                    center,
+                    ("workspace_x_mm", "workspace_y_mm", "workspace_z_mm"),
+                    "Заготовка выходит за пределы рабочей зоны станка.",
+                )
+            )
             continue
         if step.min_axes is not None and center.axes is None:
             pending = True

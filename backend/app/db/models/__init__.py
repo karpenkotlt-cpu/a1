@@ -1,3 +1,4 @@
+from app.db.models.adem90 import AdemBinding, AdemPackage, AdemRow, AdemTable
 from app.db.models.aps import (
     QuoteCalendarBooking,
     ShopCapacityLoad,
@@ -19,6 +20,10 @@ from app.db.models.tooling import ToolBasket, ToolRegistryItem
 from app.db.models.user import User
 
 __all__ = [
+    "AdemBinding",
+    "AdemPackage",
+    "AdemRow",
+    "AdemTable",
     "AuxiliaryOperation",
     "Base",
     "BillingTrialUsage",

@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, JsonValue
 
 from app.db.models.enums import CooperationServiceType, MachineType, PriceUnit
+from app.domain.dto.adem90 import AdemSourceDTO
 from app.domain.dto.capacity import DEFAULT_CAPACITY_HORIZON_DAYS
 from app.domain.dto.route import ProcessCapability
 from app.domain.dto.separate_cost import SplitCenterProfileDTO
@@ -93,6 +94,8 @@ class WorkCenterReadDTO(BaseModel):
     workspace_z_mm: Decimal | None = None
     route_capabilities: list[ProcessCapability] = Field(default_factory=list)
     split_cost_profile: SplitCenterProfileDTO | None = None
+    # Происхождение из пакета ADEM90: привязанный паспорт, отличия, предложения.
+    adem: AdemSourceDTO | None = None
 
 
 class WorkCenterFieldsDTO(BaseModel):

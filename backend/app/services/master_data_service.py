@@ -1,10 +1,11 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from app.adem90.passports import MACHINE_KINDS, ResolvedLimit
 from app.db.models import (
     CooperationService,
     MachineFinancialProfile,
@@ -44,6 +45,7 @@ from app.domain.dto.route import ProcessCapability
 from app.domain.dto.separate_cost import SplitCenterProfileDTO
 from app.domain.engine.route_resources import CenterCapability
 from app.repositories.uow import UnitOfWork
+from app.services.adem90_bindings_service import AdemBindingService, center_limits
 from app.services.nsi_audit import log_nsi_change
 from app.services.tool_registry_service import ToolRegistryService
 
@@ -59,6 +61,32 @@ _NULLABLE_CENTER_FIELDS = {
     "max_rpm",
 }
 _FINANCIAL_CENTER_FIELDS = ("machine_cost", "machine_rate_per_min")
+
+
+def _as_int(value: Decimal | None) -> int | None:
+    return int(round(float(value))) if value is not None else None
+
+
+def _workspace_mm(
+    limits: Mapping[str, ResolvedLimit],
+) -> tuple[float, float, float] | None:
+    x, y, z = (
+        limits[name].value
+        for name in ("workspace_x_mm", "workspace_y_mm", "workspace_z_mm")
+    )
+    if x is None or y is None or z is None:
+        return None
+    return float(x), float(y), float(z)
+
+
+def _limit_sources(limits: Mapping[str, ResolvedLimit]) -> dict[str, str]:
+    """Основание ограничения — только для значений, взятых из паспорта ADEM."""
+    return {
+        name: limit.source
+        for name, limit in limits.items()
+        if limit.source is not None and limit.source != "project"
+    }
+
 
 _MESH_OPERATIONS = {
     "SAW_CUT": ("Отрезка заготовки", OperationType.SAWING),
@@ -175,7 +203,15 @@ class MasterDataService:
 
     async def list_work_centers(self) -> Sequence[WorkCenterReadDTO]:
         centers = await self._uow.work_centers.list_with_profiles()
-        return [self._center_to_dto(center) for center in centers]
+        # Происхождение из пакета ADEM показывается только в справочнике:
+        # расчётные вызовы этот метод не используют.
+        sources = await AdemBindingService(self._uow).center_sources(list(centers))
+        result = []
+        for center in centers:
+            dto = self._center_to_dto(center)
+            dto.adem = sources.get(center.id)
+            result.append(dto)
+        return result
 
     async def create_work_center(
         self, dto: WorkCenterCreateDTO
@@ -304,41 +340,50 @@ class MasterDataService:
         rows = await self._uow.work_centers.list_with_profiles()
         entries = await ToolRegistryService(self._uow).list_all()
         registry = {entry.id: entry for entry in entries}
-        return [
-            CenterCapability(
-                center.code,
-                center.name,
-                ProcessCapability.model_validate(item),
-                center.group_code,
-                max_rpm=center.max_rpm,
-                rate_per_min=(
-                    center.financial_profile.machine_rate_per_min or None
-                    if center.financial_profile is not None
-                    else None
-                ),
-                workspace_mm=(
-                    (
-                        float(center.workspace_x_mm),
-                        float(center.workspace_y_mm),
-                        float(center.workspace_z_mm),
-                    )
-                    if center.workspace_x_mm is not None
-                    and center.workspace_y_mm is not None
-                    and center.workspace_z_mm is not None
-                    else None
-                ),
-                axes={"MILLING_3AXIS": 3, "MILLING_5AXIS": 5}.get(center.machine_type),
-                max_turning_diameter_mm=(
-                    float(center.max_turning_diameter_mm)
-                    if center.max_turning_diameter_mm is not None
-                    else None
-                ),
-                registry=registry,
+        active = [center for center in rows if center.is_active]
+        # Паспорт модели ADEM заполняет пустые поля карточки станка; значение,
+        # подтверждённое для конкретного станка, всегда важнее.
+        passports = await AdemBindingService(self._uow).center_passports(
+            center.id for center in active
+        )
+        capabilities: list[CenterCapability] = []
+        for center in active:
+            limits = center_limits(center, passports.get(center.id))
+            diameter = limits["max_turning_diameter_mm"].value
+            bound_turning = (
+                center.id in passports
+                and MACHINE_KINDS.get(str(center.machine_type)) == "turning"
             )
-            for center in rows
-            if center.is_active
-            for item in center.route_capabilities or []
-        ]
+            for item in center.route_capabilities or []:
+                capabilities.append(
+                    CenterCapability(
+                        center.code,
+                        center.name,
+                        ProcessCapability.model_validate(item),
+                        center.group_code,
+                        max_rpm=_as_int(limits["max_rpm"].value),
+                        rate_per_min=(
+                            center.financial_profile.machine_rate_per_min or None
+                            if center.financial_profile is not None
+                            else None
+                        ),
+                        workspace_mm=_workspace_mm(limits),
+                        axes={"MILLING_3AXIS": 3, "MILLING_5AXIS": 5}.get(
+                            center.machine_type
+                        ),
+                        max_turning_diameter_mm=(
+                            float(diameter) if diameter is not None else None
+                        ),
+                        registry=registry,
+                        sources=_limit_sources(limits),
+                        required_missing=(
+                            ("max_turning_diameter_mm",)
+                            if bound_turning and diameter is None
+                            else ()
+                        ),
+                    )
+                )
+        return capabilities
 
     async def equipment_warnings_for_plan(
         self,

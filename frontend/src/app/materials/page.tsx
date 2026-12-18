@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { AdemSourceBlock } from "@/components/adem/AdemSourceBlock";
 import { RoundAssortmentEditor } from "@/components/materials/RoundAssortmentEditor";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,7 +51,10 @@ export default function MaterialsPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editDraft, setEditDraft] = useState(EMPTY_FORM);
   const [assortmentId, setAssortmentId] = useState<number | null>(null);
+  const [ademId, setAdemId] = useState<number | null>(null);
   const isAdmin = user?.role === "ADMIN";
+  // Привязку к ADEM подтверждает администратор или технолог.
+  const canBind = isAdmin || user?.role === "TECHNOLOGIST";
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -196,8 +200,12 @@ export default function MaterialsPage() {
                   <TableCell className="space-x-2 text-right whitespace-nowrap">
                     <Button variant="outline" size="sm" aria-expanded={assortmentId === material.id}
                       onClick={() => setAssortmentId((current) => current === material.id ? null : material.id)}>
-                      Сортамент
-                    </Button>
+                        Сортамент
+                      </Button>
+                      <Button variant="outline" size="sm" aria-expanded={ademId === material.id}
+                        onClick={() => setAdemId((current) => current === material.id ? null : material.id)}>
+                        ADEM
+                      </Button>
                     {isAdmin && (<>
                       <Button
                         variant="outline"
@@ -220,6 +228,19 @@ export default function MaterialsPage() {
                   <TableRow>
                     <TableCell colSpan={8}>
                       <RoundAssortmentEditor materialId={material.id} token={token} canEdit={isAdmin} />
+                    </TableCell>
+                  </TableRow>
+                )}
+                {token && ademId === material.id && (
+                  <TableRow>
+                    <TableCell colSpan={8} className="whitespace-normal">
+                      <AdemSourceBlock
+                        source={material.adem}
+                        entity="material"
+                        entityId={material.id}
+                        token={canBind ? token : null}
+                        onChanged={() => void load()}
+                      />
                     </TableCell>
                   </TableRow>
                 )}

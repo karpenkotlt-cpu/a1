@@ -207,6 +207,9 @@ export default function RatesPage() {
           <WorkCentersSection
             centers={centers}
             isAdmin={isAdmin}
+            token={token}
+            canBind={isAdmin || user?.role === "TECHNOLOGIST"}
+            onChanged={() => void load()}
             onAdd={async (body) => {
               const created = await apiFetch<WorkCenterRow>("/work-centers", token, {
                 method: "POST", body,

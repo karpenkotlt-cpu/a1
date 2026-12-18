@@ -43,3 +43,11 @@ screen/
 
 # Сгенерированные материалы
 /output/
+
+# Пакет ADEM90: исходные данные установленного ADEM — сторонняя коммерческая
+# база, остаётся локальной (копируется скриптом backend/scripts/adem90_prepare.py
+# из установки ADEM). В git входят manifest.json, normalized/ и индекс исходников.
+backend/app/adem90/data/*/source/**
+!backend/app/adem90/data/*/source/index.jsonl
+# Рабочие копии MDB и результаты подготовки пакета
+backend/app_data/adem90/

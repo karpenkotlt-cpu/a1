@@ -14,6 +14,7 @@ from app.domain.dto.material import (
 from app.domain.dto.procurement import StockProcurementTermsDTO
 from app.domain.enums import UserRole
 from app.repositories.uow import UnitOfWork
+from app.services.adem90_bindings_service import AdemBindingService
 from app.services.material_service import (
     AssortmentConflictError,
     MaterialAlreadyExistsError,
@@ -28,7 +29,10 @@ async def list_materials(
     uow: Annotated[UnitOfWork, Depends(get_uow)],
     user: Annotated[User, Depends(get_current_user)],
 ) -> list[MaterialRead]:
-    return list(await MaterialService(uow).list_all())
+    service = MaterialService(uow)
+    materials = list(await service.list_all())
+    await _attach_adem(uow, materials)
+    return materials
 
 
 @router.get("/{material_id}")
@@ -42,7 +46,20 @@ async def get_material(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Материал не найден"
         )
+    await _attach_adem(uow, [material])
     return material
+
+
+async def _attach_adem(uow: UnitOfWork, materials: list[MaterialRead]) -> None:
+    """Источник ADEM показывается только в справочнике, не в расчётных вызовах."""
+    if not materials:
+        return
+    rows = [await uow.materials.get(item.id) for item in materials]
+    sources = await AdemBindingService(uow).material_sources(
+        [row for row in rows if row is not None]
+    )
+    for item in materials:
+        item.adem = sources.get(item.id)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

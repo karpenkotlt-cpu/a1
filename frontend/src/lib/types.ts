@@ -163,6 +163,59 @@ export interface WorkCenterRow {
   workspace_y_mm?: string | null;
   workspace_z_mm?: string | null;
   route_capabilities?: RouteCapability[];
+  // Происхождение из пакета ADEM90: привязанный паспорт, отличия, предложения.
+  adem?: AdemSource | null;
+}
+
+/** Привязка объекта НСИ к строке опубликованной версии пакета ADEM90. */
+export interface AdemBinding {
+  id: number;
+  entity: "material" | "work_center" | "tool" | "assortment";
+  entity_id: number;
+  package_version: string | null;
+  source_path: string;
+  table_name: string;
+  row_key: number;
+  title: string;
+  fields: Record<string, unknown>;
+  confirmed_by_id: number | null;
+  confirmed_at: string | null;
+}
+
+/** Кандидат привязки: строка пакета ADEM90 с техническими полями. */
+export interface AdemCandidate {
+  source_path: string;
+  table_name: string;
+  row_key: number;
+  title: string;
+  kind: string | null;
+  score: number;
+  fields: Record<string, unknown>;
+  bound: boolean;
+}
+
+/** Отличие карточки проекта от данных ADEM по отчёту сверки версии пакета. */
+export interface AdemDifference {
+  code: string;
+  field: string;
+  status: "conflict" | "match" | "adem_only" | "project_only";
+  kind: "value" | "mapping";
+  project_value: string | null;
+  project_unit: string | null;
+  adem_value: string | null;
+  adem_unit: string | null;
+  note: string | null;
+  resolution: string | null;
+}
+
+/** Происхождение карточки НСИ: привязки, отличия и предложения из ADEM90. */
+export interface AdemSource {
+  package_version: string;
+  published_at: string | null;
+  bindings: AdemBinding[];
+  differences: AdemDifference[];
+  suggestions: AdemCandidate[];
+  form?: { kind: string; title: string; source: string } | null;
 }
 
 export type WorkCenterCatalogFields = Pick<WorkCenterRow,
@@ -298,4 +351,6 @@ export interface Material {
   scrap_price_per_kg: string;
   k_mach_finish: string | null;
   tool_wear: string | null;
+  // Происхождение из пакета ADEM90: привязанные марки, отличия, предложения.
+  adem?: AdemSource | null;
 }

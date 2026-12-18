@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
+import { AdemSourceBlock } from "@/components/adem/AdemSourceBlock";
+import { passportLimit } from "@/lib/adem";
 import type { EquipmentMarketReference, WorkCenterCatalogFields, WorkCenterRow } from "@/lib/types";
 
 const MACHINE_TYPE_TITLES: Record<string, string> = {
@@ -48,6 +50,10 @@ interface WorkCentersSectionProps {
   onAdd: (fields: WorkCenterCatalogFields & { code: string }) => Promise<void>;
   onSave: (id: number, fields: Partial<WorkCenterCatalogFields>) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
+  /** Право подтверждать привязки к пакету ADEM90; без него блок только читается. */
+  token?: string | null;
+  canBind?: boolean;
+  onChanged?: () => void;
 }
 
 function MarketReferenceDetails({ reference }: { reference: EquipmentMarketReference }) {
@@ -156,12 +162,17 @@ function EquipmentForm({ center, busy, onSubmit, onCancel }: {
             <Input name="machine_rate_per_min" type="number" min="0.0001" max="99999999.9999"
               step="0.0001" defaultValue={center?.machine_rate_per_min ?? ""} />
           </label>
-          {LIMIT_FIELDS.map(([key, label, step, max]) => (
-            <label key={key} className={labelClass}>
-              {label}
-              <Input name={key} type="number" min={step} max={max} step={step} defaultValue={center?.[key] ?? ""} />
-            </label>
-          ))}
+          {LIMIT_FIELDS.map(([key, label, step, max]) => {
+            // Пустое поле карточки при расчёте заполняется паспортом ADEM.
+            const fromAdem = center?.[key] == null ? passportLimit(center?.adem, key) : null;
+            return (
+              <label key={key} className={labelClass}>
+                {label}
+                <Input name={key} type="number" min={step} max={max} step={step} defaultValue={center?.[key] ?? ""} />
+                {fromAdem && <span className="font-normal text-zinc-500">В паспорте ADEM: {fromAdem}</span>}
+              </label>
+            );
+          })}
         </div>
         <label className="flex items-center gap-2 text-sm">
           <input name="is_active" type="checkbox" defaultChecked={center?.is_active ?? true} />
@@ -176,7 +187,9 @@ function EquipmentForm({ center, busy, onSubmit, onCancel }: {
   );
 }
 
-export function WorkCentersSection({ centers, isAdmin, onAdd, onSave, onDelete }: WorkCentersSectionProps) {
+export function WorkCentersSection({
+  centers, isAdmin, onAdd, onSave, onDelete, token, canBind, onChanged,
+}: WorkCentersSectionProps) {
   const [editor, setEditor] = useState<WorkCenterRow | "new" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -266,6 +279,22 @@ export function WorkCentersSection({ centers, isAdmin, onAdd, onSave, onDelete }
                     </details>
                   )}
                   {center.market_reference && <MarketReferenceDetails reference={center.market_reference} />}
+                  {center.adem && (
+                    <details className="mt-1 text-xs text-zinc-600">
+                      <summary className="cursor-pointer">
+                        Паспорт ADEM{center.adem.bindings[0] ? ` · ${center.adem.bindings[0].title}` : ""}
+                      </summary>
+                      <div className="mt-1 max-w-xl whitespace-normal">
+                        <AdemSourceBlock
+                          source={center.adem}
+                          entity="work_center"
+                          entityId={center.id}
+                          token={canBind ? token ?? null : null}
+                          onChanged={onChanged}
+                        />
+                      </div>
+                    </details>
+                  )}
                 </TableCell>
                 <TableCell className="text-right align-top tabular-nums">
                   {center.machine_cost != null ? rubles.format(Number(center.machine_cost)) : "—"}

@@ -65,3 +65,9 @@ class PriceUnit(enum.StrEnum):
     DM2 = "DM2"
     METER = "METER"
     PIECE = "PIECE"
+
+
+class AdemPackageStatus(enum.StrEnum):
+    DRAFT = "draft"
+    PUBLISHED = "published"
+    RETIRED = "retired"

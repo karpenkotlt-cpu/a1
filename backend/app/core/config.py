@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     solidcraft_cli_bin: str = ""
     solidcraft_timeout_s: int = 60
     cad_storage_dir: str = "app_data/cad"
+    # Рабочие копии и результаты подготовки пакета ADEM90 (этап сборки пакета)
+    adem_work_dir: str = "app_data/adem90"
     drawing_max_bytes: int = 16 * 1024 * 1024
     drawing_max_pixels: int = 36_000_000
     drawing_ocr_bin: str = ""

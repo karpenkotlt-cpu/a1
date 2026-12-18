@@ -37,6 +37,8 @@ dependencies = [
 [project.optional-dependencies]
 step = ["cadquery-ocp-novtk==7.9.3.1.1"]
 recognition-pilot = ["quiddity==0.7.0"]
+# Подготовка пакета ADEM90 из MDB: 64-битный драйвер Microsoft Access + pyodbc.
+adem = ["pyodbc>=5.2"]
 dev = [
     "ruff>=0.8",
     "black>=24.10",
@@ -55,6 +57,13 @@ include = ["app*"]
 
 [tool.setuptools.package-data]
 "app.domain.presets" = ["*.json"]
+# Пакет ADEM90: манифест, выгрузки и индекс исходников. Сами исходники ADEM
+# (source/**) в поставку и git не входят.
+"app.adem90" = [
+    "data/*/manifest.json",
+    "data/*/normalized/*.json.gz",
+    "data/*/source/index.jsonl",
+]
 
 [tool.ruff]
 line-length = 88
@@ -88,6 +97,10 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["OCP.*", "quiddity.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pyodbc"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
