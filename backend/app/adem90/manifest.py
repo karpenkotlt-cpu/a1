@@ -32,8 +32,9 @@ class NormalizedFileDef(BaseModel):
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     sources: list[str] = Field(min_length=1)
     # database — выгрузка MDB (tables и rows заполнены); form — нормализованная
-    # форма паспорта (rows = число полей, tables пусто)
-    kind: Literal["database", "form"] = "database"
+    # форма (rows = число полей, tables пусто); table — нормализованный
+    # текстовый справочник ADEM (rows = число строк, tables пусто)
+    kind: Literal["database", "form", "table"] = "database"
     title: str = ""
 
 

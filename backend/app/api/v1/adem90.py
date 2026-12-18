@@ -9,6 +9,8 @@ from app.domain.dto.adem90 import (
     AdemAssortmentDTO,
     AdemBindingCreateDTO,
     AdemBindingDTO,
+    AdemBlankCaseDTO,
+    AdemBlankCaseRequestDTO,
     AdemCandidateDTO,
     AdemDecisionDTO,
     AdemImportResultDTO,
@@ -18,10 +20,13 @@ from app.domain.dto.adem90 import (
     AdemPassportFormDTO,
     AdemRowsDTO,
     AdemTableDTO,
+    AdemTurningCaseDTO,
+    AdemTurningCaseRequestDTO,
 )
 from app.domain.enums import UserRole
 from app.repositories.uow import UnitOfWork
 from app.services.adem90_bindings_service import AdemBindingError, AdemBindingService
+from app.services.adem90_calc_service import AdemCalcService
 from app.services.adem90_service import (
     Adem90Service,
     AdemFindingNotFoundError,
@@ -255,3 +260,32 @@ async def unbind(
 ) -> None:
     if not await AdemBindingService(uow).unbind(binding_id):
         raise HTTPException(status_code=404, detail="Привязка не найдена.")
+
+
+# ---- контрольные случаи этапа 3: расчёт ADEM как вариант сравнения ---------
+
+
+@router.post("/calc/blank")
+async def calc_blank(
+    payload: AdemBlankCaseRequestDTO,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> AdemBlankCaseDTO:
+    """Заготовка из круглого проката: ADEM (00000341–00000343) против проекта."""
+    try:
+        return await AdemCalcService(uow).blank_case(payload)
+    except AdemPackageError as exc:
+        raise _http(exc) from exc
+
+
+@router.post("/calc/turning")
+async def calc_turning(
+    payload: AdemTurningCaseRequestDTO,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> AdemTurningCaseDTO:
+    """Токарный переход: табличный и стандартный расчёт ADEM, To и паспорт."""
+    try:
+        return await AdemCalcService(uow).turning_case(payload)
+    except AdemPackageError as exc:
+        raise _http(exc) from exc

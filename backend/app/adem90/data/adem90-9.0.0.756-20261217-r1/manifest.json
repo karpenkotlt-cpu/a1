@@ -5237,6 +5237,175 @@
    ],
    "kind": "form",
    "title": "Паспорт токарного оборудования"
+  },
+  {
+   "file": "form-GMD_INI_Service_Service_zagatovka.ini-33ae8617e96f.json.gz",
+   "sha256": "f1b3e6478177605e4e32bc962ead0f693516880404678c48a414d52712895f3e",
+   "size": 796,
+   "rows": 25,
+   "tables": [],
+   "source_sha256": "33ae8617e96fc91a472795be5d6d331abb822a1564ffe553eff15e51cf6ddd1d",
+   "sources": [
+    "GMD/INI/Service/Service_zagatovka.ini"
+   ],
+   "kind": "form",
+   "title": "Заготовка из сортового проката"
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerez10.txt-3a2d81132047.json.gz",
+   "sha256": "36a58c6a714641d926f5ea39031bc6afeeefba306a16d6fd9d25b4c8de1bf13a",
+   "size": 373,
+   "rows": 10,
+   "tables": [],
+   "source_sha256": "3a2d81132047041e715349bd4599c3f2cbe9e5b2fe8b1ec804a9a32939bc75fc",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerez10.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerez3.txt-932bb1a35754.json.gz",
+   "sha256": "4190ad322dced6d15335fe9a57617a6c5c694893844de56948487946c49d8eba",
+   "size": 137,
+   "rows": 2,
+   "tables": [],
+   "source_sha256": "932bb1a35754814ca12410bcc30edad5c069f1883848b136394e9c14e9f6c269",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerez3.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerez4.txt-c4b9e2d794e3.json.gz",
+   "sha256": "38c5679a941276be7c3a75000d9c1370f07b46112e1bcb174580ff35ed3b3162",
+   "size": 251,
+   "rows": 6,
+   "tables": [],
+   "source_sha256": "c4b9e2d794e3204a364a518278664b9c8f2f7bc6481be7178c7d163042a40d5d",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerez4.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerez9.txt-3c7310103ccd.json.gz",
+   "sha256": "390f5ec62eede619b2bea13edb0d26577de5ad9c54265fb8f651bad10e48a687",
+   "size": 224,
+   "rows": 5,
+   "tables": [],
+   "source_sha256": "3c7310103ccd510d4aeb19c460693d2eff9268ef1e721413ec9ee808962d67bb",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerez9.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezP1.txt-3492e8740a67.json.gz",
+   "sha256": "a38d1b562c8e0fb912c64a5a61a48566bb24a19a98d2dd8faa38cdc479a54d2e",
+   "size": 522,
+   "rows": 12,
+   "tables": [],
+   "source_sha256": "3492e8740a67f0bebd9d112fb6b6dccfc61a37f5874127f429b7137e09b96714",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezP1.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezP8.txt-05b95cbc4d11.json.gz",
+   "sha256": "d2cf9babb3a712c569d42305c3c83e0d5978dbd8863983bb91bcb115c6e2da62",
+   "size": 303,
+   "rows": 10,
+   "tables": [],
+   "source_sha256": "05b95cbc4d11000225a74e5083e6df8d7ffec28b27400cb207c8a9ba4535faaf",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezP8.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezS1.txt-8ed4f33b7cb0.json.gz",
+   "sha256": "8bb8dcf67a4604eb8f9ccbe26f72beb683bd0a253cdcb6f6f2209503c91116b1",
+   "size": 754,
+   "rows": 29,
+   "tables": [],
+   "source_sha256": "8ed4f33b7cb0e08197280ec53254a6e46c4624f1cf57c66d1a3997a7834f1635",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezS1.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezV1.txt-568a6e424211.json.gz",
+   "sha256": "fd9203768d8d88d731fa80a15ecd3f4d8f32b7567f6675c162d710fc21ec2c36",
+   "size": 583,
+   "rows": 16,
+   "tables": [],
+   "source_sha256": "568a6e424211f601fabb5654f7c31125d8353f8b5d8dd1f336cb39e544b6625c",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezV1.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezV7.txt-7ce36027339f.json.gz",
+   "sha256": "264c912012c534f5fd6e8a4d9289ca998b272b41767419c18205c4ea35d1947e",
+   "size": 794,
+   "rows": 64,
+   "tables": [],
+   "source_sha256": "7ce36027339fde3518a7fb66da71574f35d593d0a380be1952e9403e6c1aea8f",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezV7.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezV8.txt-ee1c89cf49bd.json.gz",
+   "sha256": "a66203115416d7cffc2fb6f4249a3fda31852420c15e584c09f54d27b0be2e80",
+   "size": 331,
+   "rows": 12,
+   "tables": [],
+   "source_sha256": "ee1c89cf49bd93f3973e6acdaac40db45a86b97f833b176723b257a1f9502830",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezV8.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_INI_Service_diametr_prut.txt-28332519b0bf.json.gz",
+   "sha256": "5b2f4f4d5b6521a1c5faf206c84f12000850449934102756fb83782b66411732",
+   "size": 316,
+   "rows": 100,
+   "tables": [],
+   "source_sha256": "28332519b0bf25251cfe8153ee233c2d6457a2d30b7a18dcd81c73dac5d2d156",
+   "sources": [
+    "GMD/INI/Service/diametr_prut.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_INI_Service_dlina_prut.txt-bce28a720c59.json.gz",
+   "sha256": "2951eb4cc9e6cbaf954f009d0012481093cb46a83f19ea5b2cc7ccffbdb071bc",
+   "size": 133,
+   "rows": 11,
+   "tables": [],
+   "source_sha256": "bce28a720c5928b09a6472e8e85b06f6a1f0b8852664c244cf14b7d0ea26e8d4",
+   "sources": [
+    "GMD/INI/Service/dlina_prut.txt"
+   ],
+   "kind": "table",
+   "title": ""
   }
  ],
  "required_normalized": [
@@ -5429,5 +5598,5 @@
   "adm/Samples/CAM Expert/Milling-1.adm",
   "GMD/Utl/AdemFeatureRecognitionCAM/data/RouteEditor_rus.xls"
  ],
- "content_sha256": "8b4d8f63cfd8231ed9e9a8f7299eef11085c1d2d266aabfbac0dfed030a3bdb3"
+ "content_sha256": "07961c5f425a953ecd7b69b3d5b644dd3f8c738e9e53d3e7c74ba0fea36d276e"
 }

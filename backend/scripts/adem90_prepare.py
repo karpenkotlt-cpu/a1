@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.adem90.common import sha256_file, sha256_text
-from app.adem90.forms import FORM_FILES, FORMS_DIR, load_form, write_form
+from app.adem90.forms import EXTRA_FORMS, FORM_FILES, FORMS_DIR, load_form, write_form
 from app.adem90.groups import (
     CONTROLS,
     GROUPS,
@@ -44,6 +44,7 @@ from app.adem90.package import (
     verify_package,
     version_directories,
 )
+from app.adem90.ref_tables import REF_TABLES, load_ref_table, write_ref_table
 from app.adem90.source import (
     EXCLUDED_TREES,
     INCLUDED_TREES,
@@ -187,9 +188,12 @@ def build(source_root: Path | None, version: str | None) -> Manifest:
     entries = normalize_databases(directory, files)
     print("Нормализация форм паспортов", flush=True)
     forms = normalize_forms(directory)
+    print("Нормализация текстовых таблиц", flush=True)
+    tables = normalize_ref_tables(directory)
     all_entries = [
         *((entry, "database", "") for entry in entries),
         *((entry, "form", title) for entry, title in forms),
+        *((entry, "table", "") for entry in tables),
     ]
     normalized = sorted(
         (
@@ -242,7 +246,7 @@ def build(source_root: Path | None, version: str | None) -> Manifest:
     total = sum(entry.size for entry in normalized) / 1024 / 1024
     print(
         f"Манифест записан: баз {sum(e.kind == 'database' for e in normalized)}, "
-        f"форм {len(forms)}, таблиц {manifest.tables}, "
+        f"форм {len(forms)}, таблиц {len(tables)}, "
         f"строк {manifest.rows}, выгрузки {total:.1f} МБ",
         flush=True,
     )
@@ -261,6 +265,26 @@ def normalize_forms(directory: Path) -> list[tuple[NormalizedEntry, str]]:
             rel = f"{FORMS_DIR}/{name}"
             form = load_form(source, kind=kind, source=rel)
             result.append((write_form(form, source, out_dir), form.title))
+    for kind, (folder, name) in EXTRA_FORMS.items():
+        source = directory / SOURCE_DIR / folder / name
+        if not source.is_file():
+            raise SystemExit(f"Нет формы: {folder}/{name}")
+        rel = f"{folder}/{name}"
+        form = load_form(source, kind=kind, source=rel)
+        result.append((write_form(form, source, out_dir), form.title))
+    return result
+
+
+def normalize_ref_tables(directory: Path) -> list[NormalizedEntry]:
+    """Нормализует текстовые справочные таблицы ADEM (кодировка CP866)."""
+    out_dir = directory / NORMALIZED_DIR
+    result: list[NormalizedEntry] = []
+    for rel in REF_TABLES:
+        source = directory / SOURCE_DIR / rel
+        if not source.is_file():
+            raise SystemExit(f"Нет справочной таблицы: {rel}")
+        table = load_ref_table(source, source=rel)
+        result.append(write_ref_table(table, source, out_dir))
     return result
 
 

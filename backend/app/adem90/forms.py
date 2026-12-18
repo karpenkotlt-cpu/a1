@@ -25,12 +25,18 @@ KIND_TITLES: dict[str, str] = {
     "milling": "Фрезерные станки",
     "drilling": "Сверлильные станки",
     "grinding": "Шлифовальные станки",
+    "blank": "Заготовка из сортового проката",
 }
 FORM_FILES: dict[str, tuple[str, ...]] = {
     "turning": ("OborPasportTok.ini",),
     "milling": ("OborPasportFREZ.ini",),
     "drilling": ("OborPasportDril.ini",),
     "grinding": tuple(f"OborPasportShlif{number}.ini" for number in range(1, 14)),
+}
+# Формы вне папки паспортов: сценарий заготовки из сортового проката
+# (Service_zagatovka.ini, входы 00000341–00000343).
+EXTRA_FORMS: dict[str, tuple[str, str]] = {
+    "blank": ("GMD/INI/Service", "Service_zagatovka.ini"),
 }
 SERVICE_KEYS = frozenset({"_cont_op", "_param", "_objID"})
 
