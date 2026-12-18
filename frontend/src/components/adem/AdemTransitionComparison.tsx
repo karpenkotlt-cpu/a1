@@ -2,12 +2,15 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
+import { AdemOperationTimeComparison } from "@/components/adem/AdemOperationTimeComparison";
 import { apiFetch } from "@/lib/api";
 import type { RecognizedRouteFeature } from "@/lib/constructor-types";
 import { reportNumber } from "@/lib/quote-format";
 import { useAuthStore } from "@/stores/auth";
 
 type MachiningKind = "drilling" | "milling" | "grinding";
+type HoleOperation = "drill" | "countersink" | "ream";
+type GrindingOperation = "plunge" | "longitudinal";
 
 interface Mode {
   rpm: string;
@@ -17,6 +20,7 @@ interface Mode {
   feed_mm_per_tooth: string | null;
   feed_mm_per_rev: string | null;
   workpiece_rpm: string | null;
+  cross_feed_mm_per_stroke: string | null;
 }
 
 interface Comparison {
@@ -44,6 +48,8 @@ interface Options {
   models: string[];
   groups: { id: number; title: string }[];
   standard_available: boolean;
+  standard_hole_finishing_available?: boolean;
+  standard_longitudinal_grinding_available?: boolean;
 }
 
 const numberLabel = (value: string) => reportNumber(Number(value));
@@ -72,7 +78,26 @@ function NumberField({ name, label, initial, optional, integer, min }: {
 
 function modeLabel(mode: Mode): string {
   const speedUnit = mode.speed_unit === "m/s" ? "м/с" : "м/мин";
-  return `${numberLabel(mode.rpm)} об/мин · ${numberLabel(mode.speed)} ${speedUnit} · ${numberLabel(mode.feed)} мм/мин`;
+  const feed = `${numberLabel(mode.feed)} мм/мин`;
+  const feeds = mode.cross_feed_mm_per_stroke == null
+    ? feed
+    : `продольная ${feed} · поперечная ${numberLabel(mode.cross_feed_mm_per_stroke)} мм/ход`;
+  return `${numberLabel(mode.rpm)} об/мин · ${numberLabel(mode.speed)} ${speedUnit} · ${feeds}`;
+}
+
+function BlankSurfaceField() {
+  return (
+    <label>Поверхность заготовки
+      <select className={fieldClass} name="standard_blank_surface" defaultValue="" required>
+        <option value="" disabled>Выберите состояние</option>
+        <option value="clean">Без корки</option>
+        <option value="rolled">Прокат</option>
+        <option value="forged">Поковка</option>
+        <option value="cast">Отливка нормально загрязнённая</option>
+        <option value="rough_cast">Отливка сильно загрязнённая</option>
+      </select>
+    </label>
+  );
 }
 
 export function AdemTransitionComparison({ feature, kind }: {
@@ -84,13 +109,22 @@ export function AdemTransitionComparison({ feature, kind }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [standardGrinding, setStandardGrinding] = useState(true);
+  const [grindingOperation, setGrindingOperation] = useState<GrindingOperation>("plunge");
   const [cuttingMethod, setCuttingMethod] = useState("tabular");
+  const [holeOperation, setHoleOperation] = useState<HoleOperation>("drill");
   const [holeType, setHoleType] = useState(feature.through ? "through" : "blind");
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState<Options | null>(null);
   const [optionsError, setOptionsError] = useState("");
-  const standardCutting = cuttingMethod === "standard" && options?.standard_available === true;
-  const useStandardGrinding = standardGrinding && options?.standard_available === true;
+  const finishing = kind === "drilling" && holeOperation !== "drill";
+  const standardCuttingAvailable = finishing
+    ? options?.standard_hole_finishing_available === true
+    : options?.standard_available === true;
+  const standardCutting = cuttingMethod === "standard" && standardCuttingAvailable;
+  const grindingStandardAvailable = grindingOperation === "longitudinal"
+    ? options?.standard_longitudinal_grinding_available === true
+    : options?.standard_available === true;
+  const useStandardGrinding = standardGrinding && grindingStandardAvailable;
 
   useEffect(() => {
     if (!open || !token) return;
@@ -166,42 +200,78 @@ export function AdemTransitionComparison({ feature, kind }: {
           <NumberField name="project_time_min" label="Основное время проекта, мин" optional min={0} />
           {kind === "grinding" ? (
             <>
+              <label>Переход
+                <select className={fieldClass} name="operation" value={grindingOperation}
+                  onChange={(event) => setGrindingOperation(event.target.value as GrindingOperation)}>
+                  <option value="plunge">Наружное круглое шлифование врезанием</option>
+                  <option value="longitudinal">Наружное круглое шлифование с продольной подачей</option>
+                </select>
+              </label>
               <label>Метод
                 <select className={fieldClass} value={useStandardGrinding ? "standard" : "confirmed"}
                   onChange={(event) => setStandardGrinding(event.target.value === "standard")}>
-                  {options.standard_available && <option value="standard">Стандартный ADEM</option>}
+                  {grindingStandardAvailable && <option value="standard">Стандартный ADEM</option>}
                   <option value="confirmed">Подтверждённая подача</option>
                 </select>
               </label>
               <NumberField name="part_diameter_mm" label="Диаметр детали, мм" initial={feature.diameter_mm || undefined} />
-              <NumberField name="ground_width_mm" label="Ширина шлифования, мм" />
+              {grindingOperation === "longitudinal"
+                ? <NumberField key="ground_length_mm" name="ground_length_mm" label="Длина шлифования, мм" />
+                : <NumberField key="ground_width_mm" name="ground_width_mm" label="Ширина шлифования, мм" />}
               <NumberField name="radial_stock_mm" label="Радиальный припуск, мм" optional={useStandardGrinding} />
               <NumberField name="wheel_diameter_mm" label="Диаметр круга, мм" />
               <NumberField name="wheel_limit_m_s" label="Предел скорости круга, м/с" />
               <NumberField name="wheel_rpm" label="Обороты круга, об/мин" />
               {useStandardGrinding ? (
                 <>
+                  {grindingOperation === "longitudinal" && (
+                    <NumberField name="wheel_width_mm" label="Ширина круга, мм" />
+                  )}
                   <NumberField name="grindability_group" label="Группа шлифуемости ADEM" integer />
                   <NumberField name="hardness_hrc" label="Твёрдость HRC для групп 1 и 2" optional min={0} />
                   <NumberField name="tolerance_grade" label="Квалитет" integer min={5} />
                   <NumberField name="roughness_ra_um" label="Шероховатость Ra, мкм" />
                   <NumberField name="inspection_method" label="Код способа контроля ADEM" integer />
-                  <NumberField name="surface_type" label="Код формы поверхности ADEM" integer />
+                  {grindingOperation === "longitudinal" ? (
+                    <label>Форма поверхности
+                      <select name="surface_type" className={fieldClass} defaultValue="1">
+                        <option value="1">Цилиндрическая</option>
+                        <option value="2">Прерывистая (шлицевая)</option>
+                        <option value="3">С галтелью или торцом с одной стороны</option>
+                        <option value="4">С галтелью или торцом с двух сторон</option>
+                      </select>
+                    </label>
+                  ) : <NumberField name="surface_type" label="Код формы поверхности ADEM" integer />}
                   <label>Твёрдость круга
                     <input name="wheel_hardness" required className={fieldClass} />
                   </label>
+                </>
+              ) : grindingOperation === "longitudinal" ? (
+                <>
+                  <NumberField name="longitudinal_feed_mm_min" label="Продольная подача, мм/мин" />
+                  <NumberField name="cross_feed_mm_per_stroke" label="Поперечная подача, мм/ход" />
                 </>
               ) : <NumberField name="plunge_feed_mm_min" label="Врезная подача, мм/мин" />}
             </>
           ) : (
             <>
+              {kind === "drilling" && (
+                <label>Переход
+                  <select className={fieldClass} name="operation" value={holeOperation}
+                    onChange={(event) => setHoleOperation(event.target.value as HoleOperation)}>
+                    <option value="drill">Сверление</option>
+                    <option value="countersink">Зенкерование отверстия</option>
+                    <option value="ream">Развёртывание</option>
+                  </select>
+                </label>
+              )}
               <label>Метод
                 <select className={fieldClass} value={standardCutting ? "standard" : "tabular"}
                   onChange={(event) => setCuttingMethod(event.target.value)}>
                   <option value="tabular">Табличный ADEM</option>
-                  {options.standard_available && (
+                  {standardCuttingAvailable && (
                     <option value="standard">
-                      {kind === "drilling" ? "Стандартный · сверление стали" : "Стандартный · сталь, концевая фреза из быстрореза"}
+                      {kind === "drilling" ? "Стандартный · обработка стали" : "Стандартный · сталь, концевая фреза из быстрореза"}
                     </option>
                   )}
                 </select>
@@ -234,11 +304,13 @@ export function AdemTransitionComparison({ feature, kind }: {
               </label>
               <NumberField name="tool_life_min" label="Стойкость, мин" />
               {!standardCutting && <NumberField name="hardness_hb" label="Твёрдость HB" optional />}
-              <NumberField name="diameter_mm" label="Диаметр инструмента, мм"
+              <NumberField name="diameter_mm" label={finishing ? "Конечный диаметр отверстия, мм" : "Диаметр инструмента, мм"}
                 initial={kind === "drilling" ? feature.diameter_mm || undefined : undefined} />
               {kind === "drilling" && standardCutting ? (
                 <>
-                  <NumberField name="standard_hardness_hb" label="Твёрдость HB" />
+                  {finishing
+                    ? <NumberField name="standard_initial_diameter_mm" label="Исходный диаметр отверстия, мм" />
+                    : <NumberField name="standard_hardness_hb" label="Твёрдость HB" />}
                   <NumberField name="standard_hole_depth_mm" label="Глубина отверстия, мм"
                     initial={feature.length_mm || undefined} />
                   <label>Тип отверстия
@@ -248,29 +320,35 @@ export function AdemTransitionComparison({ feature, kind }: {
                       <option value="through">Сквозное</option>
                     </select>
                   </label>
-                  {holeType === "through" && <NumberField name="standard_point_angle_deg" label="Угол при вершине, °" />}
-                  <NumberField name="standard_tolerance_grade" label="Квалитет" integer min={5} />
-                  <label>Жёсткость системы СПИД
+                  {(holeType === "through" || finishing) && (
+                    <NumberField name="standard_point_angle_deg"
+                      label={finishing ? "Угол инструмента 2φ, °" : "Угол при вершине, °"}
+                      optional={holeType !== "through"} />
+                  )}
+                  <NumberField name="standard_tolerance_grade" label="Квалитет" integer
+                    min={holeOperation === "ream" ? 7 : 5} />
+                  {holeOperation === "countersink" && <BlankSurfaceField />}
+                  {!finishing && <label>Жёсткость системы СПИД
                     <select className={fieldClass} name="standard_rigidity" defaultValue="" required>
                       <option value="" disabled>Укажите жёсткость</option>
                       <option value="high">Повышенная</option>
                       <option value="normal">Средняя</option>
                       <option value="low">Пониженная</option>
                     </select>
-                  </label>
+                  </label>}
                   <label>Тип режущей части
                     <select className={fieldClass} name="standard_tool_type">
                       <option value="hss">Быстрорежущая сталь</option>
                       <option value="carbide">Твёрдый сплав</option>
                     </select>
                   </label>
-                  <label>Заточка быстрорежущего сверла
+                  {!finishing && <label>Заточка быстрорежущего сверла
                     <select className={fieldClass} name="standard_sharpening">
                       <option value="standard">Двойная с подточенной перемычкой</option>
                       <option value="single">Одинарная</option>
                       <option value="without_web_thinning">Без подточки перемычки</option>
                     </select>
-                  </label>
+                  </label>}
                 </>
               ) : <NumberField name="work_travel_mm" label="Рабочий ход с врезанием и перебегом, мм" />}
               <NumberField name="passes" label="Число одинаковых проходов" integer
@@ -284,16 +362,7 @@ export function AdemTransitionComparison({ feature, kind }: {
                         <option value="slot">Паз на ширину фрезы</option>
                       </select>
                     </label>
-                    <label>Поверхность заготовки
-                      <select className={fieldClass} name="standard_blank_surface" defaultValue="" required>
-                        <option value="" disabled>Выберите состояние</option>
-                        <option value="clean">Без корки</option>
-                        <option value="rolled">Прокат</option>
-                        <option value="forged">Поковка</option>
-                        <option value="cast">Отливка нормально загрязнённая</option>
-                        <option value="rough_cast">Отливка сильно загрязнённая</option>
-                      </select>
-                    </label>
+                    <BlankSurfaceField />
                   </>}
                   <NumberField name="depth_mm" label="Глубина, мм" />
                   <NumberField name="width_mm" label="Ширина одного прохода, мм" />
@@ -330,7 +399,7 @@ export function AdemTransitionComparison({ feature, kind }: {
             <p>Обороты детали · {numberLabel(comparison.accepted.workpiece_rpm)} об/мин</p>
           )}
           {comparison.depth_mm != null && (
-            <p>{kind === "grinding" ? "Радиальный припуск" : "Глубина"} · {numberLabel(comparison.depth_mm)} мм</p>
+            <p>{kind === "grinding" || finishing ? "Радиальный припуск" : "Глубина резания"} · {numberLabel(comparison.depth_mm)} мм</p>
           )}
           {comparison.passes > 1 && <p>Проходов · {comparison.passes}</p>}
           {comparison.accepted.feed_mm_per_tooth && (
@@ -365,6 +434,7 @@ export function AdemTransitionComparison({ feature, kind }: {
           </details>
         </div>
       )}
+      {options && <AdemOperationTimeComparison kind={kind} models={options.models} />}
     </details>
   );
 }

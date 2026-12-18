@@ -3,6 +3,7 @@
 import math
 from collections.abc import Mapping, Sequence
 from decimal import ROUND_HALF_UP, Decimal
+from functools import partial
 from typing import Any
 
 from app.adem90.compare import number, table_named
@@ -12,6 +13,7 @@ from app.adem90.turning import TurningDataError, choice_digit_from_table, find_d
 from app.domain.dto.adem90 import (
     AdemCuttingRequestDTO,
     AdemDrillingRequestDTO,
+    AdemGrindingConditionsDTO,
     AdemGrindingRequestDTO,
     AdemMachiningCaseDTO,
     AdemMillingRequestDTO,
@@ -24,6 +26,7 @@ Rows = Sequence[Row]
 PI = Decimal(str(math.pi))
 TIME_SOURCE = "ADEM · 00000007.alg"
 PLUNGE_SOURCE = "ADEM · ALG_RR_SHLIF/Raschet_VidShlif_1.alg"
+LONGITUDINAL_SOURCE = "ADEM · ALG_RR_SHLIF/Raschet_VidShlif_2.alg"
 DRILL_OPERATIONS = {"drill": 1, "countersink": 2, "ream": 3}
 
 
@@ -291,6 +294,9 @@ def tabular_cutting_case(
     return AdemMachiningCaseDTO(
         package_version=version,
         kind=request.kind,
+        operation=(
+            request.operation if isinstance(request, AdemDrillingRequestDTO) else None
+        ),
         method="tabular",
         machine_model=passport.model,
         recommended=_mode_values(rpm, feed, request.diameter_mm, teeth),
@@ -324,31 +330,13 @@ def _passport_source(passport: MachinePassport, *columns: str) -> str:
     )
 
 
-def plunge_grinding_case(
+def _grinding_wheel_speed(
     request: AdemGrindingRequestDTO,
     passport: MachinePassport,
-    version: str,
-    ref_tables: Mapping[str, RefTable] | None = None,
-) -> AdemMachiningCaseDTO:
-    if (
-        passport.max_part_diameter is None
-        or request.part_diameter_mm > passport.max_part_diameter.value
-    ):
-        raise MachiningDataError("Диаметр детали требует проверки по паспорту станка.")
-    if (
-        passport.max_part_length is None
-        or request.ground_width_mm > passport.max_part_length.value
-    ):
-        raise MachiningDataError(
-            "Ширина шлифования требует проверки по паспорту станка."
-        )
+) -> Decimal:
     rpm = _column_series(passport, "NSHP_GOR", "об/мин")
-    unit = str(passport.raw.get("EDSKR_POP_VREZ") or "")
-    feed = _column_series(passport, "SKR_POP_VREZ", unit)
-    if rpm is None or feed is None:
-        raise MachiningDataError(
-            "В паспорте нет ряда оборотов круга или поперечной врезной подачи."
-        )
+    if rpm is None:
+        raise MachiningDataError("В паспорте отсутствуют обороты круга.")
     if _passport_value(request.wheel_rpm, rpm, "обороты круга") != request.wheel_rpm:
         raise MachiningDataError("Обороты круга отсутствуют в паспортном ряду.")
     speed = PI * request.wheel_diameter_mm * request.wheel_rpm / 60_000
@@ -356,6 +344,40 @@ def plunge_grinding_case(
         raise MachiningDataError(
             "Окружная скорость выше заданной предельной скорости круга."
         )
+    return speed
+
+
+def _check_grinding_geometry(
+    diameter: Decimal,
+    length: Decimal,
+    passport: MachinePassport,
+) -> None:
+    if (
+        passport.max_part_diameter is None
+        or diameter > passport.max_part_diameter.value
+    ):
+        raise MachiningDataError("Диаметр детали требует проверки по паспорту станка.")
+    if passport.max_part_length is None or length > passport.max_part_length.value:
+        raise MachiningDataError("Размер поверхности превышает длину по паспорту.")
+
+
+def plunge_grinding_case(
+    request: AdemGrindingRequestDTO,
+    passport: MachinePassport,
+    version: str,
+    ref_tables: Mapping[str, RefTable] | None = None,
+) -> AdemMachiningCaseDTO:
+    assert request.ground_width_mm is not None
+    _check_grinding_geometry(
+        request.part_diameter_mm, request.ground_width_mm, passport
+    )
+    unit = str(passport.raw.get("EDSKR_POP_VREZ") or "")
+    feed = _column_series(passport, "SKR_POP_VREZ", unit)
+    if feed is None:
+        raise MachiningDataError(
+            "В паспорте отсутствует ряд поперечной врезной подачи."
+        )
+    speed = _grinding_wheel_speed(request, passport)
     sources = {
         "rpm": _passport_source(passport, "NSHP_GOR"),
         "feed": _passport_source(passport, "SKR_POP_VREZ", "EDSKR_POP_VREZ"),
@@ -405,6 +427,7 @@ def plunge_grinding_case(
     return AdemMachiningCaseDTO(
         package_version=version,
         kind=request.kind,
+        operation=request.operation,
         method=method,
         machine_model=passport.model,
         recommended=recommended,
@@ -433,6 +456,66 @@ def _grinding_lines(ref_tables: Mapping[str, RefTable], name: str) -> tuple[str,
     return table.lines
 
 
+def _grinding_cell(
+    ref_tables: Mapping[str, RefTable],
+    name: str,
+    row: Decimal,
+    column: int | Decimal,
+    start: int,
+    end: int,
+) -> tuple[str, str]:
+    lines = _grinding_lines(ref_tables, name)
+    selection = next(
+        (
+            index
+            for index in range(start, min(end, len(lines)) + 1)
+            if (limit := number(lines[index - 1].split("|")[0])) is not None
+            and row <= limit
+        ),
+        None,
+    )
+    if selection is None:
+        raise MachiningDataError(f"Значение {row} выходит за границы таблицы {name}.")
+    try:
+        value = choice_digit_from_table(
+            lines,
+            row_value=row,
+            column_value=Decimal(column),
+            first_row=selection,
+            last_row=selection,
+        )
+    except TurningDataError as exc:
+        raise MachiningDataError(f"{name}: {exc}") from exc
+    return value, f"ADEM · {GRINDING_DIR}/{name}.txt · строка {selection}"
+
+
+def _wheel_hardness(
+    ref_tables: Mapping[str, RefTable], hardness: str
+) -> AdemTabularCorrectionDTO:
+    lines = _grinding_lines(ref_tables, "Tabl_5_11_K6")
+    for index, line in enumerate(lines[6:26], start=7):
+        grade, _, tail = line.partition("|")
+        if grade.strip().casefold() == hardness.strip().casefold():
+            return AdemTabularCorrectionDTO(
+                name="K6",
+                value=_positive({"K6": tail.split("|")[0]}, "K6"),
+                source=f"ADEM · {GRINDING_DIR}/Tabl_5_11_K6.txt · строка {index}",
+            )
+    raise MachiningDataError(
+        "В таблице ADEM 5.11 отсутствует указанная твёрдость круга."
+    )
+
+
+def _grinding_speed_class(conditions: AdemGrindingConditionsDTO) -> int:
+    if conditions.grindability_group == 5:
+        return 1
+    if conditions.grindability_group in (3, 4):
+        return 3
+    hardness = conditions.hardness_hrc
+    assert hardness is not None
+    return 1 if hardness < 31 else 2 if hardness <= 51 else 3
+
+
 def _standard_plunge(
     request: AdemGrindingRequestDTO,
     ref_tables: Mapping[str, RefTable],
@@ -440,41 +523,8 @@ def _standard_plunge(
     sources: dict[str, str],
 ) -> tuple[Decimal, Decimal, Decimal, list[AdemTabularCorrectionDTO]]:
     conditions = request.standard_conditions
-    assert conditions is not None
-
-    def cell(
-        name: str,
-        row: Decimal,
-        column: int | Decimal,
-        start: int,
-        end: int,
-    ) -> tuple[str, str]:
-        lines = _grinding_lines(ref_tables, name)
-        source = f"ADEM · {GRINDING_DIR}/{name}.txt"
-        selection = next(
-            (
-                index
-                for index in range(start, min(end, len(lines)) + 1)
-                if (limit := number(lines[index - 1].split("|")[0])) is not None
-                and row <= limit
-            ),
-            None,
-        )
-        if selection is None:
-            raise MachiningDataError(
-                f"Значение {row} выходит за границы таблицы {name}."
-            )
-        try:
-            value = choice_digit_from_table(
-                lines,
-                row_value=row,
-                column_value=Decimal(column),
-                first_row=selection,
-                last_row=selection,
-            )
-        except TurningDataError as exc:
-            raise MachiningDataError(f"{name}: {exc}") from exc
-        return value, f"{source} · строка {selection}"
+    assert conditions is not None and request.ground_width_mm is not None
+    cell = partial(_grinding_cell, ref_tables)
 
     diameter = request.part_diameter_mm
     allowance = request.radial_stock_mm
@@ -497,14 +547,7 @@ def _standard_plunge(
         sources["depth"] = "Входные данные перехода"
 
     group = conditions.grindability_group
-    if group == 5:
-        speed_class = 1
-    elif group in (3, 4):
-        speed_class = 3
-    else:
-        hardness = conditions.hardness_hrc
-        assert hardness is not None
-        speed_class = 1 if hardness < 31 else 2 if hardness <= 51 else 3
+    speed_class = _grinding_speed_class(conditions)
     speed_value, sources["workpiece_rpm_recommendation"] = cell(
         "Tabl_5_12_Nizd", diameter, speed_class, 7, 13
     )
@@ -555,25 +598,237 @@ def _standard_plunge(
                 source=source,
             )
         )
-    hardness_rows = _grinding_lines(ref_tables, "Tabl_5_11_K6")
-    for index, line in enumerate(hardness_rows[6:26], start=7):
-        grade, _, tail = line.partition("|")
-        if grade.strip().casefold() == conditions.wheel_hardness.strip().casefold():
-            corrections.append(
-                AdemTabularCorrectionDTO(
-                    name="K6",
-                    value=_positive({"K6": tail.split("|")[0]}, "K6"),
-                    source=f"ADEM · {GRINDING_DIR}/Tabl_5_11_K6.txt · строка {index}",
-                )
-            )
-            break
-    else:
-        raise MachiningDataError(
-            "В таблице ADEM 5.11 отсутствует указанная твёрдость круга."
-        )
+    corrections.append(_wheel_hardness(ref_tables, conditions.wheel_hardness))
     return (
         feed * math.prod(item.value for item in corrections),
         part_rpm,
         allowance,
         corrections,
     )
+
+
+def longitudinal_grinding_case(
+    request: AdemGrindingRequestDTO,
+    passport: MachinePassport,
+    version: str,
+    ref_tables: Mapping[str, RefTable] | None = None,
+) -> AdemMachiningCaseDTO:
+    length = request.ground_length_mm
+    assert length is not None
+    if "круглошлифов" not in str(passport.group or "").casefold():
+        raise MachiningDataError("Требуется паспорт круглошлифовального станка.")
+    _check_grinding_geometry(request.part_diameter_mm, length, passport)
+    speed = _grinding_wheel_speed(request, passport)
+    long_unit = str(passport.raw.get("EDPRODPODACHI") or "").strip().casefold()
+    cross_unit = str(passport.raw.get("EDSKR_POP_PERIOD") or "").strip().casefold()
+    if long_unit not in {"м/мин", "мм/мин"}:
+        raise MachiningDataError(
+            f"Неизвестная единица продольной подачи «{long_unit}»."
+        )
+    cross_scale = {"мм/ход": 1, "мм/дв.ход": 2}.get(cross_unit.replace(" ", ""))
+    if cross_scale is None:
+        raise MachiningDataError(
+            f"Неизвестная единица поперечной подачи «{cross_unit}»."
+        )
+    longitudinal = _column_series(passport, "PRODPODACHI", long_unit)
+    cross = _column_series(passport, "SKR_POP_PERIOD", cross_unit)
+    if longitudinal is None or cross is None:
+        raise MachiningDataError("В паспорте отсутствует ряд подач для шлифования.")
+
+    sources = {
+        "rpm": _passport_source(passport, "NSHP_GOR"),
+        "feed": _passport_source(passport, "PRODPODACHI", "EDPRODPODACHI"),
+        "cross_feed_mm_per_stroke": _passport_source(
+            passport, "SKR_POP_PERIOD", "EDSKR_POP_PERIOD"
+        ),
+        "wheel_limit": "Входные данные перехода",
+        "to_min": LONGITUDINAL_SOURCE,
+    }
+    part_rpm = None
+    accepted_rpm = None
+    allowance: Decimal | None
+    long_feed: Decimal | None
+    cross_feed: Decimal | None
+    if request.standard_conditions is not None:
+        if ref_tables is None:
+            raise MachiningDataError("В пакете нет таблиц продольного шлифования.")
+        long_feed, cross_feed, part_rpm, allowance, corrections = (
+            _standard_longitudinal(request, ref_tables, speed, longitudinal, sources)
+        )
+        workpiece = _column_series(passport, "NIZD", "об/мин")
+        if workpiece is None:
+            raise MachiningDataError("В паспорте отсутствуют обороты вращения детали.")
+        accepted_rpm = _passport_value(part_rpm, workpiece, "обороты детали")
+        sources["workpiece_rpm"] = _passport_source(passport, "NIZD")
+        method = "standard"
+    else:
+        allowance = request.radial_stock_mm
+        long_feed = request.longitudinal_feed_mm_min
+        cross_feed = request.cross_feed_mm_per_stroke
+        assert (
+            allowance is not None and long_feed is not None and cross_feed is not None
+        )
+        corrections = []
+        sources["depth"] = "Входные данные перехода"
+        method = "confirmed"
+
+    accepted_long = _feed_mm_min(long_feed, longitudinal, request.wheel_rpm)
+    accepted_cross = (
+        _passport_value(
+            cross_feed * cross_scale, cross, "поперечная периодическая подача"
+        )
+        / cross_scale
+    )
+    if method == "confirmed" and (
+        accepted_long != long_feed or accepted_cross != cross_feed
+    ):
+        raise MachiningDataError("Подтверждённая подача отсутствует в паспортном ряду.")
+    recommended = AdemModeValuesDTO(
+        rpm=request.wheel_rpm,
+        speed=speed,
+        speed_unit="m/s",
+        feed=long_feed,
+        feed_unit="mm/min",
+        cross_feed_mm_per_stroke=cross_feed,
+        workpiece_rpm=part_rpm,
+    )
+    accepted = recommended.model_copy(
+        update={
+            "feed": accepted_long,
+            "cross_feed_mm_per_stroke": accepted_cross,
+            "workpiece_rpm": accepted_rpm,
+        }
+    )
+    to_min = length * allowance / (accepted_long * accepted_cross)
+    return AdemMachiningCaseDTO(
+        package_version=version,
+        kind=request.kind,
+        operation=request.operation,
+        method=method,
+        machine_model=passport.model,
+        recommended=recommended,
+        accepted=accepted,
+        depth_mm=allowance,
+        passes=1,
+        work_travel_mm=length,
+        to_min=to_min,
+        formula="L × t / (Sпрод × Sпоп)",
+        sources=sources,
+        corrections=corrections,
+        notes=(
+            ["Столбец поперечной подачи выбран по диаметру изделия по алгоритму ADEM."]
+            if method == "standard"
+            else []
+        ),
+        project_time_min=request.project_time_min,
+        delta_min=(
+            None
+            if request.project_time_min is None
+            else to_min - request.project_time_min
+        ),
+    )
+
+
+def _standard_longitudinal(
+    request: AdemGrindingRequestDTO,
+    ref_tables: Mapping[str, RefTable],
+    wheel_speed: Decimal,
+    longitudinal: Series,
+    sources: dict[str, str],
+) -> tuple[Decimal, Decimal, Decimal, Decimal, list[AdemTabularCorrectionDTO]]:
+    conditions = request.standard_conditions
+    length = request.ground_length_mm
+    wheel_width = request.wheel_width_mm
+    assert conditions is not None and length is not None and wheel_width is not None
+    cell = partial(_grinding_cell, ref_tables)
+    diameter = request.part_diameter_mm
+    speed_class = _grinding_speed_class(conditions)
+    value, sources["workpiece_rpm_recommendation"] = cell(
+        "Tabl_5_15_Nizd", diameter, speed_class, 7, 11
+    )
+    part_rpm = _positive({"nизд": value}, "nизд")
+    feed_class = 2 if conditions.grindability_group in (3, 4) else speed_class
+    width_section = 20 if wheel_width <= 40 else 40 if wheel_width <= 50 else 60
+    first = width_section + 6 * (feed_class - 1)
+    value, sources["feed_recommendation"] = cell(
+        "Tabl_5_15_Sprodizd", diameter, conditions.roughness_ra_um, first, first + 4
+    )
+    hardness = _wheel_hardness(ref_tables, conditions.wheel_hardness)
+    long_feed = _positive({"Sпрод": value}, "Sпрод") * hardness.value
+    accepted_long = _feed_mm_min(long_feed, longitudinal, request.wheel_rpm)
+
+    allowance = request.radial_stock_mm
+    if allowance is None:
+        value, sources["depth"] = cell("Tabl_5_16_Pripusk", accepted_long, 1, 7, 9)
+        allowance = _positive({"припуск": value}, "припуск")
+    else:
+        limits, sources["depth_check"] = cell(
+            "Tabl_5_16_Pripusk", accepted_long, 2, 7, 9
+        )
+        lower, _, upper = limits.partition("-")
+        if not (
+            _positive({"минимум": lower}, "минимум") / 2
+            <= allowance
+            <= _positive({"максимум": upper}, "максимум") * 2
+        ):
+            raise MachiningDataError(
+                f"Проверьте радиальный припуск по диапазону {limits} мм."
+            )
+        sources["depth"] = "Входные данные перехода"
+
+    feed_limits = (
+        300,
+        500,
+        700,
+        1000,
+        1400,
+        1700,
+        2100,
+        2500,
+        3000,
+        3600,
+        4300,
+        5000,
+        7500,
+        20000,
+    )
+    band = next(
+        (index for index, limit in enumerate(feed_limits) if accepted_long <= limit),
+        None,
+    )
+    if band is None:
+        raise MachiningDataError("Продольная подача выше диапазона таблицы 5.16.")
+    first = 8 + band * 6
+    # Raschet_VidShlif_2.alg передаёт в столбец диаметр изделия (_rr_dd).
+    value, sources["cross_feed_recommendation"] = cell(
+        "Tabl_5_16_Spop_period", allowance, diameter, first, first + 3
+    )
+    cross_feed = _positive({"Sпоп": value}, "Sпоп") * hardness.value
+    corrections = []
+    for name, table, row, column, end in (
+        (
+            "K1",
+            "Tabl_5_17_K1",
+            Decimal(conditions.grindability_group),
+            conditions.tolerance_grade,
+            11,
+        ),
+        ("K2", "Tabl_5_13_K2", wheel_speed, request.wheel_diameter_mm, 8),
+        ("K3", "Tabl_5_17_K3", Decimal(1), conditions.inspection_method, 7),
+        ("K4", "Tabl_5_17_K4", length / diameter, conditions.surface_type, 8),
+    ):
+        value, source = cell(table, row, column, 7, end)
+        corrections.append(
+            AdemTabularCorrectionDTO(
+                name=name,
+                value=_positive({name: value}, name),
+                source=source,
+            )
+        )
+    k1, k2, k3, k4 = (item.value for item in corrections)
+    cross_feed *= k1 * k2 * k3
+    if conditions.surface_type <= 2:
+        cross_feed *= k4
+    else:
+        long_feed = accepted_long * k4
+    return long_feed, cross_feed, part_rpm, allowance, [*corrections, hardness]

@@ -28,6 +28,8 @@ from app.domain.dto.adem90 import (
     AdemTableDTO,
     AdemTimeCaseDTO,
     AdemTimeCaseRequestDTO,
+    AdemTimeOptionsDTO,
+    AdemTimeOptionsRequestDTO,
     AdemTurningCaseDTO,
     AdemTurningCaseRequestDTO,
 )
@@ -307,7 +309,7 @@ async def calc_machining(
     uow: Annotated[UnitOfWork, Depends(get_uow)],
     user: Annotated[User, Depends(get_current_user)],
 ) -> AdemMachiningCaseDTO:
-    """Фрезерование, сверление и наружное круглое шлифование врезанием."""
+    """Фрезерование, сверление и наружное круглое шлифование."""
     try:
         return await AdemCalcService(uow).machining_case(payload)
     except AdemPackageError as exc:
@@ -333,9 +335,22 @@ async def calc_time(
     uow: Annotated[UnitOfWork, Depends(get_uow)],
     user: Annotated[User, Depends(get_current_user)],
 ) -> AdemTimeCaseDTO:
-    """Пооперационные нормы для универсального токарного станка."""
+    """Пооперационные нормы ADEM для точения, фрезерования, сверления и шлифования."""
     try:
         return await AdemCalcService(uow).time_case(payload)
+    except AdemPackageError as exc:
+        raise _http(exc) from exc
+
+
+@router.get("/calc/time/options")
+async def time_options(
+    payload: Annotated[AdemTimeOptionsRequestDTO, Query()],
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> AdemTimeOptionsDTO:
+    """Строки вспомогательных норм и наладки для выбранного станка."""
+    try:
+        return await AdemCalcService(uow).time_options(payload)
     except AdemPackageError as exc:
         raise _http(exc) from exc
 

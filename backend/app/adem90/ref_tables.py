@@ -26,6 +26,8 @@ TXT_DIR = "GMD/ALG/REREZ/txt"
 SERVICE_DIR = "GMD/INI/Service"
 GRINDING_DIR = "GMD/ALG/ALG_RR_SHLIF/TXT"
 DRILL_FEED_TABLE = "GMD/ALG/ALG_RR_DRIL/TXT/Tabl_25A_L16_str277.txt"
+COUNTERSINK_FEED_TABLE = "GMD/ALG/ALG_RR_DRIL/TXT/Tabl_26_L16_str277.txt"
+REAM_FEED_TABLE = "GMD/ALG/ALG_RR_DRIL/TXT/Tabl_27_L16_str278.txt"
 MILL_PLANE_FEED_TABLE = "GMD/ALG/ALG_RR_FREZ/TXT/S_Tabl_35_L16.txt"
 MILL_SLOT_FEED_TABLE = "GMD/ALG/ALG_RR_FREZ/TXT/S_Tabl_161_L7.txt"
 CAST_IRON_TURNING_REF_TABLES = tuple(
@@ -45,8 +47,25 @@ GRINDING_REF_TABLES = tuple(
         "Tabl_5_11_K6",
     )
 )
+LONGITUDINAL_GRINDING_TABLES = tuple(
+    f"{GRINDING_DIR}/{name}.txt"
+    for name in (
+        "Tabl_5_15_Nizd",
+        "Tabl_5_15_Sprodizd",
+        "Tabl_5_16_Pripusk",
+        "Tabl_5_16_Spop_period",
+        "Tabl_5_17_K1",
+        "Tabl_5_17_K3",
+        "Tabl_5_17_K4",
+    )
+)
+LONGITUDINAL_GRINDING_REQUIRED = (
+    *LONGITUDINAL_GRINDING_TABLES,
+    f"{GRINDING_DIR}/Tabl_5_11_K6.txt",
+    f"{GRINDING_DIR}/Tabl_5_13_K2.txt",
+)
 
-# Таблицы для заготовки, точения и наружного шлифования врезанием.
+# Таблицы для заготовки и режимов резания.
 # Список привязан к точкам входа алгоритмов.
 REF_TABLES: tuple[str, ...] = (
     f"{SERVICE_DIR}/diametr_prut.txt",
@@ -62,10 +81,13 @@ REF_TABLES: tuple[str, ...] = (
     f"{TXT_DIR}/rerez9.txt",
     f"{TXT_DIR}/rerez10.txt",
     DRILL_FEED_TABLE,
+    COUNTERSINK_FEED_TABLE,
+    REAM_FEED_TABLE,
     MILL_PLANE_FEED_TABLE,
     MILL_SLOT_FEED_TABLE,
     *CAST_IRON_TURNING_REF_TABLES,
     *GRINDING_REF_TABLES,
+    *LONGITUDINAL_GRINDING_TABLES,
 )
 
 # Номер строки в конце, дописанный редактором ADEM: «... |Без охл  8».

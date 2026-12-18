@@ -17,24 +17,33 @@ from app.adem90.compare import (
 from app.adem90.machining import (
     MachiningDataError,
     cutting_table_names,
+    longitudinal_grinding_case,
     plunge_grinding_case,
     tabular_cutting_case,
 )
 from app.adem90.machining_standard import standard_drilling, standard_milling
 from app.adem90.manifest import MANIFEST_NAME, Manifest
-from app.adem90.passports import PASSPORT_SOURCE, PASSPORT_TABLES, build_passport
+from app.adem90.passports import (
+    PASSPORT_SOURCE,
+    PASSPORT_TABLES,
+    MachinePassport,
+    build_passport,
+)
 from app.adem90.profile_cut import profile_cut_case
 from app.adem90.ref_tables import (
+    COUNTERSINK_FEED_TABLE,
     DRILL_FEED_TABLE,
     GRINDING_REF_TABLES,
+    LONGITUDINAL_GRINDING_REQUIRED,
     MILL_PLANE_FEED_TABLE,
     MILL_SLOT_FEED_TABLE,
+    REAM_FEED_TABLE,
     RefTable,
     read_ref_table,
 )
 from app.adem90.time_norms import SOURCE as AUXILIARY_SOURCE
 from app.adem90.time_norms import TABLES as AUXILIARY_TABLES
-from app.adem90.time_norms import turning_time_case
+from app.adem90.time_norms import operation_time_case, operation_time_options
 from app.adem90.turning import (
     CAST_IRON_TURNING,
     REREZ_TABL_SOURCE,
@@ -65,6 +74,9 @@ from app.domain.dto.adem90 import (
     AdemTabularModeDTO,
     AdemTimeCaseDTO,
     AdemTimeCaseRequestDTO,
+    AdemTimeMachineRequestDTO,
+    AdemTimeOptionsDTO,
+    AdemTimeOptionsRequestDTO,
     AdemTurningCaseDTO,
     AdemTurningCaseRequestDTO,
     AdemTurningMachineDTO,
@@ -252,9 +264,12 @@ class AdemCalcService:
                     if request.standard_conditions is not None
                     else None
                 )
-                return plunge_grinding_case(
-                    request, passport, package.version, ref_tables
+                grinding_case = (
+                    longitudinal_grinding_case
+                    if request.operation == "longitudinal"
+                    else plunge_grinding_case
                 )
+                return grinding_case(request, passport, package.version, ref_tables)
             if request.standard_conditions is not None:
                 standards = await self._ref_tables()
                 if isinstance(request, AdemDrillingRequestDTO):
@@ -310,15 +325,42 @@ class AdemCalcService:
             models=sorted(models),
             groups=groups,
             standard_available=all(path in standards for path in required_tables),
+            standard_hole_finishing_available=(
+                kind == "drilling"
+                and COUNTERSINK_FEED_TABLE in standards
+                and REAM_FEED_TABLE in standards
+            ),
+            standard_longitudinal_grinding_available=(
+                kind == "grinding"
+                and all(path in standards for path in LONGITUDINAL_GRINDING_REQUIRED)
+            ),
         )
 
-    async def time_case(self, request: AdemTimeCaseRequestDTO) -> AdemTimeCaseDTO:
+    async def _time_data(
+        self,
+        request: AdemTimeMachineRequestDTO,
+    ) -> tuple[AdemPackage, MachinePassport, Mapping[str, Rows]]:
         package = await self._package()
-        row = await self._machine_row(request.machine_model, request.work_center_id)
-        passport = build_passport("turning", row)
+        row = await self._machine_row(
+            request.machine_model, request.work_center_id, request.kind
+        )
+        passport = build_passport(request.kind, row)
         tables = await self._tables(AUXILIARY_SOURCE, AUXILIARY_TABLES)
+        return package, passport, tables
+
+    async def time_case(self, request: AdemTimeCaseRequestDTO) -> AdemTimeCaseDTO:
+        package, passport, tables = await self._time_data(request)
         try:
-            return turning_time_case(request, tables, passport, package.version)
+            return operation_time_case(request, tables, passport, package.version)
+        except MachiningDataError as exc:
+            raise AdemCalcError(str(exc)) from exc
+
+    async def time_options(
+        self, request: AdemTimeOptionsRequestDTO
+    ) -> AdemTimeOptionsDTO:
+        package, passport, tables = await self._time_data(request)
+        try:
+            return operation_time_options(request, tables, passport, package.version)
         except MachiningDataError as exc:
             raise AdemCalcError(str(exc)) from exc
 

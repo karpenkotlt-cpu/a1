@@ -4,11 +4,13 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from app.adem90.compare import with_tables
 from app.adem90.machining import (
     MachiningDataError,
     cutting_table_names,
+    longitudinal_grinding_case,
     plunge_grinding_case,
     tabular_cutting_case,
 )
@@ -16,19 +18,27 @@ from app.adem90.machining_standard import standard_drilling, standard_milling
 from app.adem90.mdb import DatabaseDump, TableDump
 from app.adem90.passports import PASSPORT_SOURCE, MachinePassport, build_passport
 from app.adem90.profile_cut import profile_cut_case
-from app.adem90.time_norms import SOURCE, TABLES, turning_time_case
+from app.adem90.time_norms import (
+    SOURCE,
+    TABLES,
+    operation_time_case,
+    operation_time_options,
+)
 from app.adem90.turning import REREZ_TABL_SOURCE, standard_turning_mode
 from app.db.models import Material
 from app.domain.dto.adem90 import (
     AdemDrillingRequestDTO,
     AdemGrindingConditionsDTO,
     AdemGrindingRequestDTO,
+    AdemInstallationChoiceDTO,
+    AdemMicrometerChoiceDTO,
     AdemMillingRequestDTO,
     AdemNormChoiceDTO,
     AdemProfileCutRequestDTO,
     AdemStandardDrillingDTO,
     AdemStandardMillingDTO,
     AdemTimeCaseRequestDTO,
+    AdemTimeOptionsRequestDTO,
 )
 from app.domain.dto.procurement import StockLengthOfferDTO, StockProcurementTermsDTO
 from app.domain.engine.geometry import RoundStock
@@ -225,6 +235,73 @@ def test_standard_end_milling_applies_table_and_uses_actual_minute_feed(
     assert result.power_required_kw is not None and 0 < result.power_required_kw < 6
 
 
+def _hole_finishing_request(*, ream: bool) -> AdemDrillingRequestDTO:
+    return AdemDrillingRequestDTO(
+        kind="drilling",
+        operation="ream" if ream else "countersink",
+        machine_model="2А125",
+        tool_material="Р18",
+        tool_life_min=25,
+        diameter_mm=12 if ream else 25,
+        standard_conditions=AdemStandardDrillingDTO(
+            steel_grade="45",
+            strength_mpa=598,
+            coolant=True,
+            hole_depth_mm=20,
+            hole_type="through" if ream else "blind",
+            point_angle_deg=90,
+            tolerance_grade=7 if ream else 10,
+            tool_type="hss",
+            initial_diameter_mm=Decimal("11.8") if ream else 23,
+            blank_surface=None if ream else "rolled",
+        ),
+    )
+
+
+def test_standard_countersinking_limits_blind_feed_and_checks_power() -> None:
+    request = _hole_finishing_request(ream=False)
+    ref = _real_ref_tables()
+    passport = _passport("drilling", "OBORPDRIL", "2А125")
+    result = standard_drilling(request, ref, passport, "control")
+    assert result.depth_mm == 1
+    assert result.recommended.feed_mm_per_rev == pytest.approx(Decimal("0.5"))
+    assert result.accepted.feed_mm_per_rev == Decimal("0.48")
+    assert result.accepted.rpm == 272
+    assert result.work_travel_mm == 21
+    assert result.to_min == 21 / (Decimal("0.48") * 272)
+    assert result.power_required_kw == pytest.approx(
+        Decimal("0.41969"), abs=Decimal("0.00001")
+    )
+    assert "Tabl_26" in result.sources["feed_recommendation"]
+    assert any(
+        line.name.startswith("Knv") and line.value == Decimal("0.9")
+        for line in result.corrections
+    )
+
+    unsuitable = build_passport("drilling", dict(passport.raw, SPRODOL="0,61;0,8"))
+    with pytest.raises(MachiningDataError, match="0,5 мм/об"):
+        standard_drilling(request, ref, unsuitable, "control")
+
+
+def test_standard_reaming_uses_radial_stock_and_tool_angle() -> None:
+    request = _hole_finishing_request(ream=True)
+    passport = replace(_passport("drilling", "OBORPDRIL", "2А125"), power_kw=None)
+    result = standard_drilling(request, _real_ref_tables(), passport, "control")
+    assert result.depth_mm == Decimal("0.1")
+    assert result.approach_mm == Decimal("0.1")
+    assert result.overrun_mm == 8
+    assert result.accepted.rpm == 392
+    assert result.accepted.feed_mm_per_rev == Decimal("0.62")
+    assert result.to_min == Decimal("28.1") / (Decimal("0.62") * 392)
+    assert result.power_required_kw is None
+    assert "Tabl_27" in result.sources["feed_recommendation"]
+
+    values = request.model_dump()
+    values["standard_conditions"]["initial_diameter_mm"] = request.diameter_mm
+    with pytest.raises(ValidationError, match="Исходный диаметр"):
+        AdemDrillingRequestDTO.model_validate(values)
+
+
 @pytest.mark.parametrize(
     ("group", "speed_no", "cv", "reference_hb"),
     [("Чугун серый", 16, 243, 190), ("Чугун ковкий", 17, 215, 150)],
@@ -332,6 +409,100 @@ def test_standard_plunge_grinding_applies_adem_corrections() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ("surface_type", "long_feed", "cross_feed"),
+    [(1, "1224", "0.01955"), (2, "1224", "0.025415"), (3, "893.52", "0.01955")],
+)
+def test_standard_longitudinal_grinding_corrects_the_matching_feed(
+    surface_type: int,
+    long_feed: str,
+    cross_feed: str,
+) -> None:
+    request = AdemGrindingRequestDTO(
+        kind="grinding",
+        operation="longitudinal",
+        part_diameter_mm=50,
+        ground_length_mm=100,
+        wheel_diameter_mm=600,
+        wheel_width_mm=40,
+        wheel_limit_m_s=40,
+        wheel_rpm=1112,
+        project_time_min=1,
+        standard_conditions=AdemGrindingConditionsDTO(
+            grindability_group=1,
+            hardness_hrc=25,
+            tolerance_grade=7,
+            roughness_ra_um=Decimal("0.8"),
+            inspection_method=2,
+            surface_type=surface_type,
+            wheel_hardness="СТ1",
+        ),
+    )
+    passport = _passport("grinding", "OBORPSHLIF", "3М131")
+    result = longitudinal_grinding_case(
+        request, passport, "reference", _real_ref_tables()
+    )
+    assert result.operation == "longitudinal"
+    assert result.work_travel_mm == 100
+    assert result.depth_mm == Decimal("0.16")
+    assert result.accepted.workpiece_rpm == 120
+    assert result.accepted.feed == Decimal(long_feed)
+    assert result.accepted.cross_feed_mm_per_stroke == Decimal(cross_feed)
+    assert result.to_min == 16 / (Decimal(long_feed) * Decimal(cross_feed))
+    assert result.delta_min == result.to_min - 1
+    assert result.sources["cross_feed_recommendation"].endswith("строка 35")
+
+
+def test_confirmed_longitudinal_grinding_checks_passport_units_and_range() -> None:
+    request = AdemGrindingRequestDTO(
+        kind="grinding",
+        operation="longitudinal",
+        part_diameter_mm=50,
+        ground_length_mm=100,
+        wheel_diameter_mm=600,
+        wheel_limit_m_s=40,
+        wheel_rpm=1112,
+        radial_stock_mm=Decimal("0.16"),
+        longitudinal_feed_mm_min=1000,
+        cross_feed_mm_per_stroke=Decimal("0.008"),
+    )
+    raw = _passport("grinding", "OBORPSHLIF", "3М131").raw
+    passport = build_passport(
+        "grinding",
+        dict(
+            raw,
+            SKR_POP_PERIOD="0,016; 0,024",
+            EDSKR_POP_PERIOD="мм/дв.ход",
+        ),
+    )
+    result = longitudinal_grinding_case(request, passport, "reference")
+    assert result.accepted.feed == 1000
+    assert result.accepted.cross_feed_mm_per_stroke == Decimal("0.008")
+    assert result.to_min == 2
+    with pytest.raises(
+        MachiningDataError, match="подача отсутствует в паспортном ряду"
+    ):
+        longitudinal_grinding_case(
+            request.model_copy(update={"cross_feed_mm_per_stroke": Decimal("0.016")}),
+            passport,
+            "reference",
+        )
+    with pytest.raises(
+        MachiningDataError, match="Неизвестная единица поперечной подачи"
+    ):
+        longitudinal_grinding_case(
+            request,
+            build_passport("grinding", dict(raw, EDSKR_POP_PERIOD="?")),
+            "reference",
+        )
+    with pytest.raises(MachiningDataError, match="превышает длину"):
+        longitudinal_grinding_case(
+            request.model_copy(update={"ground_length_mm": Decimal(701)}),
+            passport,
+            "reference",
+        )
+
+
 @pytest.mark.parametrize(("batch", "factor"), [(10, "1.40"), (16, "1.32")])
 def test_adem_time_case_sums_piece_time_and_setup_on_distinct_bases(
     batch, factor
@@ -344,7 +515,7 @@ def test_adem_time_case_sums_piece_time_and_setup_on_distinct_bases(
         preparation=[AdemNormChoiceDTO(row_id=1)],
     )
     tables = with_tables(_real_rows(SOURCE, list(TABLES)))
-    result = turning_time_case(
+    result = operation_time_case(
         request, tables, _passport("turning", "OBORPTOK", "16К20"), "reference"
     )
     piece = (3 + Decimal("0.52") * Decimal(factor)) * Decimal("1.08")
@@ -352,6 +523,130 @@ def test_adem_time_case_sums_piece_time_and_setup_on_distinct_bases(
     assert result.tpz_min_per_batch == 8
     assert result.piece_calculation_min_per_part == piece + Decimal(8) / batch
     assert result.total_min_per_batch == piece * batch + 8
+
+
+@pytest.mark.parametrize(
+    (
+        "kind",
+        "passport_table",
+        "model",
+        "parts",
+        "installation",
+        "setup_column",
+        "action_column",
+        "rest",
+        "batch_setup",
+        "piece_calculation",
+    ),
+    [
+        ("milling", "OBORPFREZ", "6Р11", 2, 23, "L_1250", "TIME", 8, 8, "3.2516"),
+        ("drilling", "OBORPDRIL", "2Н135", 2, 23, "D_40", "TIME", 8, 6, "2.7492"),
+        (
+            "grinding",
+            "OBORPSHLIF",
+            "3М131",
+            1,
+            22,
+            "D_360",
+            "TIME300",
+            9,
+            17,
+            "5.82456",
+        ),
+    ],
+)
+def test_operation_time_uses_adem_tables_for_machine_family(
+    kind,
+    passport_table,
+    model,
+    parts,
+    installation,
+    setup_column,
+    action_column,
+    rest,
+    batch_setup,
+    piece_calculation,
+) -> None:
+    tables = with_tables(_real_rows(SOURCE, list(TABLES)))
+    passport = _passport(kind, passport_table, model)
+    options = operation_time_options(
+        AdemTimeOptionsRequestDTO(
+            kind=kind,
+            simultaneous_parts=parts,
+            part_mass_kg=Decimal("0.5"),
+            measured_length_mm=50,
+        ),
+        tables,
+        passport,
+        "reference",
+    )
+    assert installation in {row.row_id for row in options.norms["installation"]}
+    if parts == 2:
+        assert 22 not in {row.row_id for row in options.norms["installation"]}
+    request = AdemTimeCaseRequestDTO(
+        kind=kind,
+        batch_size=10,
+        simultaneous_parts=parts,
+        operation_cutting_min=3,
+        project_time_min=4,
+        installation=AdemInstallationChoiceDTO(
+            row_id=installation,
+            part_mass_kg=Decimal("0.5"),
+        ),
+        measurements=[
+            AdemMicrometerChoiceDTO(row_id=1, measured_length_mm=50, count=2)
+        ],
+        actions=[AdemNormChoiceDTO(row_id=1)],
+        setup=[AdemNormChoiceDTO(row_id=1)],
+        preparation=[AdemNormChoiceDTO(row_id=1)],
+    )
+    result = operation_time_case(request, tables, passport, "reference")
+    assert result.machine_size_mm == options.machine_size_mm
+    assert result.sources["machine_size_mm"] == options.machine_size_source
+    assert result.lines[2].source.endswith(f" · {action_column}")
+    assert result.lines[3].source.endswith(f" · {setup_column}")
+    assert result.service_and_rest_percent == rest
+    assert result.tpz_min_per_batch == batch_setup
+    assert result.piece_calculation_min_per_part == Decimal(piece_calculation)
+    assert result.delta_min_per_part == Decimal(piece_calculation) - 4
+    assert result.total_min_per_batch == Decimal(piece_calculation) * 10
+
+
+def test_operation_time_validates_missing_passport_field_and_norm_ranges() -> None:
+    tables = with_tables(_real_rows(SOURCE, list(TABLES)))
+    passport = replace(_passport("milling", "OBORPFREZ", "6Р11"), table_length=None)
+    request = AdemTimeOptionsRequestDTO(kind="milling", part_mass_kg=Decimal("0.05"))
+    with pytest.raises(MachiningDataError, match="не содержит длину стола"):
+        operation_time_options(request, tables, passport, "reference")
+    request.confirmed_machine_size_mm = Decimal(630)
+    options = operation_time_options(request, tables, passport, "reference")
+    assert options.norms["installation"][0].unit_minutes == Decimal("0.09")
+    assert options.norms["setup"][0].unit_minutes == 3
+    request.confirmed_machine_size_mm = Decimal("630.1")
+    assert (
+        operation_time_options(request, tables, passport, "reference")
+        .norms["setup"][0]
+        .unit_minutes
+        == 4
+    )
+    request.confirmed_machine_size_mm = Decimal(20001)
+    with pytest.raises(MachiningDataError, match="норм обслуживания и отдыха"):
+        operation_time_options(request, tables, passport, "reference")
+
+    grinding = _passport("grinding", "OBORPSHLIF", "3М131")
+    assert grinding.max_part_diameter is not None
+    boundary = replace(
+        grinding,
+        max_part_diameter=replace(grinding.max_part_diameter, value=Decimal(250)),
+    )
+    options = operation_time_options(
+        AdemTimeOptionsRequestDTO(kind="grinding"),
+        tables,
+        boundary,
+        "reference",
+    )
+    assert options.norms["action"][0].unit_minutes == Decimal("0.15")
+    assert options.norms["setup"][0].unit_minutes == 9
 
 
 def test_tube_stock_balances_clamp_cut_and_free_remainder() -> None:
@@ -451,6 +746,7 @@ def test_stage4_api_reads_the_published_package(
     assert "2М112" in options.json()["models"]
     assert 22 in {group["id"] for group in options.json()["groups"]}
     assert options.json()["standard_available"]
+    assert options.json()["standard_hole_finishing_available"]
 
     drilling = client.post(
         "/api/v1/adem90/calc/machining",
@@ -496,6 +792,16 @@ def test_stage4_api_reads_the_published_package(
     assert standard.json()["method"] == "standard"
     assert Decimal(standard.json()["to_min"]) == Decimal("0.4")
 
+    reaming = client.post(
+        "/api/v1/adem90/calc/machining",
+        headers=headers,
+        json=_hole_finishing_request(ream=True).model_dump(mode="json"),
+    )
+    assert reaming.status_code == 200, reaming.text
+    assert reaming.json()["method"] == "standard"
+    assert reaming.json()["operation"] == "ream"
+    assert Decimal(reaming.json()["accepted"]["rpm"]) == 392
+
     grinding = client.post(
         "/api/v1/adem90/calc/machining",
         headers=headers,
@@ -522,6 +828,44 @@ def test_stage4_api_reads_the_published_package(
     assert grinding.json()["method"] == "standard"
     assert Decimal(grinding.json()["accepted"]["feed"]) == Decimal("0.748")
 
+    grinding_options = client.get(
+        "/api/v1/adem90/calc/machining/options",
+        headers=headers,
+        params={"kind": "grinding"},
+    )
+    assert grinding_options.status_code == 200, grinding_options.text
+    assert grinding_options.json()["standard_longitudinal_grinding_available"]
+    grinding_input = {
+        "kind": "grinding",
+        "operation": "longitudinal",
+        "machine_model": "3М131",
+        "part_diameter_mm": 50,
+        "ground_length_mm": 100,
+        "wheel_diameter_mm": 600,
+        "wheel_width_mm": 40,
+        "wheel_limit_m_s": 40,
+        "wheel_rpm": 1112,
+        "standard_conditions": {
+            "grindability_group": 1,
+            "hardness_hrc": 25,
+            "tolerance_grade": 7,
+            "roughness_ra_um": 0.8,
+            "inspection_method": 2,
+            "surface_type": 1,
+            "wheel_hardness": "СТ1",
+        },
+    }
+    longitudinal = client.post(
+        "/api/v1/adem90/calc/machining",
+        headers=headers,
+        json=grinding_input,
+    )
+    assert longitudinal.status_code == 200, longitudinal.text
+    data = longitudinal.json()
+    assert data["operation"] == "longitudinal"
+    assert Decimal(data["accepted"]["cross_feed_mm_per_stroke"]) == Decimal("0.01955")
+    assert Decimal(data["to_min"]).quantize(Decimal("0.001")) == Decimal("0.669")
+
     time = client.post(
         "/api/v1/adem90/calc/time",
         headers=headers,
@@ -540,6 +884,15 @@ def test_stage4_api_reads_the_published_package(
     assert Decimal(result["lines"][0]["minutes"]) == Decimal("0.1")
     assert Decimal(result["lines"][1]["minutes"]) == Decimal("0.18")
     assert Decimal(result["tpz_min_per_batch"]) == 8
+
+    norms = client.get(
+        "/api/v1/adem90/calc/time/options",
+        headers=headers,
+        params={"kind": "drilling", "machine_model": "2Н135", "part_mass_kg": "0.5"},
+    )
+    assert norms.status_code == 200, norms.text
+    assert norms.json()["norms"]["installation"][0]["row_id"] == 22
+    assert Decimal(norms.json()["norms"]["action"][0]["unit_minutes"]) == Decimal("0.2")
 
     profile = client.post(
         "/api/v1/adem90/calc/profile-cut",

@@ -485,21 +485,22 @@ class AdemSteelCuttingConditionsDTO(BaseModel):
     coolant: bool
 
 
+AdemBlankSurface = Literal["clean", "rolled", "forged", "cast", "rough_cast"]
+
+
 class AdemStandardDrillingDTO(AdemSteelCuttingConditionsDTO):
-    hardness_hb: Positive
+    hardness_hb: Positive | None = None
     hole_depth_mm: Positive
     hole_type: Literal["through", "blind"]
-    point_angle_deg: Decimal | None = Field(default=None, gt=0, lt=180)
+    point_angle_deg: Decimal | None = Field(
+        default=None, gt=0, lt=180, max_digits=6, decimal_places=3
+    )
     tolerance_grade: int = Field(ge=5, le=18)
-    rigidity: Literal["high", "normal", "low"]
+    rigidity: Literal["high", "normal", "low"] | None = None
     tool_type: Literal["hss", "carbide"]
     sharpening: Literal["standard", "single", "without_web_thinning"] = "standard"
-
-    @model_validator(mode="after")
-    def through_hole_angle(self) -> "AdemStandardDrillingDTO":
-        if self.hole_type == "through" and self.point_angle_deg is None:
-            raise ValueError("Для сквозного отверстия укажите угол при вершине сверла.")
-        return self
+    initial_diameter_mm: Positive | None = None
+    blank_surface: AdemBlankSurface | None = None
 
 
 class AdemDrillingRequestDTO(AdemCuttingRequestDTO):
@@ -509,24 +510,43 @@ class AdemDrillingRequestDTO(AdemCuttingRequestDTO):
 
     @model_validator(mode="after")
     def drilling_input(self) -> "AdemDrillingRequestDTO":
-        if self.standard_conditions is None:
+        conditions = self.standard_conditions
+        if conditions is None:
             if self.group_id is None or self.work_travel_mm is None:
                 raise ValueError("Для табличного режима укажите группу и рабочий ход.")
-        elif self.operation != "drill":
+            return self
+        if self.work_travel_mm is not None:
             raise ValueError(
-                "Стандартная ветвь рассчитана на сверление целого отверстия."
+                "В стандартном расчёте ход определяется по глубине и типу отверстия."
             )
-        elif self.work_travel_mm is not None:
-            raise ValueError(
-                "Для стандартного сверления ход рассчитывается по глубине "
-                "и типу отверстия."
-            )
+        if conditions.hole_type == "through" and conditions.point_angle_deg is None:
+            raise ValueError("Для сквозного отверстия укажите угол инструмента 2φ.")
+        if self.operation == "drill":
+            if conditions.hardness_hb is None or conditions.rigidity is None:
+                raise ValueError("Для сверления укажите твёрдость HB и жёсткость.")
+            if (
+                conditions.initial_diameter_mm is not None
+                or conditions.blank_surface is not None
+            ):
+                raise ValueError(
+                    "Исходный диаметр и поверхность задаются при обработке отверстия."
+                )
+        else:
+            initial = conditions.initial_diameter_mm
+            if initial is None or initial >= self.diameter_mm:
+                raise ValueError("Исходный диаметр должен быть меньше конечного.")
+            if self.operation == "countersink" and conditions.blank_surface is None:
+                raise ValueError("Для зенкерования укажите поверхность заготовки.")
+            if self.operation == "ream" and conditions.tolerance_grade < 7:
+                raise ValueError("Таблица подач для развёртывания начинается с IT7.")
+            if self.operation == "ream" and conditions.blank_surface is not None:
+                raise ValueError("Поверхность заготовки указывается при зенкеровании.")
         return self
 
 
 class AdemStandardMillingDTO(AdemSteelCuttingConditionsDTO):
     surface: Literal["plane", "slot"]
-    blank_surface: Literal["clean", "rolled", "forged", "cast", "rough_cast"]
+    blank_surface: AdemBlankSurface
 
 
 class AdemMillingRequestDTO(AdemCuttingRequestDTO):
@@ -567,18 +587,60 @@ class AdemGrindingConditionsDTO(BaseModel):
 
 class AdemGrindingRequestDTO(AdemMachineRequestDTO):
     kind: Literal["grinding"]
+    operation: Literal["plunge", "longitudinal"] = "plunge"
     part_diameter_mm: Positive
-    ground_width_mm: Positive
+    ground_width_mm: Positive | None = None
+    ground_length_mm: Positive | None = None
     radial_stock_mm: Positive | None = None
     wheel_diameter_mm: Positive
+    wheel_width_mm: Positive | None = None
     # Подтверждённая паспортом и маркировкой круга предельная скорость.
     wheel_limit_m_s: Positive
     wheel_rpm: Positive
     plunge_feed_mm_min: Positive | None = None
+    longitudinal_feed_mm_min: Positive | None = None
+    cross_feed_mm_per_stroke: Positive | None = None
     standard_conditions: AdemGrindingConditionsDTO | None = None
 
     @model_validator(mode="after")
     def grinding_method(self) -> "AdemGrindingRequestDTO":
+        if self.operation == "longitudinal":
+            if self.ground_length_mm is None:
+                raise ValueError("Укажите длину шлифуемой поверхности.")
+            if self.ground_width_mm is not None or self.plunge_feed_mm_min is not None:
+                raise ValueError("Выберите параметры продольного шлифования.")
+            if self.standard_conditions is None:
+                if None in (
+                    self.radial_stock_mm,
+                    self.longitudinal_feed_mm_min,
+                    self.cross_feed_mm_per_stroke,
+                ):
+                    raise ValueError(
+                        "Укажите радиальный припуск, продольную и поперечную подачу."
+                    )
+            elif (
+                self.wheel_width_mm is None
+                or self.standard_conditions.surface_type > 4
+                or self.longitudinal_feed_mm_min is not None
+                or self.cross_feed_mm_per_stroke is not None
+            ):
+                raise ValueError(
+                    "Для стандартного расчёта укажите ширину круга, форму 1–4 "
+                    "и оставьте подачи для расчёта по таблицам ADEM."
+                )
+            return self
+        if self.ground_width_mm is None:
+            raise ValueError("Укажите ширину врезного шлифования.")
+        if any(
+            value is not None
+            for value in (
+                self.ground_length_mm,
+                self.wheel_width_mm,
+                self.longitudinal_feed_mm_min,
+                self.cross_feed_mm_per_stroke,
+            )
+        ):
+            raise ValueError("Выберите параметры врезного шлифования.")
         if self.standard_conditions is None:
             if self.plunge_feed_mm_min is None or self.radial_stock_mm is None:
                 raise ValueError(
@@ -607,6 +669,8 @@ class AdemMachiningOptionsDTO(BaseModel):
     models: list[str]
     groups: list[AdemCuttingGroupDTO]
     standard_available: bool
+    standard_hole_finishing_available: bool = False
+    standard_longitudinal_grinding_available: bool = False
 
 
 class AdemModeValuesDTO(BaseModel):
@@ -618,11 +682,15 @@ class AdemModeValuesDTO(BaseModel):
     feed_mm_per_rev: Decimal | None = None
     feed_mm_per_tooth: Decimal | None = None
     workpiece_rpm: Decimal | None = None
+    cross_feed_mm_per_stroke: Decimal | None = None
 
 
 class AdemMachiningCaseDTO(BaseModel):
     package_version: str
     kind: Literal["drilling", "milling", "grinding"]
+    operation: (
+        Literal["drill", "countersink", "ream", "plunge", "longitudinal"] | None
+    ) = None
     method: Literal["tabular", "standard", "confirmed"]
     machine_model: str
     recommended: AdemModeValuesDTO
@@ -660,7 +728,23 @@ class AdemMicrometerChoiceDTO(AdemNormChoiceDTO):
     lever: bool = False
 
 
-class AdemTimeCaseRequestDTO(AdemMachineRequestDTO):
+AdemTimeKind = Literal["turning", "milling", "drilling", "grinding"]
+AdemNormKind = Literal["installation", "measurement", "action", "setup", "preparation"]
+
+
+class AdemTimeMachineRequestDTO(AdemMachineRequestDTO):
+    kind: AdemTimeKind = "turning"
+    confirmed_machine_size_mm: Positive | None = None
+
+
+class AdemTimeOptionsRequestDTO(AdemTimeMachineRequestDTO):
+    simultaneous_parts: int = Field(default=1, gt=0)
+    part_mass_kg: Positive | None = None
+    measured_length_mm: Positive | None = None
+    lever: bool = False
+
+
+class AdemTimeCaseRequestDTO(AdemTimeMachineRequestDTO):
     batch_size: int = Field(gt=0)
     simultaneous_parts: int = Field(default=1, gt=0)
     piece_factor: Positive = Decimal(1)
@@ -695,7 +779,7 @@ class AdemTimeCaseRequestDTO(AdemMachineRequestDTO):
 
 
 class AdemNormLineDTO(BaseModel):
-    kind: Literal["installation", "measurement", "action", "setup", "preparation"]
+    kind: AdemNormKind
     label: str
     basis: Literal["cycle", "batch"]
     unit_minutes: Decimal
@@ -704,9 +788,25 @@ class AdemNormLineDTO(BaseModel):
     source: str
 
 
+class AdemNormOptionDTO(BaseModel):
+    row_id: int
+    label: str
+    unit_minutes: Decimal
+
+
+class AdemTimeOptionsDTO(BaseModel):
+    package_version: str
+    machine_model: str
+    machine_size_mm: Decimal
+    machine_size_source: str
+    norms: dict[AdemNormKind, list[AdemNormOptionDTO]]
+
+
 class AdemTimeCaseDTO(BaseModel):
     package_version: str
     machine_model: str
+    kind: AdemTimeKind
+    machine_size_mm: Decimal
     lines: list[AdemNormLineDTO]
     batch_size: int
     simultaneous_parts: int
