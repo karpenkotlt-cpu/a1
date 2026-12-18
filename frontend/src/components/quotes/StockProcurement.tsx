@@ -40,6 +40,9 @@ export function StockProcurement({ report, onSelect }: {
         <Fact label="Припуск на оба торца">{metric(report.facing_allowance_mm)} мм</Fact>
         <Fact label="Отрезок под обработку">{metric(report.blank_length_mm)} мм</Fact>
         <Fact label="Ширина пропила">{metric(report.saw_kerf_mm)} мм</Fact>
+        {report.clamp_allowance_mm && Number(report.clamp_allowance_mm) > 0 && (
+          <Fact label="Зажим на хлыст">{metric(report.clamp_allowance_mm)} мм</Fact>
+        )}
       </dl>
       {report.reusable_from_mm != null && (
         <p className="text-xs text-zinc-600">Зачёт остатка от {metric(report.reusable_from_mm)} мм</p>
@@ -69,11 +72,15 @@ export function StockProcurement({ report, onSelect }: {
                       <li key={pattern.pieces_per_bar}>
                         {pattern.bar_count} × {pattern.pieces_per_bar} шт.
                         {` · остаток ${metric(pattern.offcut_per_bar_mm)} мм на хлыст`}
+                        {pattern.free_offcut_per_bar_mm != null && ` · без зажима ${metric(pattern.free_offcut_per_bar_mm)} мм`}
                         {pattern.offcut_use && ` · ${offcutTitle[pattern.offcut_use]}`}
                       </li>
                     ))}
                   </ul>
-                  <p>Пропил {metric(variant.kerf_kg)} кг · остатки {metric(variant.offcut_kg)} кг</p>
+                  <p>
+                    Пропил {metric(variant.kerf_kg)} кг · остатки {metric(variant.offcut_kg)} кг
+                    {variant.clamp_kg && Number(variant.clamp_kg) > 0 && ` · в том числе зажим ${metric(variant.clamp_kg)} кг`}
+                  </p>
                 </div>
               )}
               <dl className="grid grid-cols-2 gap-2 text-xs">

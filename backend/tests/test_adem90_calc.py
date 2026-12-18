@@ -334,10 +334,10 @@ def test_standard_mode_control_case() -> None:
     assert result.to_min == Decimal("0.159375")
 
 
-def test_standard_mode_rejects_unsupported_material() -> None:
+def test_standard_mode_requires_cast_iron_hardness() -> None:
     rpm, feed = _passport_series_16k20()
     ref = _real_ref_tables()
-    with pytest.raises(Exception, match="rerezS2"):
+    with pytest.raises(ValueError, match="твёрдость HB"):
         standard_turning_mode(
             diameter_mm=Decimal("53"),
             end_diameter_mm=Decimal("50"),
@@ -741,10 +741,11 @@ def _import_calc_package(
     admin: dict[str, str],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    dumps: dict[str, DatabaseDump] | None = None,
 ) -> None:
     from app.services import adem90_service
 
-    _write_calc_package(tmp_path / "calc1", _calc_dumps())
+    _write_calc_package(tmp_path / "calc1", _calc_dumps() if dumps is None else dumps)
     monkeypatch.setattr(
         adem90_service, "package_directory", lambda version: tmp_path / "calc1"
     )

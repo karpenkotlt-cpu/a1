@@ -9,6 +9,7 @@ export interface StockLengthOffer {
 
 export interface StockProcurementTerms {
   saw_kerf_mm: string;
+  clamp_allowance_mm?: string;
   reusable_from_mm: string | null;
   bars: StockLengthOffer[];
   cut_pieces: StockLengthOffer[];
@@ -34,12 +35,14 @@ export interface StockProcurementVariant {
     pieces_per_bar: number;
     offcut_per_bar_mm: string;
     offcut_use: OffcutUse | null;
+    free_offcut_per_bar_mm?: string | null;
   }[];
   purchased_kg: string;
   kerf_kg: string;
   offcut_kg: string;
   reusable_kg: string;
   scrap_offcut_kg: string;
+  clamp_kg?: string;
   price: string | null;
   purchase_cost: string | null;
   cutting_price: string | null;
@@ -57,6 +60,7 @@ export interface StockProcurementReport {
   facing_allowance_mm: string;
   blank_length_mm: string;
   saw_kerf_mm: string;
+  clamp_allowance_mm?: string;
   reusable_from_mm: string | null;
   selected: StockPurchaseSelection | null;
   variants: StockProcurementVariant[];

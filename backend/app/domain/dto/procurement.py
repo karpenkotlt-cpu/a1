@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 LengthMM = Annotated[Decimal, Field(gt=0, max_digits=9, decimal_places=3)]
+ReserveMM = Annotated[Decimal, Field(ge=0, max_digits=9, decimal_places=3)]
 PriceRub = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2)]
 PurchaseMode = Literal["bar", "bar_with_cutting", "cut_piece"]
 OffcutUse = Literal["reuse", "scrap", "unvalued", "supplier"]
@@ -29,6 +30,7 @@ class StockProcurementTermsDTO(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     saw_kerf_mm: LengthMM = Decimal("4")
+    clamp_allowance_mm: ReserveMM = Decimal(0)
     reusable_from_mm: LengthMM | None = None
     bars: list[StockLengthOfferDTO] = Field(default_factory=list, max_length=30)
     cut_pieces: list[StockLengthOfferDTO] = Field(default_factory=list, max_length=30)
@@ -56,6 +58,7 @@ class BarCutPatternDTO(BaseModel):
     pieces_per_bar: int
     offcut_per_bar_mm: Decimal
     offcut_use: OffcutUse | None
+    free_offcut_per_bar_mm: Decimal | None = None
 
 
 class StockProcurementVariantDTO(BaseModel):
@@ -69,6 +72,7 @@ class StockProcurementVariantDTO(BaseModel):
     offcut_kg: Decimal
     reusable_kg: Decimal
     scrap_offcut_kg: Decimal
+    clamp_kg: Decimal = Decimal(0)
     price: Decimal | None
     purchase_cost: Decimal | None
     cutting_price: Decimal | None = None
@@ -86,6 +90,7 @@ class StockProcurementReportDTO(BaseModel):
     facing_allowance_mm: Decimal
     blank_length_mm: Decimal
     saw_kerf_mm: Decimal
+    clamp_allowance_mm: ReserveMM = Decimal(0)
     reusable_from_mm: Decimal | None
     selected: StockPurchaseSelectionDTO | None
     variants: list[StockProcurementVariantDTO]

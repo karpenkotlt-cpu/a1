@@ -574,6 +574,10 @@ class StandardResult:
 
 
 STANDARD_OPERATION = "черновое наружное точение"
+CAST_IRON_TURNING = {
+    "чугун серый": ("rerezV16.txt", "rerezP16.txt", Decimal(190)),
+    "чугун ковкий": ("rerezV17.txt", "rerezP17.txt", Decimal(150)),
+}
 
 
 def standard_turning_mode(
@@ -583,7 +587,7 @@ def standard_turning_mode(
     length_mm: Decimal,
     passes: int,
     material_group: str,
-    strength_mpa: Decimal,
+    strength_mpa: Decimal | None,
     tool_type: str,
     tool_material: str,
     tool_life_min: Decimal,
@@ -603,16 +607,34 @@ def standard_turning_mode(
     rpm_series: PassportSeries | None,
     power_kw: Decimal | None,
     efficiency: Decimal | None,
+    hardness_hb: Decimal | None = None,
 ) -> StandardResult:
-    """Стандартный расчёт чернового наружного точения сталей.
+    """Стандартный расчёт чернового наружного точения сталей и чугунов.
 
     Глубина резания — ``t = |D − d| / 2 / i`` (Raschet_rr_t.alg); для
     контрольного случая один проход, где семантика ADEM однозначна.
     """
-    if material_group[:5].casefold() != "сталь":
+    cast_iron = CAST_IRON_TURNING.get(material_group.strip().casefold())
+    if cast_iron is not None:
+        if hardness_hb is None or hardness_hb <= 0:
+            raise TurningDataError("Для расчёта точения чугуна нужна твёрдость HB.")
+        speed_table, power_table, reference_hb = cast_iron
+        is_hss = _clean(tool_type).casefold() == "быстрорез"
+        kmv = (reference_hb / hardness_hb) ** Decimal("1.7" if is_hss else "1.25")
+        # Raschet_P.alg использует свой показатель степени для силы.
+        kmp = (hardness_hb / reference_hb) ** Decimal("0.55" if is_hss else "0.4")
+        feed_table, v_last, p_last = "rerezS2.txt", 10, 8
+    elif material_group.casefold().startswith("сталь"):
+        if strength_mpa is None or strength_mpa <= 0:
+            raise TurningDataError("Для точения стали нужен предел прочности в МПа.")
+        kmv = Decimal("750") / strength_mpa
+        kmp = (strength_mpa / Decimal("750")) ** Decimal("0.75")
+        feed_table = "rerezS1.txt"
+        speed_table, power_table = "rerezV1.txt", "rerezP1.txt"
+        v_last, p_last = 13, 9
+    else:
         raise TurningDataError(
-            "Стандартный расчёт этапа 3 поддерживает стали; для группы "
-            f"«{material_group}» нужна таблица rerezS2 (этап 4)."
+            f"В стандартной ветви нет коэффициентов для группы «{material_group}»."
         )
     if passes < 1:
         raise TurningDataError("Число проходов должно быть не меньше единицы.")
@@ -621,7 +643,7 @@ def standard_turning_mode(
             "Конечный диаметр должен быть меньше начального."
         )
     depth = (diameter_mm - end_diameter_mm) / Decimal("2") / Decimal(passes)
-    # Подача: rerezS1, строки 7–15, столбец по глубине резания.
+    # Строки 7–15, столбец по глубине резания.
     table_feed = _number_cell(
         choice_digit_from_table(
             s_lines,
@@ -638,9 +660,10 @@ def standard_turning_mode(
     )
     feed = table_feed * work * blank * clamp
     accepted_feed = _corrected(feed, feed_series) if feed_series else feed
-    # Скорость: rerezV1, строки 7–13, по типу пластины и подаче.
-    cv, xv, yv, mv = _speed_coefficients(v_lines, tool_type, accepted_feed)
-    kmv = Decimal("750") / strength_mpa
+    # Скорость зависит от типа режущей части и принятой подачи.
+    cv, xv, yv, mv = _speed_coefficients(
+        v_lines, tool_type, accepted_feed, speed_table, v_last
+    )
     kpv = blank
     kiv = _plate_coefficient(kiv_lines, material_group, tool_material)
     kfiv = _number_cell(
@@ -666,8 +689,7 @@ def standard_turning_mode(
         _corrected(n_requested, rpm_series) if rpm_series else n_requested
     )
     v_accepted = PI * diameter_mm * n_accepted / Decimal("1000")
-    # Мощность: rerezP1 (Cp, Xp, Yp, Np) и rerezP8 (Kfip по углу).
-    cp, xp, yp, np_ = _power_coefficients(p_lines, tool_type)
+    cp, xp, yp, np_ = _power_coefficients(p_lines, tool_type, power_table, p_last)
     kfip = _number_cell(
         choice_digit_from_table(
             kfip_lines,
@@ -677,7 +699,6 @@ def standard_turning_mode(
             last_row=10,
         )
     )
-    kmp = (strength_mpa / Decimal("750")) ** Decimal("0.75")
     force = cp * depth**xp * accepted_feed**yp * v_accepted**np_ * kmp * kfip
     power = force * v_accepted / Decimal("6120")
     spindle = (
@@ -721,7 +742,7 @@ def standard_turning_mode(
         feed_table_mm=table_feed,
         feed_correction=work * blank * clamp,
         feed_accepted_mm=accepted_feed,
-        speed_formula="V = Cv·Kmv·Kpv·Kiv·Kfiv·T^Mv / (t^Xv · S^Yv)",
+        speed_formula="V = Cv·Kmv·Kpv·Kiv·Kfiv / (T^Mv · t^Xv · S^Yv)",
         cv=cv,
         xv=xv,
         yv=yv,
@@ -744,12 +765,12 @@ def standard_turning_mode(
         path_length_mm=path_length,
         to_min=to,
         sources={
-            "feed_table_mm": "ADEM · GMD/ALG/REREZ/txt/rerezS1.txt",
-            "cv": "ADEM · GMD/ALG/REREZ/txt/rerezV1.txt",
+            "feed_table_mm": f"ADEM · GMD/ALG/REREZ/txt/{feed_table}",
+            "cv": f"ADEM · GMD/ALG/REREZ/txt/{speed_table}",
             "kiv": "ADEM · GMD/ALG/REREZ/txt/rerezV7.txt",
             "kfiv": "ADEM · GMD/ALG/REREZ/txt/rerezV8.txt",
             "power_force_kgf": (
-                "ADEM · GMD/ALG/REREZ/txt/rerezP1.txt · rerezP8.txt"
+                f"ADEM · GMD/ALG/REREZ/txt/{power_table} · rerezP8.txt"
             ),
             "to_min": "ADEM · Raschet_rr_to.alg",
         },
@@ -802,10 +823,14 @@ def _clamping_coefficient(
 
 
 def _speed_coefficients(
-    v_lines: Sequence[str], tool_type: str, feed: Decimal
+    v_lines: Sequence[str],
+    tool_type: str,
+    feed: Decimal,
+    table: str,
+    last_row: int,
 ) -> tuple[Decimal, Decimal, Decimal, Decimal]:
-    """Cv, Xv, Yv, Mv по rerezV1 (ChoiceFromTable8_V.alg), строки 7–13."""
-    for line in v_lines[6:13]:
+    """Cv, Xv, Yv, Mv по ChoiceFromTable8_V.alg."""
+    for line in v_lines[6:last_row]:
         cells = _row_cells(line, 7)
         if len(cells) < 7:
             continue
@@ -821,15 +846,15 @@ def _speed_coefficients(
                 break
             return cv, xv, yv, mv  # type: ignore[return-value]
     raise TurningDataError(
-        "В rerezV1 нет строки для сочетания типа пластины и подачи."
+        f"В {table} нет строки для сочетания типа пластины и подачи."
     )
 
 
 def _power_coefficients(
-    p_lines: Sequence[str], tool_type: str
+    p_lines: Sequence[str], tool_type: str, table: str, last_row: int
 ) -> tuple[Decimal, Decimal, Decimal, Decimal]:
-    """Cp, Xp, Yp, Np по rerezP1 (ChoiceFromTable_P.alg), строки 7–9."""
-    for line in p_lines[6:9]:
+    """Cp, Xp, Yp, Np по ChoiceFromTable_P.alg."""
+    for line in p_lines[6:last_row]:
         cells = _row_cells(line, 7)
         if len(cells) < 7:
             continue
@@ -843,7 +868,7 @@ def _power_coefficients(
             break
         return cp, xp, yp, np_  # type: ignore[return-value]
     raise TurningDataError(
-        "В rerezP1 нет строки для типа пластины инструмента."
+        f"В {table} нет строки для типа пластины инструмента."
     )
 
 

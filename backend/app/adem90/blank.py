@@ -23,6 +23,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from app.adem90.compare import number
+from app.domain.engine.stock_procurement import bar_piece_capacity
 
 Row = Mapping[str, Any]
 Rows = Sequence[Row]
@@ -369,10 +370,10 @@ def select_round_blank(
         bar = request.bar_length_mm
         usable = bar - length["clamp"]
         # Количество деталей: деление нацело, как в 00000343.
-        pieces = int(usable / pitch) if pitch > 0 else 0
-        pieces_no_clamp = int(bar / pitch) if pitch > 0 else 0
+        pieces = bar_piece_capacity(bar, pitch, length["clamp"]) if pitch > 0 else 0
+        pieces_no_clamp = bar_piece_capacity(bar, pitch, Decimal(0)) if pitch > 0 else 0
         total = bar - Decimal(pieces) * pitch
-        free = usable - Decimal(pieces) * pitch
+        free = max(Decimal(0), usable - Decimal(pieces) * pitch)
         # Норма расхода с остатком: масса прутка, делённая на детали.
         norm_with = (
             bar / Decimal("10") * mass_factor * ev / Decimal(pieces)

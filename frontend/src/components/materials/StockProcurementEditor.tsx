@@ -73,6 +73,7 @@ export function StockProcurementEditor({ path, token, row, onSave, onCancel }: {
   const [bars, setBars] = useState(() => offerDrafts(current?.bars));
   const [pieces, setPieces] = useState(() => offerDrafts(current?.cut_pieces));
   const [kerf, setKerf] = useState(current?.saw_kerf_mm ?? "4");
+  const [clamp, setClamp] = useState(current?.clamp_allowance_mm ?? "");
   const [reusableFrom, setReusableFrom] = useState(current?.reusable_from_mm ?? "");
   const [hasService, setHasService] = useState(Boolean(current?.cutting_service));
   const [servicePrice, setServicePrice] = useState(current?.cutting_service?.price_per_cut ?? "");
@@ -91,6 +92,7 @@ export function StockProcurementEditor({ path, token, row, onSave, onCancel }: {
     });
     const body: StockProcurementTerms = {
       saw_kerf_mm: kerf || "4",
+      clamp_allowance_mm: clamp || "0",
       reusable_from_mm: reusableFrom || null,
       bars: bars.map(offer),
       cut_pieces: pieces.map(offer),
@@ -123,6 +125,10 @@ export function StockProcurementEditor({ path, token, row, onSave, onCancel }: {
               <label className="grid gap-1">
                 Ширина пропила, мм
                 <Input type="number" min="0.001" max="999999.999" step="0.001" required value={kerf} onChange={(event) => setKerf(event.target.value)} />
+              </label>
+              <label className="grid gap-1">
+                Зажим на хлыст, мм
+                <Input type="number" min="0" max="999999.999" step="0.001" value={clamp} onChange={(event) => setClamp(event.target.value)} />
               </label>
               <label className="grid gap-1">
                 Деловой остаток от, мм

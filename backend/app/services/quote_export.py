@@ -79,6 +79,8 @@ def _add_procurement_sheet(
     sheet.append(["Суммарный припуск на торцы, мм", report.facing_allowance_mm])
     sheet.append(["Длина готовой заготовки, мм", report.blank_length_mm])
     sheet.append(["Пропил хлыста, мм", report.saw_kerf_mm])
+    if report.clamp_allowance_mm:
+        sheet.append(["Зажим на хлыст, мм", report.clamp_allowance_mm])
     sheet.append(["Порог зачёта остатка, мм", report.reusable_from_mm])
     sheet.append(
         [
@@ -130,6 +132,7 @@ def _add_procurement_sheet(
                 link.hyperlink = str(url)
                 link.style = "Hyperlink"
     sheet.append([])
+    includes_clamp = bool(report.clamp_allowance_mm)
     sheet.append(
         [
             "Способ закупки",
@@ -138,6 +141,7 @@ def _add_procurement_sheet(
             "Отрезков из каждого",
             "Остаток каждого, мм",
             "Учёт остатка",
+            *(["Остаток без зажима, мм"] if includes_clamp else []),
         ]
     )
     for cell in sheet[sheet.max_row]:
@@ -153,6 +157,7 @@ def _add_procurement_sheet(
                     pattern.pieces_per_bar,
                     pattern.offcut_per_bar_mm,
                     OFFCUT_TITLES[pattern.offcut_use] if pattern.offcut_use else None,
+                    *([pattern.free_offcut_per_bar_mm] if includes_clamp else []),
                 ]
             )
     for letter in "BCDEFGHIJKLMN":

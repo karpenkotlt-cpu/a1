@@ -17,6 +17,10 @@ from app.domain.engine.geometry import RoundStock
 ZERO = Decimal("0")
 
 
+def bar_piece_capacity(length: Decimal, pitch: Decimal, clamp: Decimal) -> int:
+    return int(max(length - clamp, ZERO) // pitch)
+
+
 def _offcut_use(
     remainder: Decimal, reusable_from_mm: Decimal | None, returned: bool
 ) -> OffcutUse | None:
@@ -35,8 +39,9 @@ def _bar_patterns(
     pitch: Decimal,
     reusable_from_mm: Decimal | None,
     returned: bool,
+    clamp: Decimal,
 ) -> tuple[int, list[BarCutPatternDTO]]:
-    maximum = int(length // pitch)
+    maximum = bar_piece_capacity(length, pitch, clamp)
     if not maximum:
         return 0, []
     full, partial = divmod(batch_size, maximum)
@@ -44,12 +49,14 @@ def _bar_patterns(
     for count, pieces in ((full, maximum), (int(partial > 0), partial)):
         if count:
             remainder = length - pitch * pieces
+            free = remainder - clamp
             patterns.append(
                 BarCutPatternDTO(
                     bar_count=count,
                     pieces_per_bar=pieces,
                     offcut_per_bar_mm=remainder,
-                    offcut_use=_offcut_use(remainder, reusable_from_mm, returned),
+                    offcut_use=_offcut_use(free, reusable_from_mm, returned),
+                    free_offcut_per_bar_mm=free if clamp else None,
                 )
             )
     return maximum, patterns
@@ -71,13 +78,16 @@ def _variant(
     patterns: list[BarCutPatternDTO] = []
     cuts = 0
     quantity = batch_size
+    clamp = ZERO
     if mode != "cut_piece":
+        clamp = terms.clamp_allowance_mm
         maximum, patterns = _bar_patterns(
             batch_size,
             offer.length_mm,
             blank_length + terms.saw_kerf_mm,
             terms.reusable_from_mm,
             service is None or service.returns_offcuts,
+            clamp,
         )
         if not patterns:
             return None
@@ -87,7 +97,7 @@ def _variant(
     offcut_masses = {
         use: sum(
             (
-                row.offcut_per_bar_mm * row.bar_count
+                (row.offcut_per_bar_mm - clamp) * row.bar_count
                 for row in patterns
                 if row.offcut_use == use
             ),
@@ -96,6 +106,10 @@ def _variant(
         * kg_per_mm
         for use in ("reuse", "scrap", "unvalued", "supplier")
     }
+    clamp_kg = clamp * quantity * kg_per_mm
+    offcut_masses[
+        "scrap" if service is None or service.returns_offcuts else "supplier"
+    ] += clamp_kg
     reusable_kg = offcut_masses["reuse"]
     credit = round_money(reusable_kg * reusable_rate)
     purchase = round_money(offer.price * quantity) if offer.price is not None else None
@@ -115,6 +129,7 @@ def _variant(
         offcut_kg=sum(offcut_masses.values(), ZERO),
         reusable_kg=reusable_kg,
         scrap_offcut_kg=offcut_masses["scrap"],
+        clamp_kg=clamp_kg,
         price=offer.price,
         purchase_cost=purchase,
         cutting_price=cutting_rate,
@@ -184,6 +199,7 @@ def plan_stock_procurement(
         facing_allowance_mm=facing,
         blank_length_mm=blank_length,
         saw_kerf_mm=terms.saw_kerf_mm,
+        clamp_allowance_mm=terms.clamp_allowance_mm,
         reusable_from_mm=terms.reusable_from_mm,
         selected=selected,
         variants=variants,

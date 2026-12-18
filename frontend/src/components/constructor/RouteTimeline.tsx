@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
+import { AdemTransitionComparison } from "@/components/adem/AdemTransitionComparison";
 import { apiFetch } from "@/lib/api";
 import { formatRouteDimensions } from "@/lib/route-paint";
 import type {
@@ -339,6 +340,10 @@ function SuggestedRouteTimeline({ route, result, linkedSteps, chargesForStep, on
           </p>
           <ol className="space-y-px">
             {features.map((feature) => {
+              const operation = feature.operation_code;
+              const ademKind = operation === "drilling" ? "drilling"
+                : operation.includes("milling") ? "milling"
+                : operation === "grinding" ? "grinding" : null;
               const id = feature.plan_step_id ?? feature.feature_id;
               const charges = calculated && id ? chargesForStep(id) : [];
               const isLinked = id != null && linkedSteps.includes(id);
@@ -413,6 +418,9 @@ function SuggestedRouteTimeline({ route, result, linkedSteps, chargesForStep, on
                   </button>
                   {calculated && selected === feature && stepMeshHash && !!feature.hole_review_face_ids?.length && (
                     <StepHoleMethodForm faces={feature.hole_review_face_ids} meshHash={stepMeshHash} />
+                  )}
+                  {calculated && selected === feature && ademKind && (
+                    <AdemTransitionComparison feature={feature} kind={ademKind} />
                   )}
                   {(selected === feature || isLinked) && (
                     <div className="flex flex-wrap gap-x-2 px-2 py-1 text-[11px]">

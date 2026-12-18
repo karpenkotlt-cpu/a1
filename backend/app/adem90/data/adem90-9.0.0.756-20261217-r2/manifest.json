@@ -1,0 +1,5810 @@
+{
+ "format": "adem90.manifest/1",
+ "version": "adem90-9.0.0.756-20261217-r2",
+ "created_on": "2026-12-18",
+ "source_build": "9.0.0.756",
+ "source_root": "C:\\Program Files (x86)\\Adem Group\\Adem90",
+ "source": {
+  "index": "source/index.jsonl",
+  "files": 18931,
+  "bytes": 1201314004,
+  "sha256": "4b948ac7f1a022a38e8b2dfcf19c05b5ea7a724cc3971a10d1cda263af46166e",
+  "databases": 88,
+  "included": [
+   "GMD",
+   "ncm",
+   "2-d",
+   "adm",
+   "Dictionaries"
+  ],
+  "excluded": {
+   "Vault": "Демонстрационные хранилища PDM — расчётных данных нет",
+   "help": "Документация продукта",
+   "font": "Шрифты продукта",
+   "Step": "Ресурсы транслятора STEP",
+   "plt": "Конфигурации плоттеров",
+   "utl": "Утилиты продукта",
+   "uninstall": "Деинсталлятор",
+   "Katran": "Модуль постпроцессора",
+   "dev": "Служебные файлы установщика"
+  },
+  "skipped_suffixes": [
+   ".exe",
+   ".dll",
+   ".ocx",
+   ".cpl",
+   ".sys",
+   ".chm",
+   ".hlp"
+  ]
+ },
+ "normalized": [
+  {
+   "file": "2_d_tolerance.mdb-c8a46d1afdb0.json.gz",
+   "sha256": "d95ff65ee9627805451936e1eb23bcd7337e013e29bac81acc71cdf38f8f1190",
+   "size": 23192,
+   "rows": 3690,
+   "tables": [
+    {
+     "name": "Holes",
+     "rows": 1660
+    },
+    {
+     "name": "Shafts",
+     "rows": 2030
+    }
+   ],
+   "source_sha256": "c8a46d1afdb015c54576c23f98bb31525dac1248a6a445130a7acf73daae006f",
+   "sources": [
+    "2-d/tolerance.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "2_d_tolerance_gmd.mdb-326bde28ebe6.json.gz",
+   "sha256": "ca43bd1fc8535a5644a5dc9570d04dcdc3f7a5975e2f8e4d81c3d5c886a37cd2",
+   "size": 22531,
+   "rows": 3479,
+   "tables": [
+    {
+     "name": "Holes",
+     "rows": 1571
+    },
+    {
+     "name": "prefer_vid",
+     "rows": 3
+    },
+    {
+     "name": "Shafts",
+     "rows": 1905
+    }
+   ],
+   "source_sha256": "326bde28ebe63ec865d257ce0605d3608c553c931d5e661a1fffab768ba5e068",
+   "sources": [
+    "2-d/tolerance_gmd.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_ADEMGMD.MDB-490d1cbc62ad.json.gz",
+   "sha256": "bffe59e0f219775211fbab8c7149b96ed7d824b08ec075f3c9e9c5c490c453fb",
+   "size": 405510,
+   "rows": 44576,
+   "tables": [
+    {
+     "name": "ANKETA",
+     "rows": 225
+    },
+    {
+     "name": "BOLT",
+     "rows": 508
+    },
+    {
+     "name": "CEH",
+     "rows": 3
+    },
+    {
+     "name": "CEH_UCH",
+     "rows": 0
+    },
+    {
+     "name": "CEHOBORUD",
+     "rows": 291
+    },
+    {
+     "name": "CEKOVKA",
+     "rows": 47
+    },
+    {
+     "name": "CENTR",
+     "rows": 69
+    },
+    {
+     "name": "CHERTILKA",
+     "rows": 34
+    },
+    {
+     "name": "CHOICE_MATERIAL_TOOL",
+     "rows": 2414
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_1",
+     "rows": 16
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_2",
+     "rows": 13
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_3",
+     "rows": 5
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_INSTRUMENT",
+     "rows": 4757
+    },
+    {
+     "name": "CIRCUL",
+     "rows": 50
+    },
+    {
+     "name": "CODE_OPER_FREE",
+     "rows": 9
+    },
+    {
+     "name": "COMPANY",
+     "rows": 4
+    },
+    {
+     "name": "DIM_TYPE_OTHER_TOOL",
+     "rows": 81
+    },
+    {
+     "name": "FINDTEXTTABL",
+     "rows": 13
+    },
+    {
+     "name": "FREZA",
+     "rows": 651
+    },
+    {
+     "name": "GAIKA",
+     "rows": 238
+    },
+    {
+     "name": "GOLOVKA",
+     "rows": 6
+    },
+    {
+     "name": "GOST",
+     "rows": 384
+    },
+    {
+     "name": "GOUGE",
+     "rows": 5
+    },
+    {
+     "name": "GOUGEDIMENSIONTYPE",
+     "rows": 53
+    },
+    {
+     "name": "GOUGETOOL",
+     "rows": 57
+    },
+    {
+     "name": "GROUP_MATERIAL_MAIN",
+     "rows": 8
+    },
+    {
+     "name": "GROUP_MATERIAL_TOOL",
+     "rows": 3
+    },
+    {
+     "name": "GROUPOPERATION",
+     "rows": 134
+    },
+    {
+     "name": "GROUPOPERATIONETALON",
+     "rows": 134
+    },
+    {
+     "name": "INDIKAT",
+     "rows": 84
+    },
+    {
+     "name": "INSTRMERS",
+     "rows": 48
+    },
+    {
+     "name": "INSTRMERU",
+     "rows": 85
+    },
+    {
+     "name": "INSTROTHER",
+     "rows": 2
+    },
+    {
+     "name": "INSTRPRISP",
+     "rows": 109
+    },
+    {
+     "name": "INSTRREZH",
+     "rows": 159
+    },
+    {
+     "name": "INSTRSL",
+     "rows": 93
+    },
+    {
+     "name": "INSTRUMENT",
+     "rows": 7
+    },
+    {
+     "name": "INSTRVSP",
+     "rows": 19
+    },
+    {
+     "name": "KIYANKA",
+     "rows": 4
+    },
+    {
+     "name": "KLEIMO",
+     "rows": 32
+    },
+    {
+     "name": "KLUCH",
+     "rows": 186
+    },
+    {
+     "name": "KOLCO_R",
+     "rows": 789
+    },
+    {
+     "name": "KRUG",
+     "rows": 264
+    },
+    {
+     "name": "KRUGSHL",
+     "rows": 53
+    },
+    {
+     "name": "KULACHOK",
+     "rows": 30
+    },
+    {
+     "name": "KUSACH",
+     "rows": 18
+    },
+    {
+     "name": "KUVALDA",
+     "rows": 19
+    },
+    {
+     "name": "LINEIKA",
+     "rows": 155
+    },
+    {
+     "name": "LIST_SPC_EL",
+     "rows": 1
+    },
+    {
+     "name": "MAT_EB",
+     "rows": 17
+    },
+    {
+     "name": "MAT_EB_MAIN",
+     "rows": 10
+    },
+    {
+     "name": "MATERIAL_TOOL",
+     "rows": 27
+    },
+    {
+     "name": "MESSAGE",
+     "rows": 1
+    },
+    {
+     "name": "METCHIK",
+     "rows": 2324
+    },
+    {
+     "name": "MIKROM",
+     "rows": 50
+    },
+    {
+     "name": "MOLOTOK",
+     "rows": 42
+    },
+    {
+     "name": "NADFIL",
+     "rows": 167
+    },
+    {
+     "name": "NAMEMAT",
+     "rows": 9
+    },
+    {
+     "name": "NAMEMODEL",
+     "rows": 647
+    },
+    {
+     "name": "NAMEOBOR",
+     "rows": 148
+    },
+    {
+     "name": "NAMESRZACH",
+     "rows": 10
+    },
+    {
+     "name": "NAMETABL",
+     "rows": 91
+    },
+    {
+     "name": "NAMEVSPMAT",
+     "rows": 96
+    },
+    {
+     "name": "NAPILNIK",
+     "rows": 22
+    },
+    {
+     "name": "NC_SYST",
+     "rows": 18
+    },
+    {
+     "name": "OPERATION",
+     "rows": 1345
+    },
+    {
+     "name": "OPERATION_SHORT",
+     "rows": 26
+    },
+    {
+     "name": "OPERATIONOBORUD",
+     "rows": 12580
+    },
+    {
+     "name": "OPERATIONTREE",
+     "rows": 1501
+    },
+    {
+     "name": "OPPROFESSIYA",
+     "rows": 96
+    },
+    {
+     "name": "OPRAVKA",
+     "rows": 69
+    },
+    {
+     "name": "OTVERTKA",
+     "rows": 200
+    },
+    {
+     "name": "PATRON",
+     "rows": 189
+    },
+    {
+     "name": "PAYALNIK",
+     "rows": 40
+    },
+    {
+     "name": "PEREHOD",
+     "rows": 4199
+    },
+    {
+     "name": "PILA",
+     "rows": 8
+    },
+    {
+     "name": "PLASHKA",
+     "rows": 67
+    },
+    {
+     "name": "PLITA",
+     "rows": 105
+    },
+    {
+     "name": "PLOSKI",
+     "rows": 20
+    },
+    {
+     "name": "POSTPR",
+     "rows": 25
+    },
+    {
+     "name": "PR_CHECK",
+     "rows": 8
+    },
+    {
+     "name": "PR_SET",
+     "rows": 23
+    },
+    {
+     "name": "PRIHVAT",
+     "rows": 286
+    },
+    {
+     "name": "PROBKA",
+     "rows": 651
+    },
+    {
+     "name": "PROBKA_R",
+     "rows": 3172
+    },
+    {
+     "name": "PROFESSIYA",
+     "rows": 17
+    },
+    {
+     "name": "PROFIL_SORTAMENT",
+     "rows": 8
+    },
+    {
+     "name": "RAZVERTKA",
+     "rows": 104
+    },
+    {
+     "name": "RELATIONTOOLCUTPLATE",
+     "rows": 22
+    },
+    {
+     "name": "REREZMARKAMAT",
+     "rows": 190
+    },
+    {
+     "name": "REZEC",
+     "rows": 214
+    },
+    {
+     "name": "RICHAG",
+     "rows": 78
+    },
+    {
+     "name": "ROLIK",
+     "rows": 52
+    },
+    {
+     "name": "SHAIBA",
+     "rows": 258
+    },
+    {
+     "name": "SHLIF_INDEX_ZERNO",
+     "rows": 13
+    },
+    {
+     "name": "SHLIF_STRUKTURA",
+     "rows": 18
+    },
+    {
+     "name": "SHLIF_TIP_KRUGA",
+     "rows": 14
+    },
+    {
+     "name": "SHLIF_TVERDOST",
+     "rows": 20
+    },
+    {
+     "name": "SHLIF_TVERDOST1",
+     "rows": 20
+    },
+    {
+     "name": "SHLIF_VID_SHLIF",
+     "rows": 16
+    },
+    {
+     "name": "SHLIFMAT",
+     "rows": 29
+    },
+    {
+     "name": "SHTANGEN",
+     "rows": 286
+    },
+    {
+     "name": "SHTIFT",
+     "rows": 44
+    },
+    {
+     "name": "SKOBA",
+     "rows": 180
+    },
+    {
+     "name": "SR_TO",
+     "rows": 5
+    },
+    {
+     "name": "SRZACH",
+     "rows": 11
+    },
+    {
+     "name": "SVERLO",
+     "rows": 621
+    },
+    {
+     "name": "TABLEDESCRIPTION",
+     "rows": 611
+    },
+    {
+     "name": "TB",
+     "rows": 30
+    },
+    {
+     "name": "TEMPLATE_RADIUS",
+     "rows": 5
+    },
+    {
+     "name": "TISKI",
+     "rows": 181
+    },
+    {
+     "name": "TOLSHIN",
+     "rows": 56
+    },
+    {
+     "name": "TT",
+     "rows": 60
+    },
+    {
+     "name": "TYPE_PROCESSING",
+     "rows": 23
+    },
+    {
+     "name": "UGLOMER",
+     "rows": 6
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    },
+    {
+     "name": "VID_INSTR",
+     "rows": 78
+    },
+    {
+     "name": "VID_PROCESS_FLOW",
+     "rows": 17
+    },
+    {
+     "name": "VIDOPERATION",
+     "rows": 19
+    },
+    {
+     "name": "VIDOPERATIONETALON",
+     "rows": 20
+    },
+    {
+     "name": "VSPMAT",
+     "rows": 146
+    },
+    {
+     "name": "VTULKA",
+     "rows": 147
+    },
+    {
+     "name": "ZENKOVKA",
+     "rows": 182
+    },
+    {
+     "name": "ZUBILO",
+     "rows": 116
+    }
+   ],
+   "source_sha256": "490d1cbc62adbd76eb7cac5d4500acb0bab507ac84afc3f4592168cc06d85220",
+   "sources": [
+    "GMD/BASE/ADEMGMD.MDB",
+    "GMD/INI/res/BASE/ascon/ADEMGMD.MDB",
+    "GMD/INI/res/BASE/rus/ADEMGMD.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_ADEMGMDTMP.mdb-cda7d0f1d14e.json.gz",
+   "sha256": "ca3d79fbfdfcbc5718815473d02eb10c489eea79c0ab2b30c2e937f67830b12f",
+   "size": 1105,
+   "rows": 15,
+   "tables": [
+    {
+     "name": "SpisokOperFromKTTP",
+     "rows": 6
+    },
+    {
+     "name": "SpisokPosFromSPC",
+     "rows": 3
+    },
+    {
+     "name": "STANKI_SKR_SHOW",
+     "rows": 1
+    },
+    {
+     "name": "tmpRoute",
+     "rows": 5
+    }
+   ],
+   "source_sha256": "cda7d0f1d14ed2e3dc82053948752d8fce1c4a05c65c620df5ddb8d47f9a6a75",
+   "sources": [
+    "GMD/BASE/ADEMGMDTMP.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_CommonBase_ADEMGMD_COMMON.MDB-e29daeb08c17.json.gz",
+   "sha256": "ee401c393f40f26d7e1abc18f44f294aa1471ad44047fc8ee85611ccc9f07a64",
+   "size": 74810,
+   "rows": 7404,
+   "tables": [
+    {
+     "name": "BASEGROUPCMC",
+     "rows": 12
+    },
+    {
+     "name": "BASEGROUPISO",
+     "rows": 6
+    },
+    {
+     "name": "FINDTEXTTABL",
+     "rows": 13
+    },
+    {
+     "name": "GOST",
+     "rows": 212
+    },
+    {
+     "name": "GROUPCMC",
+     "rows": 37
+    },
+    {
+     "name": "GROUPISO",
+     "rows": 36
+    },
+    {
+     "name": "MATMAIN",
+     "rows": 546
+    },
+    {
+     "name": "MATMARKA",
+     "rows": 686
+    },
+    {
+     "name": "MSYSCOMPACTERROR",
+     "rows": 4
+    },
+    {
+     "name": "NAMEGROUPMAT",
+     "rows": 43
+    },
+    {
+     "name": "NAMEMATERIAL",
+     "rows": 98
+    },
+    {
+     "name": "PROFIL",
+     "rows": 18
+    },
+    {
+     "name": "RAZDEL_VSD",
+     "rows": 4
+    },
+    {
+     "name": "RELMATERIALOPERATION",
+     "rows": 0
+    },
+    {
+     "name": "RELMATERIALSHOP",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_6GRAN",
+     "rows": 137
+    },
+    {
+     "name": "SORTAMENT_DT",
+     "rows": 22
+    },
+    {
+     "name": "SORTAMENT_KRUG",
+     "rows": 1016
+    },
+    {
+     "name": "SORTAMENT_KVADRAT",
+     "rows": 142
+    },
+    {
+     "name": "SORTAMENT_L",
+     "rows": 574
+    },
+    {
+     "name": "SORTAMENT_LN",
+     "rows": 21
+    },
+    {
+     "name": "SORTAMENT_OTHER",
+     "rows": 2621
+    },
+    {
+     "name": "SORTAMENT_P",
+     "rows": 24
+    },
+    {
+     "name": "SORTAMENT_PL",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_PR",
+     "rows": 4
+    },
+    {
+     "name": "SORTAMENT_PROV",
+     "rows": 28
+    },
+    {
+     "name": "SORTAMENT_S",
+     "rows": 15
+    },
+    {
+     "name": "SORTAMENT_SS",
+     "rows": 9
+    },
+    {
+     "name": "SORTAMENT_SV",
+     "rows": 56
+    },
+    {
+     "name": "SORTAMENT_TR",
+     "rows": 94
+    },
+    {
+     "name": "SORTAMENT_TRK",
+     "rows": 2
+    },
+    {
+     "name": "SORTAMENT_UG",
+     "rows": 54
+    },
+    {
+     "name": "SORTAMENTMAT",
+     "rows": 219
+    },
+    {
+     "name": "SORTAMENTNAME",
+     "rows": 52
+    },
+    {
+     "name": "TT_CAD",
+     "rows": 41
+    },
+    {
+     "name": "TT_CAD_GROUP",
+     "rows": 8
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    },
+    {
+     "name": "VSD",
+     "rows": 3
+    },
+    {
+     "name": "КОПИЯ MATMAIN",
+     "rows": 546
+    }
+   ],
+   "source_sha256": "e29daeb08c170022489dfdeca71570f2171328a0b59b80165e033039c23bde9f",
+   "sources": [
+    "GMD/BASE/CommonBase/ADEMGMD_COMMON.MDB",
+    "GMD/INI/res/BASE/ascon/CommonBase/ADEMGMD_COMMON.MDB",
+    "GMD/INI/res/BASE/rus/CommonBase/ADEMGMD_COMMON.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_CommonBase_Repost_Repost.mdb-c3939c70ebea.json.gz",
+   "sha256": "34c6372cf91c5f234273485997fd14a67232726dc9605f72b574fefcd08c501b",
+   "size": 5692,
+   "rows": 583,
+   "tables": [
+    {
+     "name": "Cod_Deystv",
+     "rows": 110
+    },
+    {
+     "name": "Cod_param",
+     "rows": 13
+    },
+    {
+     "name": "NumRepost",
+     "rows": 11
+    },
+    {
+     "name": "Pasport",
+     "rows": 432
+    },
+    {
+     "name": "Rotate",
+     "rows": 12
+    },
+    {
+     "name": "TypFun",
+     "rows": 5
+    }
+   ],
+   "source_sha256": "c3939c70ebea8fe2d11c999036e0090ce5fccec88406c678cafa9eb30bb47d33",
+   "sources": [
+    "GMD/BASE/CommonBase/Repost/Repost.mdb",
+    "GMD/INI/res/BASE/ascon/CommonBase/Repost/Repost.mdb",
+    "GMD/INI/res/BASE/fre/CommonBase/Repost/Repost.mdb",
+    "GMD/INI/res/BASE/ger/CommonBase/Repost/Repost.mdb",
+    "GMD/INI/res/BASE/rus/CommonBase/Repost/Repost.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_CommonBase_rerez_tabl.mdb-bd0d6d697027.json.gz",
+   "sha256": "c027be50d18d885449bb4ffad3b4d1b214048b84cf75dffff87e6a311672145b",
+   "size": 15285,
+   "rows": 2231,
+   "tables": [
+    {
+     "name": "poprav_koef_drill_mat",
+     "rows": 4
+    },
+    {
+     "name": "poprav_koef_drill_mat_instr",
+     "rows": 6
+    },
+    {
+     "name": "poprav_koef_drill_period_instr",
+     "rows": 3
+    },
+    {
+     "name": "poprav_koef_frez_mat",
+     "rows": 4
+    },
+    {
+     "name": "poprav_koef_frez_mat_instr",
+     "rows": 6
+    },
+    {
+     "name": "poprav_koef_frez_period_instr",
+     "rows": 4
+    },
+    {
+     "name": "poprav_koef_turn_mat",
+     "rows": 4
+    },
+    {
+     "name": "poprav_koef_turn_mat_instr",
+     "rows": 9
+    },
+    {
+     "name": "poprav_koef_turn_period_instr",
+     "rows": 4
+    },
+    {
+     "name": "poprav_koef_turn_spid",
+     "rows": 3
+    },
+    {
+     "name": "poprav_koef_turn_ug_fi_instr",
+     "rows": 4
+    },
+    {
+     "name": "poprav_koef_turn_vid_zag",
+     "rows": 6
+    },
+    {
+     "name": "rerez_drill",
+     "rows": 32
+    },
+    {
+     "name": "rerez_frez",
+     "rows": 167
+    },
+    {
+     "name": "rerez_turn",
+     "rows": 1725
+    },
+    {
+     "name": "rerez_turn_groove",
+     "rows": 250
+    }
+   ],
+   "source_sha256": "bd0d6d697027db8b7d830b878ab50142a0a22da1523a2d8d470e94dc1c9a171d",
+   "sources": [
+    "GMD/BASE/CommonBase/rerez_tabl.mdb",
+    "GMD/INI/res/BASE/ascon/CommonBase/rerez_tabl.mdb",
+    "GMD/INI/res/BASE/rus/CommonBase/rerez_tabl.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_Condition_of_Welding.MDB-6a9a11e1034b.json.gz",
+   "sha256": "96924f0eb04194d1194f3b8b70724fcdcfc9eb01aac4682a6160ef94424497e7",
+   "size": 16764,
+   "rows": 1462,
+   "tables": [
+    {
+     "name": "CONDITION_OF_WELDING_FLUS",
+     "rows": 4
+    },
+    {
+     "name": "CONDITION_OF_WELDING_SPROV",
+     "rows": 8
+    },
+    {
+     "name": "CONDITION_OF_WELDING_SVMATER",
+     "rows": 7
+    },
+    {
+     "name": "ELEKTROD",
+     "rows": 286
+    },
+    {
+     "name": "FLUS",
+     "rows": 39
+    },
+    {
+     "name": "GAZ",
+     "rows": 2
+    },
+    {
+     "name": "PROVOLOK",
+     "rows": 85
+    },
+    {
+     "name": "STANDARD",
+     "rows": 4
+    },
+    {
+     "name": "SVAVTO",
+     "rows": 32
+    },
+    {
+     "name": "TIPSHVA",
+     "rows": 32
+    },
+    {
+     "name": "TIPSHVA1",
+     "rows": 73
+    },
+    {
+     "name": "TIPSHVA2",
+     "rows": 887
+    },
+    {
+     "name": "TIPSVARKI",
+     "rows": 3
+    }
+   ],
+   "source_sha256": "6a9a11e1034b19c614a137c218d2fde03b0d522280f21fb939512237aab881a0",
+   "sources": [
+    "GMD/BASE/Condition_of_Welding.MDB",
+    "GMD/INI/res/BASE/rus/Condition_of_Welding.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_EtalonBase_ADEMGMD.MDB-b73a0ac284ba.json.gz",
+   "sha256": "7b1bd8f7531b36368c54f147f24e573523fb266e5c5b30472a99dca9bb965458",
+   "size": 727,
+   "rows": 18,
+   "tables": [
+    {
+     "name": "~TMPCLP466461",
+     "rows": 18
+    }
+   ],
+   "source_sha256": "b73a0ac284ba6595662afc603271dbb7320592eafdf792b8237c35f35fa7082b",
+   "sources": [
+    "GMD/BASE/EtalonBase/ADEMGMD.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_NoticeOnChange_prich.mdb-9671955143db.json.gz",
+   "sha256": "c2f3b50822a9e72361d7a0ce462d7550745a753e004bc85ea4fb0a3c5955d68b",
+   "size": 1136,
+   "rows": 42,
+   "tables": [
+    {
+     "name": "changesontext",
+     "rows": 10
+    },
+    {
+     "name": "prich",
+     "rows": 16
+    },
+    {
+     "name": "reserve",
+     "rows": 6
+    },
+    {
+     "name": "Text",
+     "rows": 10
+    }
+   ],
+   "source_sha256": "9671955143dbe8b0307a34020350f11a97876c7bd28c94f4c97b8558722cb08c",
+   "sources": [
+    "GMD/BASE/NoticeOnChange/prich.mdb",
+    "GMD/INI/res/BASE/rus/NoticeOnChange/prich.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_Service.mdb-9e00afff36dc.json.gz",
+   "sha256": "aaec38ba21f9bb78f7927a46877cd262f2d05ae570fbd0eae21834d3ac2554ac",
+   "size": 14437,
+   "rows": 1473,
+   "tables": [
+    {
+     "name": "1 HoleAccuracy",
+     "rows": 8
+    },
+    {
+     "name": "2 HoleRoute",
+     "rows": 172
+    },
+    {
+     "name": "3 HoleFlowChart",
+     "rows": 576
+    },
+    {
+     "name": "4 ManufacturingStep",
+     "rows": 14
+    },
+    {
+     "name": "5 Tool",
+     "rows": 7
+    },
+    {
+     "name": "6 Accuracy",
+     "rows": 8
+    },
+    {
+     "name": "7 Raggedness",
+     "rows": 6
+    },
+    {
+     "name": "8 Operation",
+     "rows": 8
+    },
+    {
+     "name": "Al_holes_under_thread_DownP",
+     "rows": 157
+    },
+    {
+     "name": "Al_holes_under_thread_UpP",
+     "rows": 23
+    },
+    {
+     "name": "Dopusk",
+     "rows": 22
+    },
+    {
+     "name": "dopuskZagotovki",
+     "rows": 6
+    },
+    {
+     "name": "holes_under_thread_DownP",
+     "rows": 213
+    },
+    {
+     "name": "holes_under_thread_UpP",
+     "rows": 40
+    },
+    {
+     "name": "material",
+     "rows": 22
+    },
+    {
+     "name": "PripuskZagotovki",
+     "rows": 20
+    },
+    {
+     "name": "PripuskZagotovkiDlina",
+     "rows": 104
+    },
+    {
+     "name": "PripuskZagotovkiDlina_el",
+     "rows": 57
+    },
+    {
+     "name": "PripuskZagotovkiShlif",
+     "rows": 10
+    }
+   ],
+   "source_sha256": "9e00afff36dce832dc4c5b33601af41a36250b960f6ff34e582f3b51f8388576",
+   "sources": [
+    "GMD/BASE/Service.mdb",
+    "GMD/INI/res/BASE/ascon/Service.mdb",
+    "GMD/INI/res/BASE/rus/Service.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_Trumpf_Cutting_Data.mdb-a589be07f65f.json.gz",
+   "sha256": "0b2231dd079b942f75cdd679412edc930302605b5cac35e2452a7edcb9e91f11",
+   "size": 8846,
+   "rows": 448,
+   "tables": [
+    {
+     "name": "GroupMaterial",
+     "rows": 9
+    },
+    {
+     "name": "HL304P",
+     "rows": 94
+    },
+    {
+     "name": "Laser",
+     "rows": 2
+    },
+    {
+     "name": "Laser_parameters",
+     "rows": 343
+    }
+   ],
+   "source_sha256": "a589be07f65fff05612e61fc003fb192e12a1d45d2d1ed9f3301407fb5db26dd",
+   "sources": [
+    "GMD/BASE/Trumpf Cutting Data.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_ademgmd_rerez.mdb-39cac689b3b3.json.gz",
+   "sha256": "70d4e82d3fe1a54d92e6ad250ae167bbafc08187e245aa5c8437cef3a67d31df",
+   "size": 9260,
+   "rows": 218,
+   "tables": [
+    {
+     "name": "GRUPPA_SHLIFUEMOSTI",
+     "rows": 12
+    },
+    {
+     "name": "GRUPPA_SHLIFUEMOSTI_15",
+     "rows": 10
+    },
+    {
+     "name": "OBORPDRIL",
+     "rows": 46
+    },
+    {
+     "name": "OBORPFREZ",
+     "rows": 42
+    },
+    {
+     "name": "OBORPSHLIF",
+     "rows": 47
+    },
+    {
+     "name": "OBORPTOK",
+     "rows": 44
+    },
+    {
+     "name": "SHLIF_VID_SHLIF",
+     "rows": 16
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    }
+   ],
+   "source_sha256": "39cac689b3b3aa27cb7c8f5c0efeed865be3675318a306cf183b522c80f79155",
+   "sources": [
+    "GMD/BASE/ademgmd_rerez.mdb",
+    "GMD/INI/res/BASE/ascon/ademgmd_rerez.mdb",
+    "GMD/INI/res/BASE/rus/ademgmd_rerez.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_BASE_auxiliary_time.mdb-cf032571545d.json.gz",
+   "sha256": "06be49b9ecdbe58dd168d24427b45d1c9464416f629498f2627413638393b85e",
+   "size": 43397,
+   "rows": 2046,
+   "tables": [
+    {
+     "name": "ADJUSTMENT_TIME_PL",
+     "rows": 12
+    },
+    {
+     "name": "AUXILIARY_TIME_PER",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_BEZCZCSHLIF",
+     "rows": 8
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_BORE",
+     "rows": 10
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_BORE_STAR",
+     "rows": 31
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_DOLB",
+     "rows": 19
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_DOVOD",
+     "rows": 1
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_DRILL",
+     "rows": 7
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_DRILL_STAR",
+     "rows": 41
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_DRSTRZ_STAR",
+     "rows": 12
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_GRING",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_HONING",
+     "rows": 19
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_KKOP",
+     "rows": 4
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_KRSCHLIF",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_MILL",
+     "rows": 8
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_MILL_STAR",
+     "rows": 25
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_ODNOPROX",
+     "rows": 116
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_PLCSHLIF",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_REZBNAKAT",
+     "rows": 4
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_REZBREZ",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_SL",
+     "rows": 2
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_STROG",
+     "rows": 13
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_TOK",
+     "rows": 29
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_TOK_STAR",
+     "rows": 116
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_TOKREV",
+     "rows": 5
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_VNSСHLIF",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_ZENTER",
+     "rows": 3
+    },
+    {
+     "name": "CLEARANCE_USP",
+     "rows": 20
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_CHABLON",
+     "rows": 10
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_GLUB_MIKATO",
+     "rows": 2
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_INDIKAT",
+     "rows": 8
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KALIBR",
+     "rows": 15
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KALIBR_FASK",
+     "rows": 10
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KALIBR_KOLC",
+     "rows": 4
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KALIBR_KONU",
+     "rows": 16
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KOLCO_R_NE",
+     "rows": 4
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KOLCO_R_PR",
+     "rows": 31
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_MIKROM",
+     "rows": 40
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_MIKROM_R",
+     "rows": 5
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_NUTROMER",
+     "rows": 36
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_PROBKA",
+     "rows": 22
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_PROBKA_R",
+     "rows": 33
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SHT",
+     "rows": 12
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SHT_STAR",
+     "rows": 23
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SHTANGENGLU",
+     "rows": 2
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SHUP",
+     "rows": 20
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SKOBA",
+     "rows": 35
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SKOBA_INDRI",
+     "rows": 27
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_UGOL",
+     "rows": 10
+    },
+    {
+     "name": "K_TV",
+     "rows": 3
+    },
+    {
+     "name": "MANNER_UST",
+     "rows": 16
+    },
+    {
+     "name": "TIME_REST",
+     "rows": 40
+    },
+    {
+     "name": "TIP_CHABLON",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_BESZSCHLIF",
+     "rows": 6
+    },
+    {
+     "name": "TPZ_TIME_BESZSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_BORE",
+     "rows": 25
+    },
+    {
+     "name": "TPZ_TIME_BORE_ORG",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_BORE_STAR",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_BORE_STAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_CUTTING",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_CUTTING_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_DRILL",
+     "rows": 17
+    },
+    {
+     "name": "TPZ_TIME_DRILL_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_DRILL_STAR",
+     "rows": 10
+    },
+    {
+     "name": "TPZ_TIME_DRILL_STAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_GEAR",
+     "rows": 17
+    },
+    {
+     "name": "TPZ_TIME_GEAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_GRING",
+     "rows": 16
+    },
+    {
+     "name": "TPZ_TIME_GRING_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_HOLLOW",
+     "rows": 11
+    },
+    {
+     "name": "TPZ_TIME_HOLLOW_ORG",
+     "rows": 7
+    },
+    {
+     "name": "TPZ_TIME_HONING",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_HONING_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_KRUGSCHLIF",
+     "rows": 6
+    },
+    {
+     "name": "TPZ_TIME_KRUGSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_MILL",
+     "rows": 25
+    },
+    {
+     "name": "TPZ_TIME_MILL_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_MILL_STAR",
+     "rows": 16
+    },
+    {
+     "name": "TPZ_TIME_MILL_STAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_PLSCHLIF",
+     "rows": 6
+    },
+    {
+     "name": "TPZ_TIME_PLSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_PROT",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_PROT_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_REZBCSHLIF",
+     "rows": 6
+    },
+    {
+     "name": "TPZ_TIME_REZBCSHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_REZBREZ",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_REZBREZ_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_STROG_ORG",
+     "rows": 2
+    },
+    {
+     "name": "TPZ_TIME_STROG_POP",
+     "rows": 7
+    },
+    {
+     "name": "TPZ_TIME_STROG_POP_STAR",
+     "rows": 3
+    },
+    {
+     "name": "TPZ_TIME_STROG_PROD",
+     "rows": 18
+    },
+    {
+     "name": "TPZ_TIME_STROG_PROD_STAR",
+     "rows": 14
+    },
+    {
+     "name": "TPZ_TIME_TOK",
+     "rows": 32
+    },
+    {
+     "name": "TPZ_TIME_TOK_ORG",
+     "rows": 13
+    },
+    {
+     "name": "TPZ_TIME_TOKKAR",
+     "rows": 17
+    },
+    {
+     "name": "TPZ_TIME_TOKKAR_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_TOKKAR_STAR",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_TOKKAR_STAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_TOKREW",
+     "rows": 20
+    },
+    {
+     "name": "TPZ_TIME_TOKREW_ORG",
+     "rows": 9
+    },
+    {
+     "name": "TPZ_TIME_TOKREW_STAR",
+     "rows": 13
+    },
+    {
+     "name": "TPZ_TIME_TOKREW_STAR_ORG",
+     "rows": 9
+    },
+    {
+     "name": "TPZ_TIME_VNUYRSCHLIF",
+     "rows": 7
+    },
+    {
+     "name": "TPZ_TIME_VNUYRSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_ZUBDOLB",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_ZUBDOLB_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_ZUBFREZ",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_ZUBFREZ_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_ZUBREZ",
+     "rows": 3
+    },
+    {
+     "name": "TPZ_TIME_ZUBREZ_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_ZUBSCHLIF",
+     "rows": 7
+    },
+    {
+     "name": "TPZ_TIME_ZUBSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_3X",
+     "rows": 118
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_4X",
+     "rows": 52
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_DESK",
+     "rows": 52
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_DG",
+     "rows": 10
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_FIXTURE",
+     "rows": 24
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_FIXTURE_ZEN",
+     "rows": 68
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_FORM_UST",
+     "rows": 3
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_KRUG_STOL",
+     "rows": 9
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_KRUG_STOL_U",
+     "rows": 6
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_MAGNST",
+     "rows": 29
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_MAGNST_OBRA",
+     "rows": 3
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_MAGNST_UST",
+     "rows": 6
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_PL",
+     "rows": 27
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_ROD",
+     "rows": 18
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_SEPARATOR",
+     "rows": 21
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_SEPARATOR_U",
+     "rows": 2
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_TISKI",
+     "rows": 23
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_TONGS",
+     "rows": 8
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_TONGS_ROD",
+     "rows": 15
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL",
+     "rows": 61
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL_MATERI",
+     "rows": 2
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL_STANOK",
+     "rows": 4
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL_UST",
+     "rows": 9
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL_VIVERK",
+     "rows": 6
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_USP",
+     "rows": 23
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_ZENTER",
+     "rows": 30
+    },
+    {
+     "name": "UST_PLANSCHAIBA",
+     "rows": 6
+    },
+    {
+     "name": "UST_USP",
+     "rows": 4
+    },
+    {
+     "name": "ZACHIM_USP",
+     "rows": 9
+    },
+    {
+     "name": "ZACHIM_USP_EL",
+     "rows": 22
+    },
+    {
+     "name": "~TMPCLP284411",
+     "rows": 3
+    }
+   ],
+   "source_sha256": "cf032571545d220df473fa416e3f5447c10c9af90ae56befd421a9c3bd04d116",
+   "sources": [
+    "GMD/BASE/auxiliary_time.mdb",
+    "GMD/INI/res/BASE/rus/auxiliary_time.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_ascon_Condition_of_Welding.MDB-a5a6db358a92.json.gz",
+   "sha256": "b9d2b5fb24f12922c41e9dac9167308fc6ddb84f693e1715841aa66bcf39715c",
+   "size": 16766,
+   "rows": 1462,
+   "tables": [
+    {
+     "name": "CONDITION_OF_WELDING_FLUS",
+     "rows": 4
+    },
+    {
+     "name": "CONDITION_OF_WELDING_SPROV",
+     "rows": 8
+    },
+    {
+     "name": "CONDITION_OF_WELDING_SVMATER",
+     "rows": 7
+    },
+    {
+     "name": "ELEKTROD",
+     "rows": 286
+    },
+    {
+     "name": "FLUS",
+     "rows": 39
+    },
+    {
+     "name": "GAZ",
+     "rows": 2
+    },
+    {
+     "name": "PROVOLOK",
+     "rows": 85
+    },
+    {
+     "name": "STANDARD",
+     "rows": 4
+    },
+    {
+     "name": "SVAVTO",
+     "rows": 32
+    },
+    {
+     "name": "TIPSHVA",
+     "rows": 32
+    },
+    {
+     "name": "TIPSHVA1",
+     "rows": 73
+    },
+    {
+     "name": "TIPSHVA2",
+     "rows": 887
+    },
+    {
+     "name": "TIPSVARKI",
+     "rows": 3
+    }
+   ],
+   "source_sha256": "a5a6db358a929714105f32884a8da8ebb3d9e3909abab0703f80b651acabe907",
+   "sources": [
+    "GMD/INI/res/BASE/ascon/Condition_of_Welding.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_ascon_NoticeOnChange_prich.mdb-740aa073bf95.json.gz",
+   "sha256": "9856a7fc62170fd826165d0acd91aaedb19f933a632456cc0f45e3f7d40b0cf6",
+   "size": 1011,
+   "rows": 32,
+   "tables": [
+    {
+     "name": "prich",
+     "rows": 16
+    },
+    {
+     "name": "reserve",
+     "rows": 6
+    },
+    {
+     "name": "Text",
+     "rows": 10
+    }
+   ],
+   "source_sha256": "740aa073bf950ea194c3bc067c2ab3cdf873f1d024d21fa64c63aeedd99abb74",
+   "sources": [
+    "GMD/INI/res/BASE/ascon/NoticeOnChange/prich.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_ascon_auxiliary_time.mdb-da8bbeb05132.json.gz",
+   "sha256": "f244581609ddf94a7ae511da4e7efe70231f75948a144a2847ca77de3d62a725",
+   "size": 43137,
+   "rows": 2034,
+   "tables": [
+    {
+     "name": "ADJUSTMENT_TIME_PL",
+     "rows": 12
+    },
+    {
+     "name": "AUXILIARY_TIME_PER",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_BEZCZCSHLIF",
+     "rows": 8
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_BORE",
+     "rows": 10
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_BORE_STAR",
+     "rows": 31
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_DOLB",
+     "rows": 19
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_DOVOD",
+     "rows": 1
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_DRILL",
+     "rows": 7
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_DRILL_STAR",
+     "rows": 41
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_GRING",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_HONING",
+     "rows": 19
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_KKOP",
+     "rows": 4
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_KRSCHLIF",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_MILL",
+     "rows": 8
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_MILL_STAR",
+     "rows": 25
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_ODNOPROX",
+     "rows": 116
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_PLCSHLIF",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_REZBNAKAT",
+     "rows": 4
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_REZBREZ",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_SL",
+     "rows": 2
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_STROG",
+     "rows": 13
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_TOK",
+     "rows": 29
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_TOK_STAR",
+     "rows": 116
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_TOKREV",
+     "rows": 5
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_VNSСHLIF",
+     "rows": 3
+    },
+    {
+     "name": "AUXILIARY_TIME_PER_ZENTER",
+     "rows": 3
+    },
+    {
+     "name": "CLEARANCE_USP",
+     "rows": 20
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_CHABLON",
+     "rows": 10
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_GLUB_MIKATO",
+     "rows": 2
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_INDIKAT",
+     "rows": 8
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KALIBR",
+     "rows": 15
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KALIBR_FASK",
+     "rows": 10
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KALIBR_KOLC",
+     "rows": 4
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KALIBR_KONU",
+     "rows": 16
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KOLCO_R_NE",
+     "rows": 4
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_KOLCO_R_PR",
+     "rows": 31
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_MIKROM",
+     "rows": 40
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_MIKROM_R",
+     "rows": 5
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_NUTROMER",
+     "rows": 36
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_PROBKA",
+     "rows": 22
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_PROBKA_R",
+     "rows": 33
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SHTAN",
+     "rows": 12
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SHTAN_STAR",
+     "rows": 23
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SHTANGENGLU",
+     "rows": 2
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SHUP",
+     "rows": 20
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SKOBA",
+     "rows": 35
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_SKOBA_INDRI",
+     "rows": 27
+    },
+    {
+     "name": "IZM_AUXILIARY_TIME_UGOL",
+     "rows": 10
+    },
+    {
+     "name": "K_TV",
+     "rows": 3
+    },
+    {
+     "name": "MANNER_UST",
+     "rows": 16
+    },
+    {
+     "name": "TIME_REST",
+     "rows": 40
+    },
+    {
+     "name": "TIP_CHABLON",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_BESZSCHLIF",
+     "rows": 6
+    },
+    {
+     "name": "TPZ_TIME_BESZSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_BORE",
+     "rows": 25
+    },
+    {
+     "name": "TPZ_TIME_BORE_ORG",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_BORE_STAR",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_BORE_STAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_CUTTING",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_CUTTING_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_DRILL",
+     "rows": 17
+    },
+    {
+     "name": "TPZ_TIME_DRILL_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_DRILL_STAR",
+     "rows": 10
+    },
+    {
+     "name": "TPZ_TIME_DRILL_STAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_GEAR",
+     "rows": 17
+    },
+    {
+     "name": "TPZ_TIME_GEAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_GRING",
+     "rows": 16
+    },
+    {
+     "name": "TPZ_TIME_GRING_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_HOLLOW",
+     "rows": 11
+    },
+    {
+     "name": "TPZ_TIME_HOLLOW_ORG",
+     "rows": 7
+    },
+    {
+     "name": "TPZ_TIME_HONING",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_HONING_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_KRUGSCHLIF",
+     "rows": 6
+    },
+    {
+     "name": "TPZ_TIME_KRUGSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_MILL",
+     "rows": 25
+    },
+    {
+     "name": "TPZ_TIME_MILL_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_MILL_STAR",
+     "rows": 16
+    },
+    {
+     "name": "TPZ_TIME_MILL_STAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_PLSCHLIF",
+     "rows": 6
+    },
+    {
+     "name": "TPZ_TIME_PLSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_PROT",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_PROT_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_REZBCSHLIF",
+     "rows": 6
+    },
+    {
+     "name": "TPZ_TIME_REZBCSHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_REZBREZ",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_REZBREZ_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_STROG_ORG",
+     "rows": 2
+    },
+    {
+     "name": "TPZ_TIME_STROG_POP",
+     "rows": 7
+    },
+    {
+     "name": "TPZ_TIME_STROG_POP_STAR",
+     "rows": 3
+    },
+    {
+     "name": "TPZ_TIME_STROG_PROD",
+     "rows": 18
+    },
+    {
+     "name": "TPZ_TIME_STROG_PROD_STAR",
+     "rows": 14
+    },
+    {
+     "name": "TPZ_TIME_TOK",
+     "rows": 32
+    },
+    {
+     "name": "TPZ_TIME_TOK_ORG",
+     "rows": 13
+    },
+    {
+     "name": "TPZ_TIME_TOKKAR",
+     "rows": 17
+    },
+    {
+     "name": "TPZ_TIME_TOKKAR_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_TOKKAR_STAR",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_TOKKAR_STAR_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_TOKREW",
+     "rows": 20
+    },
+    {
+     "name": "TPZ_TIME_TOKREW_ORG",
+     "rows": 9
+    },
+    {
+     "name": "TPZ_TIME_TOKREW_STAR",
+     "rows": 13
+    },
+    {
+     "name": "TPZ_TIME_TOKREW_STAR_ORG",
+     "rows": 9
+    },
+    {
+     "name": "TPZ_TIME_VNUYRSCHLIF",
+     "rows": 7
+    },
+    {
+     "name": "TPZ_TIME_VNUYRSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_ZUBDOLB",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_ZUBDOLB_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_ZUBFREZ",
+     "rows": 5
+    },
+    {
+     "name": "TPZ_TIME_ZUBFREZ_ORG",
+     "rows": 4
+    },
+    {
+     "name": "TPZ_TIME_ZUBREZ",
+     "rows": 3
+    },
+    {
+     "name": "TPZ_TIME_ZUBREZ_ORG",
+     "rows": 1
+    },
+    {
+     "name": "TPZ_TIME_ZUBSCHLIF",
+     "rows": 7
+    },
+    {
+     "name": "TPZ_TIME_ZUBSCHLIF_ORG",
+     "rows": 1
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_3X",
+     "rows": 118
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_4X",
+     "rows": 52
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_DESK",
+     "rows": 52
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_DG",
+     "rows": 10
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_FIXTURE",
+     "rows": 24
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_FIXTURE_ZEN",
+     "rows": 68
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_FORM_UST",
+     "rows": 3
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_KRUG_STOL",
+     "rows": 9
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_KRUG_STOL_U",
+     "rows": 6
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_MAGNST",
+     "rows": 29
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_MAGNST_OBRA",
+     "rows": 3
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_MAGNST_UST",
+     "rows": 6
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_PL",
+     "rows": 27
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_ROD",
+     "rows": 18
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_SEPARATOR",
+     "rows": 21
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_SEPARATOR_U",
+     "rows": 2
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_TISKI",
+     "rows": 23
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_TONGS",
+     "rows": 8
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_TONGS_ROD",
+     "rows": 15
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL",
+     "rows": 61
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL_MATERI",
+     "rows": 2
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL_STANOK",
+     "rows": 4
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL_UST",
+     "rows": 9
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_UGOL_VIVERK",
+     "rows": 6
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_USP",
+     "rows": 23
+    },
+    {
+     "name": "UST_AUXILIARY_TIME_ZENTER",
+     "rows": 30
+    },
+    {
+     "name": "UST_PLANSCHAIBA",
+     "rows": 6
+    },
+    {
+     "name": "UST_USP",
+     "rows": 4
+    },
+    {
+     "name": "ZACHIM_USP",
+     "rows": 9
+    },
+    {
+     "name": "ZACHIM_USP_EL",
+     "rows": 22
+    },
+    {
+     "name": "~TMPCLP284411",
+     "rows": 3
+    }
+   ],
+   "source_sha256": "da8bbeb051327025d2b315c2b16275c9e0e225cefd31df11a21c2d90e2471adc",
+   "sources": [
+    "GMD/INI/res/BASE/ascon/auxiliary_time.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_eng_ADEMGMD.MDB-1c094d8a3999.json.gz",
+   "sha256": "e5493c8c02226559fb1d352a6523d07f002e1c2a35b8cb4be8f487c624e22a47",
+   "size": 65314,
+   "rows": 5531,
+   "tables": [
+    {
+     "name": "ANKETA",
+     "rows": 66
+    },
+    {
+     "name": "BOLT",
+     "rows": 508
+    },
+    {
+     "name": "CEH",
+     "rows": 3
+    },
+    {
+     "name": "CEH_UCH",
+     "rows": 0
+    },
+    {
+     "name": "CEHOBORUD",
+     "rows": 20
+    },
+    {
+     "name": "CEKOVKA",
+     "rows": 0
+    },
+    {
+     "name": "CENTR",
+     "rows": 69
+    },
+    {
+     "name": "CHERTILKA",
+     "rows": 0
+    },
+    {
+     "name": "CHOICE_MATERIAL_TOOL",
+     "rows": 0
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_1",
+     "rows": 16
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_2",
+     "rows": 13
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_3",
+     "rows": 5
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_INSTRUMENT",
+     "rows": 0
+    },
+    {
+     "name": "CIRCUL",
+     "rows": 0
+    },
+    {
+     "name": "CODE_OPER_FREE",
+     "rows": 0
+    },
+    {
+     "name": "COMPANY",
+     "rows": 4
+    },
+    {
+     "name": "DIM_TYPE_OTHER_TOOL",
+     "rows": 91
+    },
+    {
+     "name": "FINDTEXTTABL",
+     "rows": 0
+    },
+    {
+     "name": "FREZA",
+     "rows": 0
+    },
+    {
+     "name": "GAIKA",
+     "rows": 238
+    },
+    {
+     "name": "GOLOVKA",
+     "rows": 6
+    },
+    {
+     "name": "GOST",
+     "rows": 56
+    },
+    {
+     "name": "GOUGE",
+     "rows": 0
+    },
+    {
+     "name": "GOUGEDIMENSIONTYPE",
+     "rows": 0
+    },
+    {
+     "name": "GOUGETOOL",
+     "rows": 0
+    },
+    {
+     "name": "GROUP_MATERIAL_MAIN",
+     "rows": 0
+    },
+    {
+     "name": "GROUP_MATERIAL_TOOL",
+     "rows": 0
+    },
+    {
+     "name": "GROUPOPERATION",
+     "rows": 133
+    },
+    {
+     "name": "GROUPOPERATIONETALON",
+     "rows": 134
+    },
+    {
+     "name": "INDIKAT",
+     "rows": 0
+    },
+    {
+     "name": "INSTRMERS",
+     "rows": 0
+    },
+    {
+     "name": "INSTRMERU",
+     "rows": 0
+    },
+    {
+     "name": "INSTROTHER",
+     "rows": 0
+    },
+    {
+     "name": "INSTRPRISP",
+     "rows": 109
+    },
+    {
+     "name": "INSTRREZH",
+     "rows": 0
+    },
+    {
+     "name": "INSTRSL",
+     "rows": 0
+    },
+    {
+     "name": "INSTRUMENT",
+     "rows": 7
+    },
+    {
+     "name": "INSTRVSP",
+     "rows": 0
+    },
+    {
+     "name": "KIYANKA",
+     "rows": 0
+    },
+    {
+     "name": "KLEIMO",
+     "rows": 0
+    },
+    {
+     "name": "KLUCH",
+     "rows": 0
+    },
+    {
+     "name": "KOLCO_R",
+     "rows": 0
+    },
+    {
+     "name": "KRUG",
+     "rows": 0
+    },
+    {
+     "name": "KRUGSHL",
+     "rows": 0
+    },
+    {
+     "name": "KULACHOK",
+     "rows": 30
+    },
+    {
+     "name": "KUSACH",
+     "rows": 0
+    },
+    {
+     "name": "KUVALDA",
+     "rows": 0
+    },
+    {
+     "name": "LINEIKA",
+     "rows": 0
+    },
+    {
+     "name": "LIST_SPC_EL",
+     "rows": 1
+    },
+    {
+     "name": "MAT_EB",
+     "rows": 15
+    },
+    {
+     "name": "MAT_EB_MAIN",
+     "rows": 10
+    },
+    {
+     "name": "MATERIAL_TOOL",
+     "rows": 0
+    },
+    {
+     "name": "MESSAGE",
+     "rows": 1
+    },
+    {
+     "name": "METCHIK",
+     "rows": 0
+    },
+    {
+     "name": "MIKROM",
+     "rows": 0
+    },
+    {
+     "name": "MOLOTOK",
+     "rows": 0
+    },
+    {
+     "name": "NADFIL",
+     "rows": 0
+    },
+    {
+     "name": "NAMEMAT",
+     "rows": 9
+    },
+    {
+     "name": "NAMEMODEL",
+     "rows": 54
+    },
+    {
+     "name": "NAMEOBOR",
+     "rows": 7
+    },
+    {
+     "name": "NAMESRZACH",
+     "rows": 10
+    },
+    {
+     "name": "NAMETABL",
+     "rows": 91
+    },
+    {
+     "name": "NAMEVSPMAT",
+     "rows": 0
+    },
+    {
+     "name": "NAPILNIK",
+     "rows": 0
+    },
+    {
+     "name": "NC_SYST",
+     "rows": 14
+    },
+    {
+     "name": "OPERATION",
+     "rows": 1345
+    },
+    {
+     "name": "OPERATION_SHORT",
+     "rows": 25
+    },
+    {
+     "name": "OPERATIONOBORUD",
+     "rows": 100
+    },
+    {
+     "name": "OPERATIONTREE",
+     "rows": 0
+    },
+    {
+     "name": "OPPROFESSIYA",
+     "rows": 1
+    },
+    {
+     "name": "OPRAVKA",
+     "rows": 0
+    },
+    {
+     "name": "OTVERTKA",
+     "rows": 0
+    },
+    {
+     "name": "PATRON",
+     "rows": 189
+    },
+    {
+     "name": "PAYALNIK",
+     "rows": 0
+    },
+    {
+     "name": "PEREHOD",
+     "rows": 495
+    },
+    {
+     "name": "PILA",
+     "rows": 0
+    },
+    {
+     "name": "PLASHKA",
+     "rows": 0
+    },
+    {
+     "name": "PLITA",
+     "rows": 0
+    },
+    {
+     "name": "PLOSKI",
+     "rows": 0
+    },
+    {
+     "name": "POSTPR",
+     "rows": 0
+    },
+    {
+     "name": "PR_CHECK",
+     "rows": 8
+    },
+    {
+     "name": "PR_SET",
+     "rows": 23
+    },
+    {
+     "name": "PRIHVAT",
+     "rows": 286
+    },
+    {
+     "name": "PROBKA",
+     "rows": 0
+    },
+    {
+     "name": "PROBKA_R",
+     "rows": 0
+    },
+    {
+     "name": "PROFESSIYA",
+     "rows": 16
+    },
+    {
+     "name": "RAZVERTKA",
+     "rows": 0
+    },
+    {
+     "name": "RELATIONTOOLCUTPLATE",
+     "rows": 7
+    },
+    {
+     "name": "REREZMARKAMAT",
+     "rows": 0
+    },
+    {
+     "name": "REZEC",
+     "rows": 0
+    },
+    {
+     "name": "RICHAG",
+     "rows": 78
+    },
+    {
+     "name": "ROLIK",
+     "rows": 0
+    },
+    {
+     "name": "SHAIBA",
+     "rows": 258
+    },
+    {
+     "name": "SHLIF_INDEX_ZERNO",
+     "rows": 0
+    },
+    {
+     "name": "SHLIF_STRUKTURA",
+     "rows": 0
+    },
+    {
+     "name": "SHLIF_TIP_KRUGA",
+     "rows": 0
+    },
+    {
+     "name": "SHLIF_TVERDOST",
+     "rows": 0
+    },
+    {
+     "name": "SHLIFMAT",
+     "rows": 0
+    },
+    {
+     "name": "SHTANGEN",
+     "rows": 0
+    },
+    {
+     "name": "SHTIFT",
+     "rows": 44
+    },
+    {
+     "name": "SKOBA",
+     "rows": 0
+    },
+    {
+     "name": "SR_TO",
+     "rows": 0
+    },
+    {
+     "name": "SRZACH",
+     "rows": 9
+    },
+    {
+     "name": "SVERLO",
+     "rows": 0
+    },
+    {
+     "name": "TABLEDESCRIPTION",
+     "rows": 611
+    },
+    {
+     "name": "TB",
+     "rows": 0
+    },
+    {
+     "name": "TEMPLATE_RADIUS",
+     "rows": 0
+    },
+    {
+     "name": "TISKI",
+     "rows": 181
+    },
+    {
+     "name": "TOLSHIN",
+     "rows": 0
+    },
+    {
+     "name": "TT",
+     "rows": 0
+    },
+    {
+     "name": "TYPE_PROCESSING",
+     "rows": 0
+    },
+    {
+     "name": "UGLOMER",
+     "rows": 0
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    },
+    {
+     "name": "VID_INSTR",
+     "rows": 78
+    },
+    {
+     "name": "VID_PROCESS_FLOW",
+     "rows": 17
+    },
+    {
+     "name": "VIDOPERATION",
+     "rows": 19
+    },
+    {
+     "name": "VIDOPERATIONETALON",
+     "rows": 20
+    },
+    {
+     "name": "VSPMAT",
+     "rows": 0
+    },
+    {
+     "name": "VTULKA",
+     "rows": 0
+    },
+    {
+     "name": "ZENKOVKA",
+     "rows": 0
+    },
+    {
+     "name": "ZUBILO",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "1c094d8a3999e91ede5bc428ba25337394e5f0d078d7b72149f02c0c6ed2b89c",
+   "sources": [
+    "GMD/INI/res/BASE/eng/ADEMGMD.MDB",
+    "GMD/INI/res/BASE/fre/ADEMGMD.MDB",
+    "GMD/INI/res/BASE/ger/ADEMGMD.MDB",
+    "GMD/INI/res/BASE/kor/ADEMGMD.MDB",
+    "GMD/INI/res/BASE/tur/ADEMGMD.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_eng_CommonBase_ADEMGMD_COMMON.MDB-8e3ee738dea1.json.gz",
+   "sha256": "2303a2069b2c3b79b9e2cde557fed7a7d80bd4a1e0cf47da4198447cd7c0ea04",
+   "size": 48265,
+   "rows": 5080,
+   "tables": [
+    {
+     "name": "BASEGROUPCMC",
+     "rows": 12
+    },
+    {
+     "name": "BASEGROUPISO",
+     "rows": 6
+    },
+    {
+     "name": "FINDTEXTTABL",
+     "rows": 0
+    },
+    {
+     "name": "GOST",
+     "rows": 165
+    },
+    {
+     "name": "GROUP_VSD",
+     "rows": 3
+    },
+    {
+     "name": "GROUPCMC",
+     "rows": 37
+    },
+    {
+     "name": "GROUPISO",
+     "rows": 36
+    },
+    {
+     "name": "MATMAIN",
+     "rows": 258
+    },
+    {
+     "name": "MATMARKA",
+     "rows": 378
+    },
+    {
+     "name": "NAMEGROUPMAT",
+     "rows": 25
+    },
+    {
+     "name": "NAMEMATERIAL",
+     "rows": 96
+    },
+    {
+     "name": "PROFIL",
+     "rows": 16
+    },
+    {
+     "name": "RAZDEL_VSD",
+     "rows": 4
+    },
+    {
+     "name": "RELMATERIALOPERATION",
+     "rows": 0
+    },
+    {
+     "name": "RELMATERIALSHOP",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_6GRAN",
+     "rows": 126
+    },
+    {
+     "name": "SORTAMENT_DT",
+     "rows": 22
+    },
+    {
+     "name": "SORTAMENT_KRUG",
+     "rows": 762
+    },
+    {
+     "name": "SORTAMENT_KVADRAT",
+     "rows": 145
+    },
+    {
+     "name": "SORTAMENT_L",
+     "rows": 554
+    },
+    {
+     "name": "SORTAMENT_LN",
+     "rows": 6
+    },
+    {
+     "name": "SORTAMENT_OTHER",
+     "rows": 1993
+    },
+    {
+     "name": "SORTAMENT_P",
+     "rows": 24
+    },
+    {
+     "name": "SORTAMENT_PL",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_PR",
+     "rows": 4
+    },
+    {
+     "name": "SORTAMENT_PROV",
+     "rows": 6
+    },
+    {
+     "name": "SORTAMENT_S",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_SS",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_SV",
+     "rows": 56
+    },
+    {
+     "name": "SORTAMENT_TR",
+     "rows": 94
+    },
+    {
+     "name": "SORTAMENT_TRK",
+     "rows": 2
+    },
+    {
+     "name": "SORTAMENT_UG",
+     "rows": 54
+    },
+    {
+     "name": "SORTAMENTMAT",
+     "rows": 150
+    },
+    {
+     "name": "SORTAMENTNAME",
+     "rows": 34
+    },
+    {
+     "name": "TT_CAD",
+     "rows": 7
+    },
+    {
+     "name": "TT_CAD_GROUP",
+     "rows": 1
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    },
+    {
+     "name": "VSD",
+     "rows": 3
+    }
+   ],
+   "source_sha256": "8e3ee738dea130d399cbbbdf5f55f2e35dbfe01481ec9ca6997f7c84d3a4f933",
+   "sources": [
+    "GMD/INI/res/BASE/eng/CommonBase/ADEMGMD_COMMON.MDB",
+    "GMD/INI/res/BASE/kor/CommonBase/ADEMGMD_COMMON.MDB",
+    "GMD/INI/res/BASE/tur/CommonBase/ADEMGMD_COMMON.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_eng_CommonBase_Repost_Repost.mdb-c6af0e279021.json.gz",
+   "sha256": "013393dd3886ab6e5295d68dedc1f9abd5b7c1f98396ddc1ab6b154fcf25d11a",
+   "size": 435,
+   "rows": 0,
+   "tables": [
+    {
+     "name": "Cod_Deystv",
+     "rows": 0
+    },
+    {
+     "name": "Cod_param",
+     "rows": 0
+    },
+    {
+     "name": "NumRepost",
+     "rows": 0
+    },
+    {
+     "name": "Pasport",
+     "rows": 0
+    },
+    {
+     "name": "Rotate",
+     "rows": 0
+    },
+    {
+     "name": "TypFun",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "c6af0e2790210006d4b57cad42a19310bf247cd152043da3e4a682034b99d0b4",
+   "sources": [
+    "GMD/INI/res/BASE/eng/CommonBase/Repost/Repost.mdb",
+    "GMD/INI/res/BASE/kor/CommonBase/Repost/Repost.mdb",
+    "GMD/INI/res/BASE/pol/CommonBase/Repost/Repost.mdb",
+    "GMD/INI/res/BASE/tur/CommonBase/Repost/Repost.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_eng_CommonBase_rerez_tabl.mdb-99326d6563cb.json.gz",
+   "sha256": "9a93cdf195a50ed4c7a50d32830cf3d38edac85f7c32a794570e3b577a4e2946",
+   "size": 554,
+   "rows": 0,
+   "tables": [
+    {
+     "name": "poprav_koef_drill_mat",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_drill_mat_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_drill_period_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_frez_mat",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_frez_mat_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_frez_period_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_mat",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_mat_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_period_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_spid",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_ug_fi_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_vid_zag",
+     "rows": 0
+    },
+    {
+     "name": "rerez_drill",
+     "rows": 0
+    },
+    {
+     "name": "rerez_frez",
+     "rows": 0
+    },
+    {
+     "name": "rerez_turn",
+     "rows": 0
+    },
+    {
+     "name": "rerez_turn_groove",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "99326d6563cbf233e61c705152f2996760110ff00242d20b3c9681cd2b7d48c2",
+   "sources": [
+    "GMD/INI/res/BASE/eng/CommonBase/rerez_tabl.mdb",
+    "GMD/INI/res/BASE/kor/CommonBase/rerez_tabl.mdb",
+    "GMD/INI/res/BASE/tur/CommonBase/rerez_tabl.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_eng_Condition_of_Welding.MDB-4bbc750e0700.json.gz",
+   "sha256": "8355c60c4d2fa0c2b080065cdfed843f15e816fd586b9420114e6da9e0630e3a",
+   "size": 748,
+   "rows": 0,
+   "tables": [
+    {
+     "name": "CONDITION_OF_WELDING_FLUS",
+     "rows": 0
+    },
+    {
+     "name": "CONDITION_OF_WELDING_SPROV",
+     "rows": 0
+    },
+    {
+     "name": "CONDITION_OF_WELDING_SVMATER",
+     "rows": 0
+    },
+    {
+     "name": "ELEKTROD",
+     "rows": 0
+    },
+    {
+     "name": "FLUS",
+     "rows": 0
+    },
+    {
+     "name": "GAZ",
+     "rows": 0
+    },
+    {
+     "name": "PROVOLOK",
+     "rows": 0
+    },
+    {
+     "name": "STANDARD",
+     "rows": 0
+    },
+    {
+     "name": "SVAVTO",
+     "rows": 0
+    },
+    {
+     "name": "TIPSHVA",
+     "rows": 0
+    },
+    {
+     "name": "TIPSHVA1",
+     "rows": 0
+    },
+    {
+     "name": "TIPSHVA2",
+     "rows": 0
+    },
+    {
+     "name": "TIPSVARKI",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "4bbc750e0700902883a6198c81ce5b86a56cbe62d1244bfa17cce8093de1dae8",
+   "sources": [
+    "GMD/INI/res/BASE/eng/Condition_of_Welding.MDB",
+    "GMD/INI/res/BASE/fre/Condition_of_Welding.MDB",
+    "GMD/INI/res/BASE/ger/Condition_of_Welding.MDB",
+    "GMD/INI/res/BASE/kor/Condition_of_Welding.MDB",
+    "GMD/INI/res/BASE/pol/Condition_of_Welding.MDB",
+    "GMD/INI/res/BASE/tur/Condition_of_Welding.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_eng_NoticeOnChange_prich.mdb-8c7497eac180.json.gz",
+   "sha256": "e34577ce4a043ac0f5e020f3dbe960e5f48f26fbe4a69399c0a6977d08410556",
+   "size": 273,
+   "rows": 0,
+   "tables": [
+    {
+     "name": "prich",
+     "rows": 0
+    },
+    {
+     "name": "reserve",
+     "rows": 0
+    },
+    {
+     "name": "Text",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "8c7497eac180fdc50c20f78c41bef68c580df6286956adad1b5cdd29d8190361",
+   "sources": [
+    "GMD/INI/res/BASE/eng/NoticeOnChange/prich.mdb",
+    "GMD/INI/res/BASE/kor/NoticeOnChange/prich.mdb",
+    "GMD/INI/res/BASE/tur/NoticeOnChange/prich.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_eng_Service.mdb-bf96c55406d0.json.gz",
+   "sha256": "c5f1df3a55bc2e49fb884bfde49af31050390fda254fba7a63b6790df41cbd21",
+   "size": 906,
+   "rows": 0,
+   "tables": [
+    {
+     "name": "1 HoleAccuracy",
+     "rows": 0
+    },
+    {
+     "name": "2 HoleRoute",
+     "rows": 0
+    },
+    {
+     "name": "3 HoleFlowChart",
+     "rows": 0
+    },
+    {
+     "name": "4 ManufacturingStep",
+     "rows": 0
+    },
+    {
+     "name": "5 Tool",
+     "rows": 0
+    },
+    {
+     "name": "6 Accuracy",
+     "rows": 0
+    },
+    {
+     "name": "7 Raggedness",
+     "rows": 0
+    },
+    {
+     "name": "8 Operation",
+     "rows": 0
+    },
+    {
+     "name": "Al_holes_under_thread_DownP",
+     "rows": 0
+    },
+    {
+     "name": "Al_holes_under_thread_UpP",
+     "rows": 0
+    },
+    {
+     "name": "Dopusk",
+     "rows": 0
+    },
+    {
+     "name": "dopuskZagotovki",
+     "rows": 0
+    },
+    {
+     "name": "holes_under_thread_DownP",
+     "rows": 0
+    },
+    {
+     "name": "holes_under_thread_UpP",
+     "rows": 0
+    },
+    {
+     "name": "material",
+     "rows": 0
+    },
+    {
+     "name": "PripuskZagotovki",
+     "rows": 0
+    },
+    {
+     "name": "PripuskZagotovkiDlina",
+     "rows": 0
+    },
+    {
+     "name": "PripuskZagotovkiDlina_el",
+     "rows": 0
+    },
+    {
+     "name": "PripuskZagotovkiShlif",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "bf96c55406d079d2a30de48be277b2046eb85252d98ebd2b03208dcf74fe9c6f",
+   "sources": [
+    "GMD/INI/res/BASE/eng/Service.mdb",
+    "GMD/INI/res/BASE/fre/Service.mdb",
+    "GMD/INI/res/BASE/ger/Service.mdb",
+    "GMD/INI/res/BASE/kor/Service.mdb",
+    "GMD/INI/res/BASE/pol/Service.mdb",
+    "GMD/INI/res/BASE/tur/Service.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_eng_ademgmd_rerez.mdb-0ae6e739a9e3.json.gz",
+   "sha256": "3d871b2cc3fb5cc7488fc67fa01b089bc966265237fe72e205dfe6f7b717ff93",
+   "size": 917,
+   "rows": 1,
+   "tables": [
+    {
+     "name": "GRUPPA_SHLIFUEMOSTI",
+     "rows": 0
+    },
+    {
+     "name": "GRUPPA_SHLIFUEMOSTI_15",
+     "rows": 0
+    },
+    {
+     "name": "OBORPDRIL",
+     "rows": 0
+    },
+    {
+     "name": "OBORPFREZ",
+     "rows": 0
+    },
+    {
+     "name": "OBORPSHLIF",
+     "rows": 0
+    },
+    {
+     "name": "OBORPTOK",
+     "rows": 0
+    },
+    {
+     "name": "SHLIF_VID_SHLIF",
+     "rows": 0
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    }
+   ],
+   "source_sha256": "0ae6e739a9e3bcf1c07e08af307c4fc799203ae23803cb4d415b1f1565a75b20",
+   "sources": [
+    "GMD/INI/res/BASE/eng/ademgmd_rerez.mdb",
+    "GMD/INI/res/BASE/kor/ademgmd_rerez.mdb",
+    "GMD/INI/res/BASE/tur/ademgmd_rerez.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_eng_auxiliary_time.mdb-e44845724a41.json.gz",
+   "sha256": "2f00c700f09c6665206ab341830e9882333b7d6d401daa86fd4bf6f745ec1294",
+   "size": 1802,
+   "rows": 0,
+   "tables": [
+    {
+     "name": "Adjustment_time_PL",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_bore",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_drill",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_gring",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_mill",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_SL",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_TOK",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_zenter",
+     "rows": 0
+    },
+    {
+     "name": "Clearance_USP",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_chablon",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_indikat",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_kolco_r_NE",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_kolco_r_PR",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_mikrom",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_nutromer",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_probka",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_probka_r",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_shtangen",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_shtangenglub",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_skoba",
+     "rows": 0
+    },
+    {
+     "name": "K_tv",
+     "rows": 0
+    },
+    {
+     "name": "manner_ust",
+     "rows": 0
+    },
+    {
+     "name": "Time_rest",
+     "rows": 0
+    },
+    {
+     "name": "Tip_chablon",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_bore",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_bore_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_cutting",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_cutting_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_drill",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_drill_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_gear",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_gear_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_gring",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_gring_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_hollow",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_hollow_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_mill",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_mill_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_strog_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_strog_pop",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_strog_prod",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tok",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tok_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tokkar",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tokkar_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tokrew",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tokrew_org",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_3x",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_4x",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_desk",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_DG",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_fixture",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_fixture_zenter",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_PL",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_rod",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_tiski",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_tongs",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_tongs_rod",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_USP",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_zenter",
+     "rows": 0
+    },
+    {
+     "name": "Ust_planschaiba",
+     "rows": 0
+    },
+    {
+     "name": "Ust_USP",
+     "rows": 0
+    },
+    {
+     "name": "Zachim_USP",
+     "rows": 0
+    },
+    {
+     "name": "Zachim_USP_el",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "e44845724a4120659c2851d6ab86025d0aebf93d53c97a5a22be214e1e203bdf",
+   "sources": [
+    "GMD/INI/res/BASE/eng/auxiliary_time.mdb",
+    "GMD/INI/res/BASE/kor/auxiliary_time.mdb",
+    "GMD/INI/res/BASE/tur/auxiliary_time.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_fre_CommonBase_ADEMGMD_COMMON.MDB-9270376df7b5.json.gz",
+   "sha256": "8314feb8c7ba9df24193679cd9a23f5d1ed1ca783d936d2c8f470279ee6a0204",
+   "size": 48262,
+   "rows": 5080,
+   "tables": [
+    {
+     "name": "BASEGROUPCMC",
+     "rows": 12
+    },
+    {
+     "name": "BASEGROUPISO",
+     "rows": 6
+    },
+    {
+     "name": "FINDTEXTTABL",
+     "rows": 0
+    },
+    {
+     "name": "GOST",
+     "rows": 165
+    },
+    {
+     "name": "GROUP_VSD",
+     "rows": 3
+    },
+    {
+     "name": "GROUPCMC",
+     "rows": 37
+    },
+    {
+     "name": "GROUPISO",
+     "rows": 36
+    },
+    {
+     "name": "MATMAIN",
+     "rows": 258
+    },
+    {
+     "name": "MATMARKA",
+     "rows": 378
+    },
+    {
+     "name": "NAMEGROUPMAT",
+     "rows": 25
+    },
+    {
+     "name": "NAMEMATERIAL",
+     "rows": 96
+    },
+    {
+     "name": "PROFIL",
+     "rows": 16
+    },
+    {
+     "name": "RAZDEL_VSD",
+     "rows": 4
+    },
+    {
+     "name": "RELMATERIALOPERATION",
+     "rows": 0
+    },
+    {
+     "name": "RELMATERIALSHOP",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_6GRAN",
+     "rows": 126
+    },
+    {
+     "name": "SORTAMENT_DT",
+     "rows": 22
+    },
+    {
+     "name": "SORTAMENT_KRUG",
+     "rows": 762
+    },
+    {
+     "name": "SORTAMENT_KVADRAT",
+     "rows": 145
+    },
+    {
+     "name": "SORTAMENT_L",
+     "rows": 554
+    },
+    {
+     "name": "SORTAMENT_LN",
+     "rows": 6
+    },
+    {
+     "name": "SORTAMENT_OTHER",
+     "rows": 1993
+    },
+    {
+     "name": "SORTAMENT_P",
+     "rows": 24
+    },
+    {
+     "name": "SORTAMENT_PL",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_PR",
+     "rows": 4
+    },
+    {
+     "name": "SORTAMENT_PROV",
+     "rows": 6
+    },
+    {
+     "name": "SORTAMENT_S",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_SS",
+     "rows": 0
+    },
+    {
+     "name": "SORTAMENT_SV",
+     "rows": 56
+    },
+    {
+     "name": "SORTAMENT_TR",
+     "rows": 94
+    },
+    {
+     "name": "SORTAMENT_TRK",
+     "rows": 2
+    },
+    {
+     "name": "SORTAMENT_UG",
+     "rows": 54
+    },
+    {
+     "name": "SORTAMENTMAT",
+     "rows": 150
+    },
+    {
+     "name": "SORTAMENTNAME",
+     "rows": 34
+    },
+    {
+     "name": "TT_CAD",
+     "rows": 7
+    },
+    {
+     "name": "TT_CAD_GROUP",
+     "rows": 1
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    },
+    {
+     "name": "VSD",
+     "rows": 3
+    }
+   ],
+   "source_sha256": "9270376df7b56085d256899eb28e2a8044e52a08ec6284e7e123dba865ffa945",
+   "sources": [
+    "GMD/INI/res/BASE/fre/CommonBase/ADEMGMD_COMMON.MDB",
+    "GMD/INI/res/BASE/ger/CommonBase/ADEMGMD_COMMON.MDB",
+    "GMD/INI/res/BASE/pol/CommonBase/ADEMGMD_COMMON.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_fre_CommonBase_rerez_tabl.mdb-188db0fd332a.json.gz",
+   "sha256": "d10d59838773c490415ca8aa63afedddf27799d2b733e47e9c99507e4294765c",
+   "size": 552,
+   "rows": 0,
+   "tables": [
+    {
+     "name": "poprav_koef_drill_mat",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_drill_mat_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_drill_period_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_frez_mat",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_frez_mat_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_frez_period_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_mat",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_mat_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_period_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_spid",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_ug_fi_instr",
+     "rows": 0
+    },
+    {
+     "name": "poprav_koef_turn_vid_zag",
+     "rows": 0
+    },
+    {
+     "name": "rerez_drill",
+     "rows": 0
+    },
+    {
+     "name": "rerez_frez",
+     "rows": 0
+    },
+    {
+     "name": "rerez_turn",
+     "rows": 0
+    },
+    {
+     "name": "rerez_turn_groove",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "188db0fd332a562dff10d546e7ed44aa11d4fe43420066313cc4e8095f3b1a88",
+   "sources": [
+    "GMD/INI/res/BASE/fre/CommonBase/rerez_tabl.mdb",
+    "GMD/INI/res/BASE/ger/CommonBase/rerez_tabl.mdb",
+    "GMD/INI/res/BASE/pol/CommonBase/rerez_tabl.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_fre_NoticeOnChange_prich.mdb-fb3a0e8e76c6.json.gz",
+   "sha256": "43668de502fa89e9c93d9286a37ac898a29a643c5877b2da1c38c31973be7af4",
+   "size": 272,
+   "rows": 0,
+   "tables": [
+    {
+     "name": "prich",
+     "rows": 0
+    },
+    {
+     "name": "reserve",
+     "rows": 0
+    },
+    {
+     "name": "Text",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "fb3a0e8e76c60395ca1f193141c0dc4eb0a3aed1f1d8108455521e60d34926eb",
+   "sources": [
+    "GMD/INI/res/BASE/fre/NoticeOnChange/prich.mdb",
+    "GMD/INI/res/BASE/ger/NoticeOnChange/prich.mdb",
+    "GMD/INI/res/BASE/pol/NoticeOnChange/prich.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_fre_ademgmd_rerez.mdb-f290c7800d10.json.gz",
+   "sha256": "5d4e017a4ea829c548af0de9bc33a3bb804fe683cf3c24aa3c2687e5d52958e8",
+   "size": 916,
+   "rows": 1,
+   "tables": [
+    {
+     "name": "GRUPPA_SHLIFUEMOSTI",
+     "rows": 0
+    },
+    {
+     "name": "GRUPPA_SHLIFUEMOSTI_15",
+     "rows": 0
+    },
+    {
+     "name": "OBORPDRIL",
+     "rows": 0
+    },
+    {
+     "name": "OBORPFREZ",
+     "rows": 0
+    },
+    {
+     "name": "OBORPSHLIF",
+     "rows": 0
+    },
+    {
+     "name": "OBORPTOK",
+     "rows": 0
+    },
+    {
+     "name": "SHLIF_VID_SHLIF",
+     "rows": 0
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    }
+   ],
+   "source_sha256": "f290c7800d102eea8947eb8c1dfd344ae0bcd2e1e58f30be2ec1ffed09f02826",
+   "sources": [
+    "GMD/INI/res/BASE/fre/ademgmd_rerez.mdb",
+    "GMD/INI/res/BASE/ger/ademgmd_rerez.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_fre_auxiliary_time.mdb-2202f320ea3e.json.gz",
+   "sha256": "2ae70be6285be8589c753b94f091de477c2ad9fec94cd4583b9e508d11a09a99",
+   "size": 1801,
+   "rows": 0,
+   "tables": [
+    {
+     "name": "Adjustment_time_PL",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_bore",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_drill",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_gring",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_mill",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_SL",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_TOK",
+     "rows": 0
+    },
+    {
+     "name": "Auxiliary_time_per_zenter",
+     "rows": 0
+    },
+    {
+     "name": "Clearance_USP",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_chablon",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_indikat",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_kolco_r_NE",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_kolco_r_PR",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_mikrom",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_nutromer",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_probka",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_probka_r",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_shtangen",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_shtangenglub",
+     "rows": 0
+    },
+    {
+     "name": "Izm_auxiliary_time_skoba",
+     "rows": 0
+    },
+    {
+     "name": "K_tv",
+     "rows": 0
+    },
+    {
+     "name": "manner_ust",
+     "rows": 0
+    },
+    {
+     "name": "Time_rest",
+     "rows": 0
+    },
+    {
+     "name": "Tip_chablon",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_bore",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_bore_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_cutting",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_cutting_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_drill",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_drill_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_gear",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_gear_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_gring",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_gring_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_hollow",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_hollow_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_mill",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_mill_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_strog_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_strog_pop",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_strog_prod",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tok",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tok_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tokkar",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tokkar_org",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tokrew",
+     "rows": 0
+    },
+    {
+     "name": "Tpz_time_tokrew_org",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_3x",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_4x",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_desk",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_DG",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_fixture",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_fixture_zenter",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_PL",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_rod",
+     "rows": 0
+    },
+    {
+     "name": "Ust_Auxiliary_time_tiski",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_tongs",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_tongs_rod",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_USP",
+     "rows": 0
+    },
+    {
+     "name": "Ust_auxiliary_time_zenter",
+     "rows": 0
+    },
+    {
+     "name": "Ust_planschaiba",
+     "rows": 0
+    },
+    {
+     "name": "Ust_USP",
+     "rows": 0
+    },
+    {
+     "name": "Zachim_USP",
+     "rows": 0
+    },
+    {
+     "name": "Zachim_USP_el",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "2202f320ea3e61f5542ff169bf3f36c309a56651adfb40ba601d10bbf81f806e",
+   "sources": [
+    "GMD/INI/res/BASE/fre/auxiliary_time.mdb",
+    "GMD/INI/res/BASE/ger/auxiliary_time.mdb",
+    "GMD/INI/res/BASE/pol/auxiliary_time.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_pol_ADEMGMD.MDB-c04677e7e414.json.gz",
+   "sha256": "4da26713659b544439b04365e4108fac802d4bb7469a786fb9ba7a730080bf24",
+   "size": 66104,
+   "rows": 5535,
+   "tables": [
+    {
+     "name": "ANKETA",
+     "rows": 66
+    },
+    {
+     "name": "BOLT",
+     "rows": 508
+    },
+    {
+     "name": "CEH",
+     "rows": 3
+    },
+    {
+     "name": "CEH_UCH",
+     "rows": 3
+    },
+    {
+     "name": "CEHOBORUD",
+     "rows": 20
+    },
+    {
+     "name": "CEKOVKA",
+     "rows": 0
+    },
+    {
+     "name": "CENTR",
+     "rows": 69
+    },
+    {
+     "name": "CHERTILKA",
+     "rows": 0
+    },
+    {
+     "name": "CHOICE_MATERIAL_TOOL",
+     "rows": 0
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_1",
+     "rows": 16
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_2",
+     "rows": 13
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_3",
+     "rows": 5
+    },
+    {
+     "name": "CHOICE_UNIVERSAL_INSTRUMENT",
+     "rows": 0
+    },
+    {
+     "name": "CIRCUL",
+     "rows": 0
+    },
+    {
+     "name": "CODE_OPER_FREE",
+     "rows": 0
+    },
+    {
+     "name": "COMPANY",
+     "rows": 4
+    },
+    {
+     "name": "DIM_TYPE_OTHER_TOOL",
+     "rows": 91
+    },
+    {
+     "name": "FINDTEXTTABL",
+     "rows": 0
+    },
+    {
+     "name": "FREZA",
+     "rows": 0
+    },
+    {
+     "name": "GAIKA",
+     "rows": 238
+    },
+    {
+     "name": "GOLOVKA",
+     "rows": 6
+    },
+    {
+     "name": "GOST",
+     "rows": 56
+    },
+    {
+     "name": "GOUGE",
+     "rows": 0
+    },
+    {
+     "name": "GOUGEDIMENSIONTYPE",
+     "rows": 0
+    },
+    {
+     "name": "GOUGETOOL",
+     "rows": 0
+    },
+    {
+     "name": "GROUP_MATERIAL_MAIN",
+     "rows": 0
+    },
+    {
+     "name": "GROUP_MATERIAL_TOOL",
+     "rows": 0
+    },
+    {
+     "name": "GROUPOPERATION",
+     "rows": 133
+    },
+    {
+     "name": "GROUPOPERATIONETALON",
+     "rows": 134
+    },
+    {
+     "name": "INDIKAT",
+     "rows": 0
+    },
+    {
+     "name": "INSTRMERS",
+     "rows": 0
+    },
+    {
+     "name": "INSTRMERU",
+     "rows": 0
+    },
+    {
+     "name": "INSTROTHER",
+     "rows": 0
+    },
+    {
+     "name": "INSTRPRISP",
+     "rows": 109
+    },
+    {
+     "name": "INSTRREZH",
+     "rows": 0
+    },
+    {
+     "name": "INSTRSL",
+     "rows": 0
+    },
+    {
+     "name": "INSTRUMENT",
+     "rows": 7
+    },
+    {
+     "name": "INSTRVSP",
+     "rows": 0
+    },
+    {
+     "name": "KIYANKA",
+     "rows": 0
+    },
+    {
+     "name": "KLEIMO",
+     "rows": 0
+    },
+    {
+     "name": "KLUCH",
+     "rows": 0
+    },
+    {
+     "name": "KOLCO_R",
+     "rows": 0
+    },
+    {
+     "name": "KRUG",
+     "rows": 0
+    },
+    {
+     "name": "KRUGSHL",
+     "rows": 0
+    },
+    {
+     "name": "KULACHOK",
+     "rows": 30
+    },
+    {
+     "name": "KUSACH",
+     "rows": 0
+    },
+    {
+     "name": "KUVALDA",
+     "rows": 0
+    },
+    {
+     "name": "LINEIKA",
+     "rows": 0
+    },
+    {
+     "name": "LIST_SPC_EL",
+     "rows": 1
+    },
+    {
+     "name": "MAT_EB",
+     "rows": 15
+    },
+    {
+     "name": "MAT_EB_MAIN",
+     "rows": 10
+    },
+    {
+     "name": "MATERIAL_TOOL",
+     "rows": 0
+    },
+    {
+     "name": "MESSAGE",
+     "rows": 1
+    },
+    {
+     "name": "METCHIK",
+     "rows": 0
+    },
+    {
+     "name": "MIKROM",
+     "rows": 0
+    },
+    {
+     "name": "MOLOTOK",
+     "rows": 0
+    },
+    {
+     "name": "NADFIL",
+     "rows": 0
+    },
+    {
+     "name": "NAMEMAT",
+     "rows": 9
+    },
+    {
+     "name": "NAMEMODEL",
+     "rows": 54
+    },
+    {
+     "name": "NAMEOBOR",
+     "rows": 7
+    },
+    {
+     "name": "NAMESRZACH",
+     "rows": 10
+    },
+    {
+     "name": "NAMETABL",
+     "rows": 91
+    },
+    {
+     "name": "NAMEVSPMAT",
+     "rows": 0
+    },
+    {
+     "name": "NAPILNIK",
+     "rows": 0
+    },
+    {
+     "name": "NC_SYST",
+     "rows": 14
+    },
+    {
+     "name": "OPERATION",
+     "rows": 1345
+    },
+    {
+     "name": "OPERATION_SHORT",
+     "rows": 25
+    },
+    {
+     "name": "OPERATIONOBORUD",
+     "rows": 101
+    },
+    {
+     "name": "OPERATIONTREE",
+     "rows": 0
+    },
+    {
+     "name": "OPPROFESSIYA",
+     "rows": 1
+    },
+    {
+     "name": "OPRAVKA",
+     "rows": 0
+    },
+    {
+     "name": "OTVERTKA",
+     "rows": 0
+    },
+    {
+     "name": "PATRON",
+     "rows": 189
+    },
+    {
+     "name": "PAYALNIK",
+     "rows": 0
+    },
+    {
+     "name": "PEREHOD",
+     "rows": 495
+    },
+    {
+     "name": "PILA",
+     "rows": 0
+    },
+    {
+     "name": "PLASHKA",
+     "rows": 0
+    },
+    {
+     "name": "PLITA",
+     "rows": 0
+    },
+    {
+     "name": "PLOSKI",
+     "rows": 0
+    },
+    {
+     "name": "POSTPR",
+     "rows": 0
+    },
+    {
+     "name": "PR_CHECK",
+     "rows": 8
+    },
+    {
+     "name": "PR_SET",
+     "rows": 23
+    },
+    {
+     "name": "PRIHVAT",
+     "rows": 286
+    },
+    {
+     "name": "PROBKA",
+     "rows": 0
+    },
+    {
+     "name": "PROBKA_R",
+     "rows": 0
+    },
+    {
+     "name": "PROFESSIYA",
+     "rows": 16
+    },
+    {
+     "name": "RAZVERTKA",
+     "rows": 0
+    },
+    {
+     "name": "RELATIONTOOLCUTPLATE",
+     "rows": 7
+    },
+    {
+     "name": "REREZMARKAMAT",
+     "rows": 0
+    },
+    {
+     "name": "REZEC",
+     "rows": 0
+    },
+    {
+     "name": "RICHAG",
+     "rows": 78
+    },
+    {
+     "name": "ROLIK",
+     "rows": 0
+    },
+    {
+     "name": "SHAIBA",
+     "rows": 258
+    },
+    {
+     "name": "SHLIF_INDEX_ZERNO",
+     "rows": 0
+    },
+    {
+     "name": "SHLIF_STRUKTURA",
+     "rows": 0
+    },
+    {
+     "name": "SHLIF_TIP_KRUGA",
+     "rows": 0
+    },
+    {
+     "name": "SHLIF_TVERDOST",
+     "rows": 0
+    },
+    {
+     "name": "SHLIFMAT",
+     "rows": 0
+    },
+    {
+     "name": "SHTANGEN",
+     "rows": 0
+    },
+    {
+     "name": "SHTIFT",
+     "rows": 44
+    },
+    {
+     "name": "SKOBA",
+     "rows": 0
+    },
+    {
+     "name": "SR_TO",
+     "rows": 0
+    },
+    {
+     "name": "SRZACH",
+     "rows": 9
+    },
+    {
+     "name": "SVERLO",
+     "rows": 0
+    },
+    {
+     "name": "TABLEDESCRIPTION",
+     "rows": 611
+    },
+    {
+     "name": "TB",
+     "rows": 0
+    },
+    {
+     "name": "TEMPLATE_RADIUS",
+     "rows": 0
+    },
+    {
+     "name": "TISKI",
+     "rows": 181
+    },
+    {
+     "name": "TOLSHIN",
+     "rows": 0
+    },
+    {
+     "name": "TT",
+     "rows": 0
+    },
+    {
+     "name": "TYPE_PROCESSING",
+     "rows": 0
+    },
+    {
+     "name": "UGLOMER",
+     "rows": 0
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    },
+    {
+     "name": "VID_INSTR",
+     "rows": 78
+    },
+    {
+     "name": "VID_PROCESS_FLOW",
+     "rows": 17
+    },
+    {
+     "name": "VIDOPERATION",
+     "rows": 19
+    },
+    {
+     "name": "VIDOPERATIONETALON",
+     "rows": 20
+    },
+    {
+     "name": "VSPMAT",
+     "rows": 0
+    },
+    {
+     "name": "VTULKA",
+     "rows": 0
+    },
+    {
+     "name": "ZENKOVKA",
+     "rows": 0
+    },
+    {
+     "name": "ZUBILO",
+     "rows": 0
+    }
+   ],
+   "source_sha256": "c04677e7e414b3a4e25652c2b7c067c3efb860995e9e3683bed9fc343b152c39",
+   "sources": [
+    "GMD/INI/res/BASE/pol/ADEMGMD.MDB"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_INI_res_BASE_pol_ademgmd_rerez.mdb-46d21671b4a6.json.gz",
+   "sha256": "09d8b65e02c9f1a9dd46cd9d499f71d86089f77afa7f663ed9174a45e0bcd7ab",
+   "size": 917,
+   "rows": 1,
+   "tables": [
+    {
+     "name": "GRUPPA_SHLIFUEMOSTI",
+     "rows": 0
+    },
+    {
+     "name": "GRUPPA_SHLIFUEMOSTI_15",
+     "rows": 0
+    },
+    {
+     "name": "OBORPDRIL",
+     "rows": 0
+    },
+    {
+     "name": "OBORPFREZ",
+     "rows": 0
+    },
+    {
+     "name": "OBORPSHLIF",
+     "rows": 0
+    },
+    {
+     "name": "OBORPTOK",
+     "rows": 0
+    },
+    {
+     "name": "SHLIF_VID_SHLIF",
+     "rows": 0
+    },
+    {
+     "name": "VERSIONDB",
+     "rows": 1
+    }
+   ],
+   "source_sha256": "46d21671b4a6dbfa093d849d0d7957f2bf7a463a1af665dbd84c729f886fead6",
+   "sources": [
+    "GMD/INI/res/BASE/pol/ademgmd_rerez.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_Utl_MillToolDatabase_mtb.mdb-e668ebcaab97.json.gz",
+   "sha256": "0fa1fed4069e195e739950d275637cea9254a8b6b28b70f90f623f154122c1e8",
+   "size": 1977,
+   "rows": 126,
+   "tables": [
+    {
+     "name": "CuttingData",
+     "rows": 1
+    },
+    {
+     "name": "CuttingType",
+     "rows": 3
+    },
+    {
+     "name": "Material",
+     "rows": 92
+    },
+    {
+     "name": "MaterialGroup",
+     "rows": 12
+    },
+    {
+     "name": "Mill",
+     "rows": 0
+    },
+    {
+     "name": "Tool",
+     "rows": 0
+    },
+    {
+     "name": "ToolMaterial",
+     "rows": 3
+    },
+    {
+     "name": "ToolProducer",
+     "rows": 3
+    },
+    {
+     "name": "ToolType",
+     "rows": 10
+    },
+    {
+     "name": "ToolUnit",
+     "rows": 2
+    }
+   ],
+   "source_sha256": "e668ebcaab97175346568dc1b4b91c59657134bae9aafd19018dc23aae652bd8",
+   "sources": [
+    "GMD/Utl/MillToolDatabase/mtb.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "GMD_Utl_Tools_BASE_Translate.mdb-11830766a57f.json.gz",
+   "sha256": "3b3d525b9eb94c89a3cc95761258879ab3e56544fce6b548dd358226219024de",
+   "size": 605766,
+   "rows": 59013,
+   "tables": [
+    {
+     "name": "file_ini_parameters",
+     "rows": 33813
+    },
+    {
+     "name": "file_ini_title",
+     "rows": 517
+    },
+    {
+     "name": "file_mnu",
+     "rows": 2460
+    },
+    {
+     "name": "file_name_ini",
+     "rows": 1238
+    },
+    {
+     "name": "file_txt",
+     "rows": 1019
+    },
+    {
+     "name": "file_txt_res",
+     "rows": 615
+    },
+    {
+     "name": "file_txt_root_ini",
+     "rows": 13231
+    },
+    {
+     "name": "MSysCompactError",
+     "rows": 4
+    },
+    {
+     "name": "str_val_resource",
+     "rows": 6110
+    },
+    {
+     "name": "translate_langs",
+     "rows": 6
+    }
+   ],
+   "source_sha256": "11830766a57f9528603dc040ccfcdcb9a80eb6825dddd149f25eaadf456e5964",
+   "sources": [
+    "GMD/Utl/Tools/BASE/Translate.mdb"
+   ],
+   "kind": "database",
+   "title": ""
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportDril.ini-128ae745f7f0.json.gz",
+   "sha256": "4e4e16542806e30e5856384988c1498b4354069c6b4521546b4f2802c5965eaa",
+   "size": 656,
+   "rows": 16,
+   "tables": [],
+   "source_sha256": "128ae745f7f0d07baeb66dbd92d338bc3c337a973c766802e67403026001bb36",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportDril.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт сверлильного оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportFREZ.ini-58b19bbb7df8.json.gz",
+   "sha256": "2a8c3ff553874e7a185a50af7f4074d79abb6cf96cedd68025334fec8c92f904",
+   "size": 923,
+   "rows": 35,
+   "tables": [],
+   "source_sha256": "58b19bbb7df8ea62f2ea678dee05333289828f6c2671a4d6998f140c389b968b",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportFREZ.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт фрезерного оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif1.ini-7e84bd977d8b.json.gz",
+   "sha256": "32fd8c529b06c689385f62512b4b964d34a35c3bd18c7e0fcf2c52ca712ae206",
+   "size": 656,
+   "rows": 20,
+   "tables": [],
+   "source_sha256": "7e84bd977d8be35b7eb59e087ba8bb99524045ed37d4ae990a769a3fabe68af8",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif1.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт бесцентрошлифовального оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif10.ini-9b4f3f8fb151.json.gz",
+   "sha256": "cfaba7edd5270122ec249a0f51402be65f838529799fe511137047ef485e9957",
+   "size": 583,
+   "rows": 11,
+   "tables": [],
+   "source_sha256": "9b4f3f8fb151be4fd74e5ccb76c9d750dd60ae425b10ec6a73fac7e6cb82ebf5",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif10.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт Резьбошлифовальные оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif11.ini-c5c29242d4e5.json.gz",
+   "sha256": "58926a4794e9f84acca3546c087cc0bb4ae88b89c9c68a974d0bfea61b5f187d",
+   "size": 698,
+   "rows": 21,
+   "tables": [],
+   "source_sha256": "c5c29242d4e5f1f7d3d583c3bf797add5e595f98c33a75ca4a3f069ef4a4fa7b",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif11.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт шлицешлифовального оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif12.ini-2df773c9f8b7.json.gz",
+   "sha256": "0dc0d9044b08c72c72e36d4b41f4da4953b1b766110ef39efbcd52d64db8c259",
+   "size": 779,
+   "rows": 25,
+   "tables": [],
+   "source_sha256": "2df773c9f8b777ab47dfeda2d6a3512c0a5024d306fa58c315e1c736bd157fcb",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif12.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт плоскошлифовального с круглым столом и горизонтальным шпинделем оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif13.ini-815cac6ebe3a.json.gz",
+   "sha256": "4e8d26b55f6192ea5e2d1c1f88cccf8e7c93c6b551d5a716bf2f58f3f6a8bc5a",
+   "size": 725,
+   "rows": 21,
+   "tables": [],
+   "source_sha256": "815cac6ebe3a793a2412314d2760fa18e1f9b406c3dba23cac61f36c5f6046db",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif13.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт плоскошлифовального с круглым столом и вертикальным шпинделем оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif2.ini-9b8f413e5e7a.json.gz",
+   "sha256": "ac86b2ce6ac4ad79d31945b34c18807a19a6e029b3ee8e34e84bcc5d8bca5517",
+   "size": 730,
+   "rows": 29,
+   "tables": [],
+   "source_sha256": "9b8f413e5e7a6bda3cf6150e4f59df91a3b0b862bb07e94a933fef8c8262314e",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif2.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт внутришлифовального оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif3.ini-080080401006.json.gz",
+   "sha256": "5dee48fb6eb2aa2895596cf09ba8042cc1fd9bd55a72f608bbd4ec7568b6d591",
+   "size": 783,
+   "rows": 25,
+   "tables": [],
+   "source_sha256": "080080401006f8b044f56ce101681d211672e234d065ac1fcd9ed7638ac74b8d",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif3.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт зубошлифовального оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif4.ini-9fa1e46876c1.json.gz",
+   "sha256": "58605fdc552132ab50da887975b66796d18ee0c5fb3b3594f80e86d357984005",
+   "size": 743,
+   "rows": 23,
+   "tables": [],
+   "source_sha256": "9fa1e46876c1996173c0c8572aaeebcfb038a0f2c18b2ac0e3e4ee00807987b6",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif4.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт плоскошлифовального с прямоугольным столом и вертикальным шпинделем оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif5.ini-90991b4c2d6b.json.gz",
+   "sha256": "fdda7361a1d288288f58ff8368a15e0ad4f0545aa53f811bdf171c02d4e0d42f",
+   "size": 750,
+   "rows": 32,
+   "tables": [],
+   "source_sha256": "90991b4c2d6b96820280d471f2f65176e827b5db21647bf5649daad634e1a923",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif5.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт круглошлифовального оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif6.ini-b917f65aac25.json.gz",
+   "sha256": "7cccc9c04886ee84e0e37eb45d15f62efa0493717447b71041a0bc592b71ba84",
+   "size": 744,
+   "rows": 31,
+   "tables": [],
+   "source_sha256": "b917f65aac253d5f9dd91d44311b1c93dfd4921ae32367a5e2d17350309d3fa8",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif6.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт круглошлифовального универсального оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif7.ini-44547bd9c690.json.gz",
+   "sha256": "b30a3842d440674fe9c55827f655df3cf7bf64bbb8daa28f7bfd8cc72e7bdf69",
+   "size": 765,
+   "rows": 32,
+   "tables": [],
+   "source_sha256": "44547bd9c6900df3a8bf28a3e9d53911545baccddb0795cfbabd8a592f36f4f3",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif7.ini"
+   ],
+   "kind": "form",
+   "title": "Шлифовальные станки"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif8.ini-4f87109a9464.json.gz",
+   "sha256": "6e1cc75aa3a1ce4cb08b6e34b1b05629460a1d06011b8a9def22ea90f39113bd",
+   "size": 779,
+   "rows": 27,
+   "tables": [],
+   "source_sha256": "4f87109a9464517b8cf7ea96bac99a174676f801b77e5adb5d831d1b9fdebde5",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif8.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт плоскошлифовального с прямоугольным столом и горизонтальным шпинделем оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportShlif9.ini-6f365d308683.json.gz",
+   "sha256": "1fa2953047a6d20968db53f7b356acb2d2ab136d2dc893e4d0bd9eef24353435",
+   "size": 778,
+   "rows": 27,
+   "tables": [],
+   "source_sha256": "6f365d308683d0cfb8c5488439934fb661788747a6cc9fbe409b20e2485c06a5",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportShlif9.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт плоскошлифовального с крестовым столом и горизонтальным шпинделем оборудования"
+  },
+  {
+   "file": "form-GMD_INI_INI_REREZ_OborPasportTok.ini-f4ff88102822.json.gz",
+   "sha256": "ca1052c61949a3b1e6d05ab45f12c8367a47524ae140205dc36b8d417253a71d",
+   "size": 841,
+   "rows": 24,
+   "tables": [],
+   "source_sha256": "f4ff881028223b24f779c80962c5846ca51915a98944befb18a97fb0b1c51055",
+   "sources": [
+    "GMD/INI/INI_REREZ/OborPasportTok.ini"
+   ],
+   "kind": "form",
+   "title": "Паспорт токарного оборудования"
+  },
+  {
+   "file": "form-GMD_INI_Service_Service_zagatovka.ini-33ae8617e96f.json.gz",
+   "sha256": "f1b3e6478177605e4e32bc962ead0f693516880404678c48a414d52712895f3e",
+   "size": 796,
+   "rows": 25,
+   "tables": [],
+   "source_sha256": "33ae8617e96fc91a472795be5d6d331abb822a1564ffe553eff15e51cf6ddd1d",
+   "sources": [
+    "GMD/INI/Service/Service_zagatovka.ini"
+   ],
+   "kind": "form",
+   "title": "Заготовка из сортового проката"
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_DRIL_TXT_Tabl_25A_L16_str277.txt-be3c59168ad3.json.gz",
+   "sha256": "71ecbb9e714561d8ba090c713301b4bbdf11371a9199dc19811354cd72aacdac",
+   "size": 642,
+   "rows": 20,
+   "tables": [],
+   "source_sha256": "be3c59168ad387f1ba96940d1bef1b93fac3a0912747f49f74af5a9712cf509c",
+   "sources": [
+    "GMD/ALG/ALG_RR_DRIL/TXT/Tabl_25A_L16_str277.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_FREZ_TXT_S_Tabl_161_L7.txt-57ea7588f808.json.gz",
+   "sha256": "b893c81bc7f1c71ab187a3219bcef607f5cd5f7d83ab8bf783f987a43ef69b36",
+   "size": 594,
+   "rows": 20,
+   "tables": [],
+   "source_sha256": "57ea7588f80852edbd9fd078c99ed60504b2061617be6f1426362e5cf179af32",
+   "sources": [
+    "GMD/ALG/ALG_RR_FREZ/TXT/S_Tabl_161_L7.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_FREZ_TXT_S_Tabl_35_L16.txt-0c8d077ffeef.json.gz",
+   "sha256": "fb680143cb9ee97476afe1b025ff75a08734e03167e92707c3e8c0230fa006d2",
+   "size": 623,
+   "rows": 20,
+   "tables": [],
+   "source_sha256": "0c8d077ffeef842c3f85479500c99133ea770e3aa67d25c3479192db6fd2169a",
+   "sources": [
+    "GMD/ALG/ALG_RR_FREZ/TXT/S_Tabl_35_L16.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_SHLIF_TXT_Tabl_5_11_K6.txt-6cd29f249f96.json.gz",
+   "sha256": "8411865ada0e49ce61783ec20cfa45f14dd491271c95795d923c43972307d103",
+   "size": 416,
+   "rows": 26,
+   "tables": [],
+   "source_sha256": "6cd29f249f96be4e6b0b5370a0bea729a97e4c9dd30aca9a2a0fd8e1bf30cddd",
+   "sources": [
+    "GMD/ALG/ALG_RR_SHLIF/TXT/Tabl_5_11_K6.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_SHLIF_TXT_Tabl_5_12_Nizd.txt-7b6eb00d1f77.json.gz",
+   "sha256": "7cfa39225570db4a20d9428e6606d06180eb53c47a4721109cffcf7a7216f789",
+   "size": 552,
+   "rows": 23,
+   "tables": [],
+   "source_sha256": "7b6eb00d1f7713655b0437227c904348ee5eb14efdb44f715972cbcde764feec",
+   "sources": [
+    "GMD/ALG/ALG_RR_SHLIF/TXT/Tabl_5_12_Nizd.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_SHLIF_TXT_Tabl_5_12_Pripusk.txt-38fedd8ca722.json.gz",
+   "sha256": "35c57abbb1ba82226feb3aea1df58247959132bf986d03abdc9b9501c20229e2",
+   "size": 392,
+   "rows": 10,
+   "tables": [],
+   "source_sha256": "38fedd8ca7222b1b67cd1d7eb10d961e08a8b3cd61c015a38eaad00bde9a88f3",
+   "sources": [
+    "GMD/ALG/ALG_RR_SHLIF/TXT/Tabl_5_12_Pripusk.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_SHLIF_TXT_Tabl_5_12_Spop_vrez.txt-28069361cdf9.json.gz",
+   "sha256": "ffb646524eed6054ef948f8885cf622da44c398f524a26f01d5e55bbeb270785",
+   "size": 756,
+   "rows": 48,
+   "tables": [],
+   "source_sha256": "28069361cdf9f78ebc91b0a755e774f5f3b6670173b0f69da3db1fc5e3937911",
+   "sources": [
+    "GMD/ALG/ALG_RR_SHLIF/TXT/Tabl_5_12_Spop_vrez.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_SHLIF_TXT_Tabl_5_13_K1.txt-e815af78a197.json.gz",
+   "sha256": "31dbd54578853c69a93a6bf6563614d2f7209056967540b33fcf7f5350b68b5f",
+   "size": 642,
+   "rows": 40,
+   "tables": [],
+   "source_sha256": "e815af78a1975f2a8abc78ad97128c71c7c43cfdccdd72234ff183fc0c5ac519",
+   "sources": [
+    "GMD/ALG/ALG_RR_SHLIF/TXT/Tabl_5_13_K1.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_SHLIF_TXT_Tabl_5_13_K2.txt-fd358241c41a.json.gz",
+   "sha256": "d18776b16c0cc20929d65ceac37938eeb6b721569cdda2f9ac717555f62d7a1a",
+   "size": 407,
+   "rows": 8,
+   "tables": [],
+   "source_sha256": "fd358241c41a37527ecc9fdd6df70254d337356ddccc2416a10b06ef17f68c34",
+   "sources": [
+    "GMD/ALG/ALG_RR_SHLIF/TXT/Tabl_5_13_K2.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_SHLIF_TXT_Tabl_5_13_K3.txt-82717fd9cf8f.json.gz",
+   "sha256": "5ac3865a370fab5a017ea162bf1f3df88ad4037896b0ab705276e6cda8cc4bc7",
+   "size": 430,
+   "rows": 12,
+   "tables": [],
+   "source_sha256": "82717fd9cf8f77bf67fe03b7083aa950278f46248ef01cd48fa279fdf983422d",
+   "sources": [
+    "GMD/ALG/ALG_RR_SHLIF/TXT/Tabl_5_13_K3.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_ALG_RR_SHLIF_TXT_Tabl_5_13_K4.txt-c484083f5993.json.gz",
+   "sha256": "ea2df1ef2fd1d80c3a154ba44d90ea69f2056b8d90baa3d679633b4c05ae244e",
+   "size": 506,
+   "rows": 18,
+   "tables": [],
+   "source_sha256": "c484083f599356bd1f4c35bbd618758c54853f34bca111ef4fdedf868538e6b2",
+   "sources": [
+    "GMD/ALG/ALG_RR_SHLIF/TXT/Tabl_5_13_K4.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerez10.txt-3a2d81132047.json.gz",
+   "sha256": "36a58c6a714641d926f5ea39031bc6afeeefba306a16d6fd9d25b4c8de1bf13a",
+   "size": 373,
+   "rows": 10,
+   "tables": [],
+   "source_sha256": "3a2d81132047041e715349bd4599c3f2cbe9e5b2fe8b1ec804a9a32939bc75fc",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerez10.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerez3.txt-932bb1a35754.json.gz",
+   "sha256": "4190ad322dced6d15335fe9a57617a6c5c694893844de56948487946c49d8eba",
+   "size": 137,
+   "rows": 2,
+   "tables": [],
+   "source_sha256": "932bb1a35754814ca12410bcc30edad5c069f1883848b136394e9c14e9f6c269",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerez3.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerez4.txt-c4b9e2d794e3.json.gz",
+   "sha256": "38c5679a941276be7c3a75000d9c1370f07b46112e1bcb174580ff35ed3b3162",
+   "size": 251,
+   "rows": 6,
+   "tables": [],
+   "source_sha256": "c4b9e2d794e3204a364a518278664b9c8f2f7bc6481be7178c7d163042a40d5d",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerez4.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerez9.txt-3c7310103ccd.json.gz",
+   "sha256": "390f5ec62eede619b2bea13edb0d26577de5ad9c54265fb8f651bad10e48a687",
+   "size": 224,
+   "rows": 5,
+   "tables": [],
+   "source_sha256": "3c7310103ccd510d4aeb19c460693d2eff9268ef1e721413ec9ee808962d67bb",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerez9.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezP1.txt-3492e8740a67.json.gz",
+   "sha256": "a38d1b562c8e0fb912c64a5a61a48566bb24a19a98d2dd8faa38cdc479a54d2e",
+   "size": 522,
+   "rows": 12,
+   "tables": [],
+   "source_sha256": "3492e8740a67f0bebd9d112fb6b6dccfc61a37f5874127f429b7137e09b96714",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezP1.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezP16.txt-fc9fa7781501.json.gz",
+   "sha256": "83d4552ce479f4169573c57cf5642d65ab34b288fd7bb7c31d1d42b257033e36",
+   "size": 478,
+   "rows": 11,
+   "tables": [],
+   "source_sha256": "fc9fa77815017199adc618a48db2fe7f92dacd6d7193386dd96b8f782ff72e9b",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezP16.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezP17.txt-3e172e531428.json.gz",
+   "sha256": "0ce7c6ca97806716e58079078a82adf30a89ea4ed7718073e8db6b464dcb8756",
+   "size": 450,
+   "rows": 11,
+   "tables": [],
+   "source_sha256": "3e172e53142882bf84219bdf1868abc0841aad7edfde42b6f5f6e1fec7f62f7f",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezP17.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezP8.txt-05b95cbc4d11.json.gz",
+   "sha256": "d2cf9babb3a712c569d42305c3c83e0d5978dbd8863983bb91bcb115c6e2da62",
+   "size": 303,
+   "rows": 10,
+   "tables": [],
+   "source_sha256": "05b95cbc4d11000225a74e5083e6df8d7ffec28b27400cb207c8a9ba4535faaf",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezP8.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezS1.txt-8ed4f33b7cb0.json.gz",
+   "sha256": "8bb8dcf67a4604eb8f9ccbe26f72beb683bd0a253cdcb6f6f2209503c91116b1",
+   "size": 754,
+   "rows": 29,
+   "tables": [],
+   "source_sha256": "8ed4f33b7cb0e08197280ec53254a6e46c4624f1cf57c66d1a3997a7834f1635",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezS1.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezS2.txt-46ef6c32c699.json.gz",
+   "sha256": "f2410c38146e0a441b1987926cb0c853a8d8cfd108e35fc19c4e172d7804b3f1",
+   "size": 685,
+   "rows": 24,
+   "tables": [],
+   "source_sha256": "46ef6c32c699d45cc46a2b729b864d4a98eaf8a2666d38450445dc71ac4aebca",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezS2.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezV1.txt-568a6e424211.json.gz",
+   "sha256": "fd9203768d8d88d731fa80a15ecd3f4d8f32b7567f6675c162d710fc21ec2c36",
+   "size": 583,
+   "rows": 16,
+   "tables": [],
+   "source_sha256": "568a6e424211f601fabb5654f7c31125d8353f8b5d8dd1f336cb39e544b6625c",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezV1.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezV16.txt-d2e9711c95b9.json.gz",
+   "sha256": "988898f5848bd97e49bfa506d25c36ac0b67ca97876e591316a1c9a8521c944d",
+   "size": 517,
+   "rows": 13,
+   "tables": [],
+   "source_sha256": "d2e9711c95b92ce7e1a1bfe335285a7b8078a6cb51ac53d5f0e1188672699139",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezV16.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezV17.txt-905317358fd2.json.gz",
+   "sha256": "3bff3a02dd5f569bbbcf3f4eaea0c32f3dc378405d3cdf094e12f2c2ba8a45b5",
+   "size": 515,
+   "rows": 13,
+   "tables": [],
+   "source_sha256": "905317358fd281d52735c5dc312b20f1ef7b11bb5201c34398f29ad6e42c0df6",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezV17.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezV7.txt-7ce36027339f.json.gz",
+   "sha256": "264c912012c534f5fd6e8a4d9289ca998b272b41767419c18205c4ea35d1947e",
+   "size": 794,
+   "rows": 64,
+   "tables": [],
+   "source_sha256": "7ce36027339fde3518a7fb66da71574f35d593d0a380be1952e9403e6c1aea8f",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezV7.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_ALG_REREZ_txt_rerezV8.txt-ee1c89cf49bd.json.gz",
+   "sha256": "a66203115416d7cffc2fb6f4249a3fda31852420c15e584c09f54d27b0be2e80",
+   "size": 331,
+   "rows": 12,
+   "tables": [],
+   "source_sha256": "ee1c89cf49bd93f3973e6acdaac40db45a86b97f833b176723b257a1f9502830",
+   "sources": [
+    "GMD/ALG/REREZ/txt/rerezV8.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_INI_Service_diametr_prut.txt-28332519b0bf.json.gz",
+   "sha256": "5b2f4f4d5b6521a1c5faf206c84f12000850449934102756fb83782b66411732",
+   "size": 316,
+   "rows": 100,
+   "tables": [],
+   "source_sha256": "28332519b0bf25251cfe8153ee233c2d6457a2d30b7a18dcd81c73dac5d2d156",
+   "sources": [
+    "GMD/INI/Service/diametr_prut.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  },
+  {
+   "file": "table-GMD_INI_Service_dlina_prut.txt-bce28a720c59.json.gz",
+   "sha256": "2951eb4cc9e6cbaf954f009d0012481093cb46a83f19ea5b2cc7ccffbdb071bc",
+   "size": 133,
+   "rows": 11,
+   "tables": [],
+   "source_sha256": "bce28a720c5928b09a6472e8e85b06f6a1f0b8852664c244cf14b7d0ea26e8d4",
+   "sources": [
+    "GMD/INI/Service/dlina_prut.txt"
+   ],
+   "kind": "table",
+   "title": ""
+  }
+ ],
+ "required_normalized": [
+  "2_d_tolerance_gmd.mdb-326bde28ebe6.json.gz",
+  "GMD_BASE_ADEMGMD.MDB-490d1cbc62ad.json.gz",
+  "GMD_BASE_ADEMGMDTMP.mdb-cda7d0f1d14e.json.gz",
+  "GMD_BASE_CommonBase_ADEMGMD_COMMON.MDB-e29daeb08c17.json.gz",
+  "GMD_BASE_CommonBase_Repost_Repost.mdb-c3939c70ebea.json.gz",
+  "GMD_BASE_CommonBase_rerez_tabl.mdb-bd0d6d697027.json.gz",
+  "GMD_BASE_Condition_of_Welding.MDB-6a9a11e1034b.json.gz",
+  "GMD_BASE_EtalonBase_ADEMGMD.MDB-b73a0ac284ba.json.gz",
+  "GMD_BASE_NoticeOnChange_prich.mdb-9671955143db.json.gz",
+  "GMD_BASE_Service.mdb-9e00afff36dc.json.gz",
+  "GMD_BASE_Trumpf_Cutting_Data.mdb-a589be07f65f.json.gz",
+  "GMD_BASE_ademgmd_rerez.mdb-39cac689b3b3.json.gz",
+  "GMD_BASE_auxiliary_time.mdb-cf032571545d.json.gz",
+  "GMD_Utl_MillToolDatabase_mtb.mdb-e668ebcaab97.json.gz"
+ ],
+ "groups": [
+  {
+   "code": "materials",
+   "title": "Материалы, сортаменты, оснастка",
+   "entries": [
+    "GMD/BASE/CommonBase/ADEMGMD_COMMON.MDB",
+    "GMD/BASE/ADEMGMD.MDB",
+    "GMD/ALG/COMMON_ALG/SelectMaterial.alg"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "machines",
+   "title": "Паспорта и формы оборудования",
+   "entries": [
+    "GMD/BASE/ademgmd_rerez.mdb",
+    "GMD/INI/INI_REREZ/OborPasport.mnu",
+    "GMD/INI/INI_REREZ/OborPasportTok.ini",
+    "GMD/INI/INI_REREZ/OborPasportFREZ.ini",
+    "GMD/INI/INI_REREZ/OborPasportDril.ini",
+    "GMD/INI/INI_REREZ/OborPasportShlif*.ini",
+    "adm/Machines"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "table_modes",
+   "title": "Табличный подбор режимов",
+   "entries": [
+    "GMD/BASE/CommonBase/rerez_tabl.mdb",
+    "GMD/ALG/REREZ CHOICE/RerezTurnSelect.alg",
+    "GMD/ALG/REREZ CHOICE/RerezMillSelect.alg",
+    "GMD/ALG/REREZ CHOICE/RerezDrillSelect.alg",
+    "GMD/ALG/REREZ CHOICE/TestToolRez.alg",
+    "GMD/ALG/COMMON_ALG/CNC/REREZ/rerez_select.alg",
+    "GMD/ALG/COMMON_ALG/CNC/REREZ/RerezTurnSelect.alg",
+    "GMD/ALG/COMMON_ALG/CNC/REREZ/RerezMillSelect.alg",
+    "GMD/ALG/COMMON_ALG/CNC/REREZ/RerezDrllSelect.alg"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "turning",
+   "title": "Стандартное точение",
+   "entries": [
+    "GMD/INI/rerez1.ini",
+    "GMD/ALG/00000200.alg",
+    "GMD/ALG/REREZ"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "milling",
+   "title": "Стандартное фрезерование",
+   "entries": [
+    "GMD/INI/ini_RR_FREZ/rr_frez.ini",
+    "GMD/ALG/00000303.alg",
+    "GMD/ALG/ALG_RR_FREZ",
+    "GMD/ALG/00000312.alg"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "drilling",
+   "title": "Стандартное сверление",
+   "entries": [
+    "GMD/INI/ini_rr_dril/rr_dril.ini",
+    "GMD/ALG/00000320.alg",
+    "GMD/ALG/ALG_RR_DRIL"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "grinding",
+   "title": "Стандартное шлифование",
+   "entries": [
+    "GMD/INI/ini_shlif",
+    "GMD/ALG/00000330.alg",
+    "GMD/ALG/ALG_RR_SHLIF"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "aux_time",
+   "title": "Нормы установки, измерения, вспомогательных работ и наладки",
+   "entries": [
+    "GMD/BASE/auxiliary_time.mdb",
+    "GMD/INI/AUXILIARY_TIME",
+    "GMD/ALG/AUXILIARY_TIME"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "op_time",
+   "title": "Время перехода, операции и техпроцесса",
+   "entries": [
+    "GMD/ALG/00000007.alg",
+    "GMD/ALG/00000008.alg",
+    "GMD/ALG/00000009.alg",
+    "GMD/ALG/00000145.alg",
+    "GMD/ALG/00000146.alg",
+    "GMD/ALG/00000147.alg",
+    "GMD/ALG/00000148.alg",
+    "GMD/ALG/00000150.alg",
+    "GMD/ALG/CalculateToAuto.alg",
+    "GMD/ALG/FORMAT/ConvertTimeNorma.alg"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "stock",
+   "title": "Заготовка, масса и раскрой",
+   "entries": [
+    "GMD/INI/Service",
+    "GMD/BASE/Service.mdb",
+    "GMD/ALG/00000341.alg",
+    "GMD/ALG/00000342.alg",
+    "GMD/ALG/00000343.alg",
+    "GMD/ALG/CalculateMZ.alg",
+    "GMD/ALG/00000015.alg",
+    "GMD/ALG/00000082.ALG",
+    "GMD/ALG/00000083.alg",
+    "GMD/ALG/CalculateCountBlank.alg",
+    "GMD/ALG/Nesting/NestingCAPP.alg"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "cam_cldata",
+   "title": "CLDATA и обмен XML",
+   "entries": [
+    "GMD/Utl/timecalcByMachiningStep.vbs",
+    "GMD/Utl/timecalcByTool.vbs",
+    "GMD/ALG/COMMON_ALG/Repost/FCLDP.WRK",
+    "ncm/script.vbs",
+    "ncm/tdm_export.ini",
+    "ncm/tdm_export_properties.ini",
+    "ncm/tdm_import.ini",
+    "GMD/ALG/00000880.alg"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "settings",
+   "title": "Настройки и условные зависимости",
+   "entries": [
+    "GMD/data_source.ini",
+    "GMD/ALG/COMMON_ALG/GetAdemMDB.alg",
+    "GMD/ALG/Alg_User/isFile.alg",
+    "GMD/ALG/NTR/Execute_NTR.alg"
+   ],
+   "status": "awaiting_transfer"
+  },
+  {
+   "code": "aux_sources",
+   "title": "Вспомогательные источники",
+   "entries": [
+    "2-d/tolerance_gmd.mdb",
+    "GMD/Utl/MillToolDatabase/mtb.mdb",
+    "GMD/BASE/Trumpf Cutting Data.mdb"
+   ],
+   "status": "awaiting_transfer"
+  }
+ ],
+ "controls": [
+  "GMD/GMD/Processing by cutting/The turning/Operation turning with modes of cutting of.gmd",
+  "GMD/GMD/Processing by cutting/The turning/Main transition of the turning operation.gmd",
+  "adm/Samples/TDM_models/Кольцо-техпроцесс.adm",
+  "adm/Samples/TDM_models/Наконечник-техпроцесс.adm",
+  "adm/Samples/TDM_models/Головка - техпроцесс.adm",
+  "adm/Samples/CAM Expert/Turning-1.adm",
+  "adm/Samples/CAM Expert/Milling-1.adm",
+  "GMD/Utl/AdemFeatureRecognitionCAM/data/RouteEditor_rus.xls"
+ ],
+ "content_sha256": "0d4c82de6e6c549b441584eb180199edc38a172685c00e4f862aef79b663750f"
+}

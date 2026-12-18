@@ -1,8 +1,9 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.adem90.package import available_versions
+from app.adem90.turning import TurningDataError
 from app.api.deps import get_current_user, get_uow, require_roles
 from app.db.models import User
 from app.domain.dto.adem90 import (
@@ -14,12 +15,19 @@ from app.domain.dto.adem90 import (
     AdemCandidateDTO,
     AdemDecisionDTO,
     AdemImportResultDTO,
+    AdemMachiningCaseDTO,
+    AdemMachiningOptionsDTO,
+    AdemMachiningRequestDTO,
     AdemPackageDTO,
     AdemPackageSummaryDTO,
     AdemPassportDTO,
     AdemPassportFormDTO,
+    AdemProfileCutDTO,
+    AdemProfileCutRequestDTO,
     AdemRowsDTO,
     AdemTableDTO,
+    AdemTimeCaseDTO,
+    AdemTimeCaseRequestDTO,
     AdemTurningCaseDTO,
     AdemTurningCaseRequestDTO,
 )
@@ -262,7 +270,7 @@ async def unbind(
         raise HTTPException(status_code=404, detail="Привязка не найдена.")
 
 
-# ---- контрольные случаи этапа 3: расчёт ADEM как вариант сравнения ---------
+# ---- контрольные случаи ADEM ---------------------------------------------
 
 
 @router.post("/calc/blank")
@@ -287,5 +295,59 @@ async def calc_turning(
     """Токарный переход: табличный и стандартный расчёт ADEM, To и паспорт."""
     try:
         return await AdemCalcService(uow).turning_case(payload)
+    except AdemPackageError as exc:
+        raise _http(exc) from exc
+    except TurningDataError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/calc/machining")
+async def calc_machining(
+    payload: AdemMachiningRequestDTO,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> AdemMachiningCaseDTO:
+    """Фрезерование, сверление и наружное круглое шлифование врезанием."""
+    try:
+        return await AdemCalcService(uow).machining_case(payload)
+    except AdemPackageError as exc:
+        raise _http(exc) from exc
+
+
+@router.get("/calc/machining/options")
+async def machining_options(
+    kind: Literal["drilling", "milling", "grinding"],
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> AdemMachiningOptionsDTO:
+    """Модели станков и группы материалов из таблиц выбранной обработки."""
+    try:
+        return await AdemCalcService(uow).machining_options(kind)
+    except AdemPackageError as exc:
+        raise _http(exc) from exc
+
+
+@router.post("/calc/time")
+async def calc_time(
+    payload: AdemTimeCaseRequestDTO,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> AdemTimeCaseDTO:
+    """Пооперационные нормы для универсального токарного станка."""
+    try:
+        return await AdemCalcService(uow).time_case(payload)
+    except AdemPackageError as exc:
+        raise _http(exc) from exc
+
+
+@router.post("/calc/profile-cut")
+async def calc_profile_cut(
+    payload: AdemProfileCutRequestDTO,
+    uow: Annotated[UnitOfWork, Depends(get_uow)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> AdemProfileCutDTO:
+    """Раскрой круглого, квадратного и трубного проката по заданным размерам."""
+    try:
+        return await AdemCalcService(uow).profile_cut_case(payload)
     except AdemPackageError as exc:
         raise _http(exc) from exc

@@ -2,8 +2,8 @@
 
 Проверка сверяет выгрузки ``normalized`` с манифестом по размеру и сумме
 SHA-256, обязательные файлы — с их наличием, а расчётные группы — с индексом
-исходников. Исходники проверяются, только если их индекс есть в версии: чистая
-установка считает по выгрузкам без каталога ``source``.
+исходников. Чистая установка считает по выгрузкам и индексу. Если исходное
+дерево скопировано локально, проверяется его полнота.
 """
 
 from dataclasses import dataclass, field
@@ -121,15 +121,26 @@ def verify_package(directory: Path, *, deep_source: bool = False) -> PackageChec
 
     index_path = directory / manifest.source.index
     if index_path.is_file():
-        check.source_available = True
+        if sha256_file(index_path) != manifest.source.sha256:
+            check.problems.append(
+                f"Не совпадает сумма SHA-256 файла {manifest.source.index}"
+            )
+            return check
+        items = read_index(index_path)
+        roots = {item.path.split("/", 1)[0] for item in items}
+        check.source_available = any(
+            (directory / SOURCE_DIR / root).exists() for root in roots
+        )
         paths: set[str] = set()
         directories: set[str] = set()
-        for item in read_index(index_path):
+        for item in items:
             paths.add(item.path.casefold())
             parts = item.path.casefold().split("/")
             directories.update(
                 "/".join(parts[:index]) for index in range(1, len(parts))
             )
+            if not check.source_available:
+                continue
             if deep_source:
                 checked = _check_file(
                     directory / SOURCE_DIR / item.path,
@@ -154,4 +165,10 @@ def verify_package(directory: Path, *, deep_source: bool = False) -> PackageChec
             ]
             if missing:
                 check.broken_groups[group.code] = missing
+    elif manifest.source.files:
+        check.problems.append(f"Отсутствует индекс {manifest.source.index}")
+    if deep_source and manifest.source.files and not check.source_available:
+        check.problems.append(
+            "Для глубокой проверки нужен локальный каталог исходников ADEM."
+        )
     return check

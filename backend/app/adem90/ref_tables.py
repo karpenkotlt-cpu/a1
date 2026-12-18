@@ -24,10 +24,30 @@ SCHEMA = "adem90.reftable/1"
 TABLE_ENCODING = "cp866"
 TXT_DIR = "GMD/ALG/REREZ/txt"
 SERVICE_DIR = "GMD/INI/Service"
+GRINDING_DIR = "GMD/ALG/ALG_RR_SHLIF/TXT"
+DRILL_FEED_TABLE = "GMD/ALG/ALG_RR_DRIL/TXT/Tabl_25A_L16_str277.txt"
+MILL_PLANE_FEED_TABLE = "GMD/ALG/ALG_RR_FREZ/TXT/S_Tabl_35_L16.txt"
+MILL_SLOT_FEED_TABLE = "GMD/ALG/ALG_RR_FREZ/TXT/S_Tabl_161_L7.txt"
+CAST_IRON_TURNING_REF_TABLES = tuple(
+    f"{TXT_DIR}/{name}.txt"
+    for name in ("rerezS2", "rerezV16", "rerezV17", "rerezP16", "rerezP17")
+)
+GRINDING_REF_TABLES = tuple(
+    f"{GRINDING_DIR}/{name}.txt"
+    for name in (
+        "Tabl_5_12_Pripusk",
+        "Tabl_5_12_Nizd",
+        "Tabl_5_12_Spop_vrez",
+        "Tabl_5_13_K1",
+        "Tabl_5_13_K2",
+        "Tabl_5_13_K3",
+        "Tabl_5_13_K4",
+        "Tabl_5_11_K6",
+    )
+)
 
-# Таблицы, которые читают алгоритмы этапа 3: заготовка (ряды проката) и
-# токарный переход (подачи rerezS, скорости rerezV, силы rerezP, меню
-# поправок rerez3/4/9/10). Список фиксирован по точкам входа алгоритмов.
+# Таблицы для заготовки, точения и наружного шлифования врезанием.
+# Список привязан к точкам входа алгоритмов.
 REF_TABLES: tuple[str, ...] = (
     f"{SERVICE_DIR}/diametr_prut.txt",
     f"{SERVICE_DIR}/dlina_prut.txt",
@@ -41,6 +61,11 @@ REF_TABLES: tuple[str, ...] = (
     f"{TXT_DIR}/rerez4.txt",
     f"{TXT_DIR}/rerez9.txt",
     f"{TXT_DIR}/rerez10.txt",
+    DRILL_FEED_TABLE,
+    MILL_PLANE_FEED_TABLE,
+    MILL_SLOT_FEED_TABLE,
+    *CAST_IRON_TURNING_REF_TABLES,
+    *GRINDING_REF_TABLES,
 )
 
 # Номер строки в конце, дописанный редактором ADEM: «... |Без охл  8».
