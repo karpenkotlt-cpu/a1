@@ -26,6 +26,9 @@ backend/vendor/
 
 # Temp
 *.tmp
+# Контрольный комплект CLDATA для операции 010.
+!backend/tests/fixtures/adem90/stage5/fcld00010005.tmp
+!backend/tests/fixtures/adem90/stage5/fcldp00010005.tmp
 # Внешние CAD-бинарники (OpenCASCADE/qymcad): в git НЕ складываем,
 # скачиваются скриптом инициализации как backend/vendor (План улучшений, 4.1)
 qymcad-*/

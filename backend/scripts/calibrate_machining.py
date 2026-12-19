@@ -1,4 +1,4 @@
-"""Compare saved quote calculations with documented production observations."""
+"""Compare saved quotes with production observations or read ADEM control files."""
 
 import argparse
 import json
@@ -12,6 +12,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.adem90.cldata import calculate_cldata
+from app.adem90.tdm_xml import parse_tdm_xml
 from app.domain.dto.calculation import CalculationResultDTO
 from app.domain.dto.quote import QuoteDetailDTO
 from app.domain.dto.time_norms import TimeSourceDTO
@@ -452,19 +454,40 @@ def evaluate(dataset: PilotDataset, base: Path) -> dict[str, object]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dataset", type=Path, nargs="?")
-    parser.add_argument("--schema", action="store_true")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("dataset", type=Path, nargs="?")
+    mode.add_argument("--schema", action="store_true")
+    mode.add_argument("--adem-xml", type=Path, help="Control XML from ADEM")
+    parser.add_argument("--adem-cldata", type=Path, help="Main CLDATA program")
+    parser.add_argument("--adem-subprograms", type=Path, help="CLDATA subprograms")
     args = parser.parse_args()
-    if args.schema:
-        payload = PilotDataset.model_json_schema()
-    elif args.dataset is not None:
-        try:
+    if args.adem_subprograms is not None and args.adem_cldata is None:
+        parser.error("--adem-subprograms requires --adem-cldata")
+    if args.adem_cldata is not None and args.adem_xml is None:
+        parser.error("--adem-cldata requires --adem-xml")
+
+    try:
+        if args.schema:
+            payload = PilotDataset.model_json_schema()
+        elif args.adem_xml is not None:
+            xml: Path = args.adem_xml
+            document = parse_tdm_xml(xml.read_bytes(), xml.name)
+            payload = {"xml": document.model_dump(mode="json")}
+            if args.adem_cldata is not None:
+                program: Path = args.adem_cldata
+                subprograms: Path | None = args.adem_subprograms
+                cldata = calculate_cldata(
+                    program.read_bytes(),
+                    program.name,
+                    companion=subprograms.read_bytes() if subprograms else None,
+                    document=document,
+                )
+                payload["cldata"] = cldata.model_dump(mode="json")
+        else:
             dataset = PilotDataset.model_validate_json(args.dataset.read_bytes())
             payload = evaluate(dataset, args.dataset.parent)
-        except (OSError, ValueError) as exc:
-            parser.error(str(exc))
-    else:
-        parser.error("Укажите файл пилотной выборки или --schema.")
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
     print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
 
 

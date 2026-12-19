@@ -1,0 +1,289 @@
+<?xml version='1.0' encoding='utf-8'?>
+<AdemDocument_Info schemaLocation="http://adem/schemas/mp.xsd">
+  <infoTDM variant="1">
+    <manufacturing_process info="Технологический процесс механической обработки  Обозначение:     УЭД 10.121  Наименование:  Головка" technological_process_name="tp_meh" code="1" inifile="tp_meh.ini">
+      <part_name>Головка</part_name>
+      <operation info="060  СВЕРЛИЛЬНАЯ 2Н125Л  " nop="dr_op" code="2" inifile="meh_dr_op.ini">
+        <oper_number>060</oper_number>
+        <oper_code>4210</oper_code>
+        <oper_name>СВЕРЛИЛЬНАЯ</oper_name>
+        <machine_tool>
+          <model>2Н125Л</model>
+          <code_base>2</code_base>
+        </machine_tool>
+        <labor_rationing>
+          <koid>1</koid>
+          <op>10</op>
+          <Ksht>1</Ksht>
+          <time_auxiliare>0.658</time_auxiliare>
+          <time_manufacturing>0.648</time_manufacturing>
+          <time_starting_up_final>10</time_starting_up_final>
+          <time_piece>1.397</time_piece>
+          <time_piece_calc>2.397</time_piece_calc>
+        </labor_rationing>
+        <machining_step info="Установить, закрепить, снять заготовку " machining_step_type="set_tiski" code="11" inifile="AUXILIARY_TIME\Ust_tiski.ini">
+          <machining_step_str>Установить, закрепить, снять заготовку</machining_step_str>
+          <labor_rationing>
+            <time_manufacturing />
+            <time_auxiliare>0.35</time_auxiliare>
+          </labor_rationing>
+          <tool info="Тиски 7200-0216 ГОСТ 16518-96" tool_type="tis_pr" code="14" inifile="tis_ps.ini">
+            <tool_solid>
+              <tool_name>Тиски</tool_name>
+              <tool_designation>7200-0216</tool_designation>
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+        </machining_step>
+        <machining_step info="Сверлить 3 центровачных отв. в пазах выдерживая размер 1 и 2   " machining_step_type="ossv" code="11" inifile="os_pr_dr.ini">
+          <machining_step_str>Сверлить 3 центровачных отв. в пазах выдерживая размер 1 и 2</machining_step_str>
+          <modes_cutting>
+            <modes_cutting_D_B>5</modes_cutting_D_B>
+            <modes_cutting_L>7</modes_cutting_L>
+            <modes_cutting_t>2,5</modes_cutting_t>
+            <modes_cutting_i>3</modes_cutting_i>
+            <modes_cutting_S>0,1</modes_cutting_S>
+            <modes_cutting_S_dimention>мм/об</modes_cutting_S_dimention>
+            <modes_cutting_n>1250</modes_cutting_n>
+            <modes_cutting_n_dimention>об/мин</modes_cutting_n_dimention>
+            <modes_cutting_Vc>20</modes_cutting_Vc>
+            <modes_cutting_Vc_dimention>м/мин</modes_cutting_Vc_dimention>
+          </modes_cutting>
+          <labor_rationing>
+            <time_manufacturing>0.168</time_manufacturing>
+            <time_auxiliare>0,01</time_auxiliare>
+          </labor_rationing>
+          <tool info="Сверло 035-2312-0101 5 ОСТ 2И20-5-80 Пластинка  Р18 " tool_type="dr" code="12" inifile="dr_tl_opc.ini">
+            <tool_solid>
+              <tool_name>Сверло</tool_name>
+              <tool_designation>035-2312-0101</tool_designation>
+              <tool_diameter>5</tool_diameter>
+              <tool_qty_teeths />
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_period_stability>60</cutting_plate_period_stability>
+              <cutting_plate_material>Р18</cutting_plate_material>
+            </cutting_plate>
+          </tool>
+        </machining_step>
+        <machining_step info="Сверлить 3  отв. в пазах выдерживая размер 1 и 2   " machining_step_type="ossv" code="11" inifile="os_pr_dr.ini">
+          <machining_step_str>Сверлить 3  отв. в пазах выдерживая размер 1 и 2</machining_step_str>
+          <modes_cutting>
+            <modes_cutting_D_B>6</modes_cutting_D_B>
+            <modes_cutting_L>30</modes_cutting_L>
+            <modes_cutting_t>3</modes_cutting_t>
+            <modes_cutting_i>3</modes_cutting_i>
+            <modes_cutting_S>0,15</modes_cutting_S>
+            <modes_cutting_S_dimention>мм/об</modes_cutting_S_dimention>
+            <modes_cutting_n>500</modes_cutting_n>
+            <modes_cutting_n_dimention>об/мин</modes_cutting_n_dimention>
+            <modes_cutting_Vc>10</modes_cutting_Vc>
+            <modes_cutting_Vc_dimention>м/мин</modes_cutting_Vc_dimention>
+          </modes_cutting>
+          <labor_rationing>
+            <time_manufacturing>1,2</time_manufacturing>
+            <time_auxiliare>0,11</time_auxiliare>
+          </labor_rationing>
+          <tool info="Сверло 2300-0181 6 ГОСТ 10902-77 Пластинка  Р18 " tool_type="dr" code="12" inifile="dr_tl.ini">
+            <tool_solid>
+              <tool_name>Сверло</tool_name>
+              <tool_designation>2300-0181</tool_designation>
+              <tool_diameter>6</tool_diameter>
+              <tool_qty_teeths />
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_period_stability>60</cutting_plate_period_stability>
+              <cutting_plate_material>Р18</cutting_plate_material>
+            </cutting_plate>
+          </tool>
+          <tool info="Калибр-пробка 8133-0913    ГОСТ 14810-69" tool_type="probka" code="13" inifile="probka_sm.ini">
+            <tool_solid>
+              <tool_name>Калибр-пробка</tool_name>
+              <tool_designation>8133-0913</tool_designation>
+              <tool_diameter />
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+        </machining_step>
+      </operation>
+      <operation info="065  ФРЕЗЕРНАЯ 6Р10  " nop="ml_op" code="2" inifile="meh_ml_op.ini">
+        <oper_number>065</oper_number>
+        <oper_code>4260</oper_code>
+        <oper_name>ФРЕЗЕРНАЯ</oper_name>
+        <machine_tool>
+          <model>6Р10</model>
+          <code_base>6</code_base>
+        </machine_tool>
+        <labor_rationing>
+          <koid>1</koid>
+          <op>10</op>
+          <Ksht>1</Ksht>
+          <time_auxiliare>0.63</time_auxiliare>
+          <time_manufacturing>0.176</time_manufacturing>
+          <time_starting_up_final>14</time_starting_up_final>
+          <time_piece>0.87</time_piece>
+          <time_piece_calc>2.27</time_piece_calc>
+        </labor_rationing>
+        <machining_step info="Установить, закрепить, снять заготовку " machining_step_type="set_tiski" code="11" inifile="AUXILIARY_TIME\Ust_tiski.ini">
+          <machining_step_str>Установить, закрепить, снять заготовку</machining_step_str>
+          <labor_rationing>
+            <time_manufacturing />
+            <time_auxiliare>0.35</time_auxiliare>
+          </labor_rationing>
+          <tool info="Тиски 7200-0221 ГОСТ 16518-96" tool_type="tis_pr" code="14" inifile="tis_ps.ini">
+            <tool_solid>
+              <tool_name>Тиски</tool_name>
+              <tool_designation>7200-0221</tool_designation>
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+        </machining_step>
+        <machining_step info="Фрезеровать  паз выдерживая размеры; 206 ((;-1.15)); 20 ((+0.52;))   " machining_step_type="ossv" code="11" inifile="os_pr_ml.ini">
+          <machining_step_str>Фрезеровать  паз выдерживая размеры; 206 ((;-1.15)); 20 ((+0.52;))</machining_step_str>
+          <modes_cutting>
+            <modes_cutting_D_B>20</modes_cutting_D_B>
+            <modes_cutting_L>22</modes_cutting_L>
+            <modes_cutting_t>10</modes_cutting_t>
+            <modes_cutting_i>1</modes_cutting_i>
+            <modes_cutting_S>0,1</modes_cutting_S>
+            <modes_cutting_S_dimention>мм/об</modes_cutting_S_dimention>
+            <modes_cutting_n>1250</modes_cutting_n>
+            <modes_cutting_n_dimention>об/мин</modes_cutting_n_dimention>
+            <modes_cutting_Vc>78,5</modes_cutting_Vc>
+            <modes_cutting_Vc_dimention>м/мин</modes_cutting_Vc_dimention>
+          </modes_cutting>
+          <labor_rationing>
+            <time_manufacturing>0.176</time_manufacturing>
+            <time_auxiliare>0,1</time_auxiliare>
+          </labor_rationing>
+          <tool info="Фреза 2223-0609 20 ГОСТ 20534-75 Пластинка  Т15К6 " tool_type="ml" code="12" inifile="ml_tl.ini">
+            <tool_solid>
+              <tool_name>Фреза</tool_name>
+              <tool_designation>2223-0609</tool_designation>
+              <tool_diameter>20</tool_diameter>
+              <tool_qty_teeths>8</tool_qty_teeths>
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_period_stability>60</cutting_plate_period_stability>
+              <cutting_plate_material>Т15К6</cutting_plate_material>
+            </cutting_plate>
+          </tool>
+          <tool info="Штангенциркуль ШЦ-II-250-0,05 ГОСТ 166-89" tool_type="shtangen" code="13" inifile="shtangen_um.ini">
+            <tool_solid>
+              <tool_name>Штангенциркуль</tool_name>
+              <tool_designation>ШЦ-II-250-0,05</tool_designation>
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+          <tool info="Калибр пазовый 20Н14 ЦК 8154-2835 " tool_type="sm" code="13" inifile="sm.ini">
+            <tool_solid>
+              <tool_name>Калибр пазовый 20Н14</tool_name>
+              <tool_designation>ЦК 8154-2835</tool_designation>
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+        </machining_step>
+      </operation>
+      <operation info="060  ШЛИФОВАЛЬНАЯ  С ЧПУ 3М152МВФ-2  " nop="cnc_oper_shlif" code="2" inifile="meh_shl_opc.ini">
+        <oper_number>060</oper_number>
+        <oper_name>ШЛИФОВАЛЬНАЯ  С ЧПУ</oper_name>
+        <machine_tool>
+          <model>3М152МВФ-2</model>
+          <code_base>3</code_base>
+        </machine_tool>
+        <oper_code>4236</oper_code>
+        <labor_rationing>
+          <koid />
+          <op />
+          <Ksht>1</Ksht>
+          <time_auxiliare>1,3</time_auxiliare>
+          <time_manufacturing>0.485</time_manufacturing>
+          <time_starting_up_final>22</time_starting_up_final>
+          <time_piece>1.785</time_piece>
+          <time_piece_calc />
+        </labor_rationing>
+        <machining_step info="Установить, закрепить, снять заготовку " machining_step_type="set_fixture_zenter" code="11" inifile="AUXILIARY_TIME\Ust_fixture_zenter.ini">
+          <machining_step_str>Установить, закрепить, снять заготовку</machining_step_str>
+          <labor_rationing>
+            <time_manufacturing />
+            <time_auxiliare>1.1</time_auxiliare>
+          </labor_rationing>
+          <tool info="Оправка ПЦ 2231-3200 " tool_type="ps" code="14" inifile="ps.ini">
+            <tool_solid>
+              <tool_name>Оправка</tool_name>
+              <tool_designation>ПЦ 2231-3200</tool_designation>
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+        </machining_step>
+        <machining_step info="Шлифовать деталь выдерживая размеры 1,2,3   " machining_step_type="ossv" code="11" inifile="os_pr_shl_opc.ini">
+          <machining_step_str>Шлифовать деталь выдерживая размеры 1,2,3</machining_step_str>
+          <modes_cutting>
+            <modes_cutting_D_B>108</modes_cutting_D_B>
+            <modes_cutting_L />
+            <modes_cutting_t />
+            <modes_cutting_i>1</modes_cutting_i>
+            <modes_cutting_S>0,003</modes_cutting_S>
+            <modes_cutting_S_dimention>мм/мин</modes_cutting_S_dimention>
+            <modes_cutting_n>103</modes_cutting_n>
+            <modes_cutting_n_dimention>об/мин</modes_cutting_n_dimention>
+            <modes_cutting_Vc />
+            <modes_cutting_Vc_dimention>м/мин</modes_cutting_Vc_dimention>
+          </modes_cutting>
+          <labor_rationing>
+            <time_manufacturing>0,485</time_manufacturing>
+            <time_auxiliare>0,13</time_auxiliare>
+          </labor_rationing>
+          <tool info="Круг ПП 400х40х127 91А16-НСТ7К5 35м/с А1 кл.  ГОСТ 2424-83" tool_type="tl" code="12" inifile="tl_opc.ini">
+            <tool_solid>
+              <tool_name>Круг ПП 400х40х127 91А16-НСТ7К5 35м/с А1 кл.</tool_name>
+              <tool_designation />
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+          <tool info="Калибр-скоба 8113-0160   ГОСТ 18362-73" tool_type="skoba" code="13" inifile="skoba_sm.ini">
+            <tool_solid>
+              <tool_name>Калибр-скоба</tool_name>
+              <tool_designation>8113-0160</tool_designation>
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+          <tool info="Калибр-скоба 8113-0159   ГОСТ 18362-73" tool_type="skoba" code="13" inifile="skoba_sm.ini">
+            <tool_solid>
+              <tool_name>Калибр-скоба</tool_name>
+              <tool_designation>8113-0159</tool_designation>
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+          <tool info="Калибр-скоба 8113-0161   ГОСТ 18362-73" tool_type="skoba" code="13" inifile="skoba_sm.ini">
+            <tool_solid>
+              <tool_name>Калибр-скоба</tool_name>
+              <tool_designation>8113-0161</tool_designation>
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+        </machining_step>
+      </operation>
+    </manufacturing_process>
+  </infoTDM>
+</AdemDocument_Info>

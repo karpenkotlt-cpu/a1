@@ -1,0 +1,156 @@
+<?xml version='1.0' encoding='utf-8'?>
+<AdemDocument_Info schemaLocation="http://adem/schemas/mp.xsd">
+  <infoTDM variant="1">
+    <manufacturing_process info="Технологический процесс механической обработки Обозначение:     0.АДХ.024-188.02.003  Наименование:  Кольцо" technological_process_name="tp_meh" code="1" inifile="Tp_meh.ini">
+      <part_name>Кольцо</part_name>
+      <operation info="015  СВЕРЛИЛЬНАЯ 2М112  " nop="dr_op" code="2" inifile="meh_dr_op.INI">
+        <oper_number>015</oper_number>
+        <oper_code>4210</oper_code>
+        <oper_name>СВЕРЛИЛЬНАЯ</oper_name>
+        <machine_tool>
+          <model>2М112</model>
+          <code_base>2</code_base>
+        </machine_tool>
+        <labor_rationing>
+          <koid />
+          <op />
+          <Ksht />
+          <time_auxiliare>0</time_auxiliare>
+          <time_manufacturing>0</time_manufacturing>
+          <time_starting_up_final />
+          <time_piece />
+          <time_piece_calc />
+        </labor_rationing>
+        <machining_step info="Разметить,сверлить 4отв. _8    " machining_step_type="ossv" code="11" inifile="OS_pr.INI">
+          <machining_step_str>Разметить,сверлить 4отв. _8 </machining_step_str>
+          <modes_cutting>
+            <modes_cutting_D_B />
+            <modes_cutting_L />
+            <modes_cutting_t />
+            <modes_cutting_i />
+            <modes_cutting_S />
+            <modes_cutting_S_dimention>0</modes_cutting_S_dimention>
+            <modes_cutting_n />
+            <modes_cutting_n_dimention>0</modes_cutting_n_dimention>
+            <modes_cutting_Vc />
+            <modes_cutting_Vc_dimention>м/мин</modes_cutting_Vc_dimention>
+          </modes_cutting>
+          <labor_rationing>
+            <time_manufacturing />
+            <time_auxiliare />
+          </labor_rationing>
+          <tool info="Сверло 2300-7404  ГОСТ 12122-77 Пластинка   " tool_type="dr" code="12" inifile="dr_tl.ini">
+            <tool_solid>
+              <tool_name>Сверло</tool_name>
+              <tool_designation>2300-7404</tool_designation>
+              <tool_diameter />
+              <tool_qty_teeths />
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_period_stability>60</cutting_plate_period_stability>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+        </machining_step>
+        <machining_step info="Разметить, сверлить  4отв. _4,7   " machining_step_type="ossv" code="11" inifile="OS_pr.INI">
+          <machining_step_str>Разметить, сверлить  4отв. _4,7</machining_step_str>
+          <modes_cutting>
+            <modes_cutting_D_B />
+            <modes_cutting_L />
+            <modes_cutting_t />
+            <modes_cutting_i />
+            <modes_cutting_S />
+            <modes_cutting_S_dimention>0</modes_cutting_S_dimention>
+            <modes_cutting_n />
+            <modes_cutting_n_dimention>0</modes_cutting_n_dimention>
+            <modes_cutting_Vc />
+            <modes_cutting_Vc_dimention>м/мин</modes_cutting_Vc_dimention>
+          </modes_cutting>
+          <labor_rationing>
+            <time_manufacturing />
+            <time_auxiliare />
+          </labor_rationing>
+          <tool info="Сверло 2300-7565  ГОСТ 10902-77 Пластинка   " tool_type="dr" code="12" inifile="dr_tl.ini">
+            <tool_solid>
+              <tool_name>Сверло</tool_name>
+              <tool_designation>2300-7565</tool_designation>
+              <tool_diameter />
+              <tool_qty_teeths />
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_period_stability>60</cutting_plate_period_stability>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+        </machining_step>
+        <machining_step info="Зенковать  _8\90`    " machining_step_type="ossv" code="11" inifile="OS_pr.INI">
+          <machining_step_str>Зенковать  _8\90` </machining_step_str>
+          <modes_cutting>
+            <modes_cutting_D_B />
+            <modes_cutting_L />
+            <modes_cutting_t />
+            <modes_cutting_i />
+            <modes_cutting_S />
+            <modes_cutting_S_dimention>0</modes_cutting_S_dimention>
+            <modes_cutting_n />
+            <modes_cutting_n_dimention>0</modes_cutting_n_dimention>
+            <modes_cutting_Vc />
+            <modes_cutting_Vc_dimention>м/мин</modes_cutting_Vc_dimention>
+          </modes_cutting>
+          <labor_rationing>
+            <time_manufacturing />
+            <time_auxiliare />
+          </labor_rationing>
+          <tool info="Зенкер 2320-2552   ГОСТ 12489-71" tool_type="zen" code="12" inifile="zen_tl.ini">
+            <tool_solid>
+              <tool_name>Зенкер</tool_name>
+              <tool_designation>2320-2552</tool_designation>
+              <tool_diameter />
+            </tool_solid>
+            <cutting_plate>
+              <cutting_plate_material />
+            </cutting_plate>
+          </tool>
+        </machining_step>
+      </operation>
+      <operation info="020  ШЛИФОВАЛЬНАЯ 3Е180  " nop="shl_op" code="2" inifile="meh_shl_op.INI">
+        <oper_number>020</oper_number>
+        <oper_code>4130</oper_code>
+        <oper_name>ШЛИФОВАЛЬНАЯ</oper_name>
+        <machine_tool>
+          <model>3Е180</model>
+          <code_base />
+        </machine_tool>
+        <labor_rationing>
+          <koid />
+          <op />
+          <Ksht />
+          <time_auxiliare>0</time_auxiliare>
+          <time_manufacturing>0</time_manufacturing>
+          <time_starting_up_final />
+          <time_piece />
+          <time_piece_calc />
+        </labor_rationing>
+        <machining_step info="Шлифовать в размер  3 с двух сторон  " machining_step_type="ossv" code="11" inifile="OS_pr.INI">
+          <machining_step_str>Шлифовать в размер  3</machining_step_str>
+          <modes_cutting>
+            <modes_cutting_D_B />
+            <modes_cutting_L />
+            <modes_cutting_t />
+            <modes_cutting_i />
+            <modes_cutting_S />
+            <modes_cutting_S_dimention>0</modes_cutting_S_dimention>
+            <modes_cutting_n />
+            <modes_cutting_n_dimention>0</modes_cutting_n_dimention>
+            <modes_cutting_Vc />
+            <modes_cutting_Vc_dimention>м/мин</modes_cutting_Vc_dimention>
+          </modes_cutting>
+          <labor_rationing>
+            <time_manufacturing />
+            <time_auxiliare />
+          </labor_rationing>
+        </machining_step>
+      </operation>
+    </manufacturing_process>
+  </infoTDM>
+</AdemDocument_Info>

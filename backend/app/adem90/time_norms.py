@@ -370,6 +370,13 @@ def _minutes(lines: Sequence[AdemNormLineDTO], *kinds: AdemNormKind) -> Decimal:
     return sum((line.minutes for line in lines if line.kind in kinds), ZERO)
 
 
+def piece_calculation_time(
+    piece_min_per_part: Decimal, tpz_min_per_batch: Decimal, batch_size: int
+) -> Decimal:
+    """Штучно-калькуляционное время по 00000150.alg."""
+    return piece_min_per_part + tpz_min_per_batch / batch_size
+
+
 def _check_rest_band(profile: TimeProfile, size: Decimal) -> int:
     rest_band = _band(size, profile.rest_bands)
     if rest_band is None:
@@ -516,7 +523,7 @@ def operation_time_case(
     setup = _minutes(lines, "setup")
     preparation = _minutes(lines, "preparation")
     tpz = setup + preparation
-    piece_calculation = piece + tpz / request.batch_size
+    piece_calculation = piece_calculation_time(piece, tpz, request.batch_size)
     return AdemTimeCaseDTO(
         package_version=version,
         machine_model=passport.model,
