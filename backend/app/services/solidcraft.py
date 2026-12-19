@@ -56,6 +56,7 @@ CadOrigin = Literal[
     "scad_solid",
     "scad_simplified",
     "scad_mesh",
+    "step",
 ]
 _JOBS = BoundedSemaphore(2)
 # Пробная модель проверяет, что CLI выполняет команды переноса теми же файлами
@@ -794,6 +795,66 @@ def import_scad(
     return revision
 
 
+def step_revision(stl_id: UUID) -> Revision | None:
+    """Редактируемая версия модели STEP, если она уже построена."""
+    try:
+        revision = load_revision(stl_id)
+    except FileNotFoundError:
+        return None
+    return revision if revision.origin == "step" else None
+
+
+def import_step(
+    data: bytes,
+    expected_volume_mm3: float,
+    expected_bounds_mm: tuple[tuple[float, ...], tuple[float, ...]],
+    owner_id: int,
+    *,
+    revision_id: UUID,
+) -> Revision:
+    """Строит редактируемую версию модели STEP.
+
+    В редактор передано одно тело в системе координат расчёта, поэтому
+    импортированная модель сверяется с измерениями B-Rep исходного импорта
+    теми же допусками, что и расчётная сетка.
+    """
+    version = _require_supported(_binary())
+    with _workdir() as job:
+        (job / "source.step").write_bytes(data)
+        report = _script(
+            job,
+            [step("file.insert_step", path="source.step", link=False)],
+            "--save",
+            "step.json",
+        )
+        if report["body_count"] != 1 or not _has_closed_bodies(report):
+            raise SolidCraftError("SolidCraft не построил одно замкнутое тело STEP.")
+        body = report["bodies"][0]
+        if not math.isclose(
+            body["volume_mm3"], expected_volume_mm3, rel_tol=0.005
+        ) or any(
+            not math.isclose(actual, exact, rel_tol=0, abs_tol=0.05)
+            for side, bound in zip(("min", "max"), expected_bounds_mm, strict=True)
+            for actual, exact in zip(body["bbox"][side], bound, strict=True)
+        ):
+            raise SolidCraftError(
+                "SolidCraft построил тело STEP, которое расходится "
+                "с измерениями импорта."
+            )
+        document = _document(job, "step.json")
+    revision = Revision(
+        id=revision_id,
+        owner_id=owner_id,
+        document=document,
+        origin="step",
+        # Без CAD-правок расчёт продолжает использовать исходную сетку STEP.
+        source_unchanged=True,
+        version=version,
+    )
+    _save_revision(revision)
+    return revision
+
+
 def _export_stl(
     document: str, *, timeout_s: int | None
 ) -> tuple[bytes, MeshMeasurements]:
@@ -854,9 +915,12 @@ def publish(
     timeout_s = _complex_rebuild_timeout() if complex_source else None
     # Винтовая геометрия уже проверена при импорте. Если история та же,
     # расчёт может использовать сохранённую сетку без перестроения.
+    # Модель STEP без CAD-правок тоже не перестраивается: остаётся исходный импорт.
     saved = (
         _previous_stl(parent)
-        if complex_source and unchanged and parent is not None
+        if unchanged
+        and parent is not None
+        and (complex_source or parent.origin == "step")
         else None
     )
     if saved is None:

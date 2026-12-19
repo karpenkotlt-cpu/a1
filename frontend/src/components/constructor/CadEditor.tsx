@@ -28,7 +28,7 @@ interface CadExport {
 interface CadRevision {
   id: string;
   document: string;
-  origin: "native" | "scad_parametric" | "scad_gear" | "scad_worm" | "scad_step" | "scad_solid" | "scad_simplified" | "scad_mesh";
+  origin: "native" | "scad_parametric" | "scad_gear" | "scad_worm" | "scad_step" | "scad_solid" | "scad_simplified" | "scad_mesh" | "step";
   source_scad: string | null;
   version: string;
 }
@@ -42,6 +42,7 @@ const SOURCE_LABELS: Record<CadRevision["origin"], { label: string; description:
   scad_solid: { label: "Многогранное тело", description: "Твёрдое тело из сетки STL. Можно добавлять операции" },
   scad_simplified: { label: "Упрощённое многогранное тело", description: "Редактируемая копия с допуском упрощения до 0,05 мм. Для расчёта без CAD-правок используется исходная сетка" },
   scad_mesh: { label: "Сетка SCAD", description: "Сетка для просмотра. Для вырезов требуется твёрдое тело" },
+  step: { label: "Загруженный STEP", description: "Твёрдое тело из файла STEP. Можно добавлять операции; без правок расчёт идёт по исходной модели" },
 };
 
 function CadToolbarHint({ text, children }: { text: string; children: ReactElement }) {

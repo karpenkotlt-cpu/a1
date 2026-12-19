@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { StepInspectionPanel } from "@/components/constructor/StepInspectionPanel";
 import { SetupReferenceAttachment } from "@/components/constructor/SetupReferencePanel";
@@ -31,10 +32,14 @@ export function ModelPanel({ restoreError, calculatedRecognition }: {
   const setBatchSize = useConstructorStore((s) => s.setBatchSize);
   const materialId = useConstructorStore((s) => s.materialId);
   const token = useAuthStore((s) => s.token);
+  const router = useRouter();
   const stepInput = useRef<HTMLInputElement>(null);
+  const openRequest = useRef<AbortController | null>(null);
   const [importing, setImporting] = useState(false);
   const [preparing, setPreparing] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [prepareError, setPrepareError] = useState<string | null>(null);
+  const [openError, setOpenError] = useState<{ modelId: string; message: string } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [assembly, setAssembly] = useState<{ file: File; catalog: StepAssemblyCatalog } | null>(null);
   const [occurrenceId, setOccurrenceId] = useState("");
@@ -48,9 +53,12 @@ export function ModelPanel({ restoreError, calculatedRecognition }: {
     && inspection.triangle_count > inspection.route_triangle_limit;
   const editablePlate = blankStrategy === "BAR_OR_PLATE"
     && blankShape === "PLATE" && modelMeta?.valid_for_calculation;
+  const busy = importing || preparing || opening;
+
+  useEffect(() => () => openRequest.current?.abort(), []);
 
   async function importStep(file: File, selection?: { id: string; revision: string }) {
-    if (!token || importing || preparing) return;
+    if (!token || busy) return;
     setImporting(true);
     setImportError(null);
     const body = new FormData();
@@ -94,7 +102,7 @@ export function ModelPanel({ restoreError, calculatedRecognition }: {
   }
 
   async function prepareRouteMesh() {
-    if (!token || !modelStlId || importing || preparing) return;
+    if (!token || !modelStlId || busy) return;
     setPreparing(true);
     setPrepareError(null);
     try {
@@ -114,6 +122,33 @@ export function ModelPanel({ restoreError, calculatedRecognition }: {
     }
   }
 
+  /** Строит редактируемую версию загруженного STEP и открывает её в SolidCraft. */
+  async function openInEditor() {
+    if (!token || !modelStlId || busy) return;
+    const controller = new AbortController();
+    openRequest.current = controller;
+    setOpening(true);
+    setOpenError(null);
+    try {
+      const revision = await apiFetch<{ id: string }>(`/cad/from-step/${modelStlId}`, token, {
+        method: "POST", signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (useAuthStore.getState().token !== token) return;
+      if (useConstructorStore.getState().modelStlId !== modelStlId) return;
+      router.push("/constructor/cad?revision=" + encodeURIComponent(revision.id));
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setOpenError({
+        modelId: modelStlId,
+        message: error instanceof Error ? error.message : "Не удалось открыть модель в редакторе.",
+      });
+    } finally {
+      openRequest.current = null;
+      if (!controller.signal.aborted) setOpening(false);
+    }
+  }
+
   return (
     <div className="space-y-3">
       <input ref={stepInput} type="file" accept=".step,.stp" aria-label="Файл STEP" className="hidden"
@@ -122,7 +157,7 @@ export function ModelPanel({ restoreError, calculatedRecognition }: {
           event.target.value = "";
           if (file) void importStep(file);
         }} />
-      <Button type="button" size="sm" variant="outline" disabled={!token || importing || preparing}
+      <Button type="button" size="sm" variant="outline" disabled={!token || busy}
         onClick={() => stepInput.current?.click()}>
         {importing ? "Обработка STEP…" : "Импорт STEP"}
       </Button>
@@ -168,7 +203,7 @@ export function ModelPanel({ restoreError, calculatedRecognition }: {
       )}
       {importError && <p role="alert" className="text-xs text-red-700">{importError}</p>}
       {modelStlId && <div className="flex flex-wrap items-center gap-2 text-[11px]">
-        {modelMeta?.cad_revision_id && (
+        {modelMeta?.cad_revision_id && !step && (
           <Link
             href={"/constructor/cad?revision=" + modelMeta.cad_revision_id}
             className="rounded border px-2 py-1 text-zinc-700 hover:bg-zinc-100"
@@ -221,7 +256,7 @@ export function ModelPanel({ restoreError, calculatedRecognition }: {
           )}
           <div className="flex flex-wrap gap-2">
             {needsRouteMesh && (
-              <Button type="button" size="sm" disabled={!token || importing || preparing}
+              <Button type="button" size="sm" disabled={!token || busy}
                 onClick={() => void prepareRouteMesh()}>
                 {preparing ? "Готовим расчётную сетку…" : "Подготовить расчётную сетку"}
               </Button>
@@ -229,7 +264,23 @@ export function ModelPanel({ restoreError, calculatedRecognition }: {
             {modelMeta?.valid_for_calculation && (
               <Button type="button" size="sm" variant="outline" onClick={openPlan}>План обработки</Button>
             )}
+            {modelMeta?.cad_revision_id ? (
+              <Link
+                href={"/constructor/cad?revision=" + encodeURIComponent(modelMeta.cad_revision_id)}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                Открыть в редакторе
+              </Link>
+            ) : (
+              <Button type="button" size="sm" variant="outline" disabled={!token || busy}
+                onClick={() => void openInEditor()}>
+                {opening ? "Открываем в редакторе…" : "Открыть в редакторе"}
+              </Button>
+            )}
           </div>
+          {openError?.modelId === modelStlId && (
+            <p role="alert" className="text-red-700">{openError.message}</p>
+          )}
           {modelMeta?.valid_for_calculation && materialId == null && (
             <p>Выберите материал в верхней панели для расчёта по модели.</p>
           )}

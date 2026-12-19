@@ -371,6 +371,27 @@ def read_step_report(path: Path, allowance: float) -> dict[str, Any]:
     return {**recognize_solid(solid, allowance), **source}
 
 
+def _export_step(solid: Any, path: Path) -> None:
+    """Записывает выбранное тело в миллиметрах в системе координат расчёта.
+
+    Редактор открывает только это тело: исходник сборки содержит все позиции,
+    а расчёт выполняется по одной из них без размещения в сборке.
+    """
+    from OCP.IFSelect import IFSelect_RetDone
+    from OCP.Interface import Interface_Static
+    from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer
+
+    failed = "Не удалось подготовить STEP для редактора."
+    if not Interface_Static.SetCVal_s("write.step.unit", "MM"):
+        raise StepRejected("export_failed", failed)
+    writer = STEPControl_Writer()
+    if (
+        writer.Transfer(solid, STEPControl_AsIs) != IFSelect_RetDone
+        or writer.Write(str(path)) != IFSelect_RetDone
+    ):
+        raise StepRejected("export_failed", failed)
+
+
 def _tessellate(
     solid: Any, path: Path, *, angle_rad: float = MESH_ANGLE_RAD
 ) -> list[tuple[int, int, int]]:
@@ -469,13 +490,14 @@ def main() -> None:
 
     arguments = sys.argv[3:]
     option = arguments[-1] if arguments else ""
+    export = option == "--export-step"
     compact = option == "--compact"
     face_limit = (
         int(option.removeprefix("--compact-if-over="))
         if option.startswith("--compact-if-over=")
         else None
     )
-    if compact or face_limit is not None:
+    if compact or face_limit is not None or export:
         arguments.pop()
     angle = COMPACT_MESH_ANGLE_RAD if compact else MESH_ANGLE_RAD
     occurrence_id = arguments[0] if arguments else None
@@ -488,7 +510,15 @@ def main() -> None:
         solid, source, positions = _read_worker_input(
             job / "source.step", occurrence_id
         )
-        if positions is not None:
+        if export:
+            if positions is not None:
+                raise StepRejected(
+                    "assembly_selection_required", "Выберите позицию STEP-сборки."
+                )
+            mark_phase("step_export")
+            _export_step(solid, job / "local.step")
+            result = {"source": source}
+        elif positions is not None:
             result = {"positions": positions}
         else:
             result = {"source": {**source, "mesh_angle_rad": angle}}

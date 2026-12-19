@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import logging
 import os
+import shutil
 import subprocess
 import sys
 from collections.abc import Callable
@@ -150,16 +151,10 @@ def _read_worker_mesh(
     return mesh, ImportedStep(source=source, brep=report)
 
 
-def _run_step_job(
-    data: bytes,
-    occurrence_id: str | None,
-    revision_sha256: str | None,
-    *,
-    compact_brep: BrepReport | None = None,
-    route_face_limit: int | None = None,
-    timeout_s: float | None = None,
-    timings: list[StepWorkerTiming] | None = None,
-) -> StepWorkerMeshes | StepAssemblyCatalog:
+def _check_job(
+    data: bytes, occurrence_id: str | None, revision_sha256: str | None
+) -> str:
+    """Общие проверки задания; возвращает SHA-256 исходника."""
     if not is_available():
         raise StepImportError("unavailable", "Импорт STEP требует настроенного OCP.")
     if len(data) > settings.step_max_mb * 1024 * 1024:
@@ -173,68 +168,96 @@ def _run_step_job(
         raise StepImportError(
             "revision_mismatch", "Файл изменился. Откройте список позиций STEP заново."
         )
+    return revision
+
+
+def _launch_worker(
+    job: Path,
+    data: bytes,
+    occurrence_id: str | None,
+    options: list[str],
+    timeout_s: float,
+    *,
+    compact: bool = False,
+) -> StepImportError | None:
+    """Запускает процесс воркера с исходником и возвращает ошибку задания."""
+    (job / "source.step").write_bytes(data)
+    arguments = [
+        sys.executable,
+        "-m",
+        "app.services.step_worker",
+        str(job),
+        str(settings.step_worker_memory_mb),
+    ]
+    if occurrence_id is not None:
+        arguments.append(occurrence_id)
+    arguments.extend(options)
+    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    environment = {
+        **os.environ,
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+    }
+    try:
+        process = subprocess.run(
+            arguments,
+            cwd=Path(__file__).resolve().parents[2],
+            env=environment,
+            timeout=timeout_s,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=flags,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        logger.warning(
+            "STEP worker timeout: phase=%s timeout_s=%g input_bytes=%d compact=%s",
+            _worker_phase(job),
+            timeout_s,
+            len(data),
+            compact,
+        )
+        return StepImportError(
+            "timeout", f"Превышено время обработки STEP. Лимит: {timeout_s:g} с."
+        )
+    except OSError as exc:
+        raise StepImportError("worker_failed", "Воркер STEP недоступен.") from exc
+    if process.returncode:
+        logger.warning(
+            "STEP worker failed: phase=%s exit_code=%s input_bytes=%d",
+            _worker_phase(job),
+            process.returncode,
+            len(data),
+        )
+        return StepImportError("worker_failed", "Воркер STEP завершился с ошибкой.")
+    return None
+
+
+def _run_step_job(
+    data: bytes,
+    occurrence_id: str | None,
+    revision_sha256: str | None,
+    *,
+    compact_brep: BrepReport | None = None,
+    route_face_limit: int | None = None,
+    timeout_s: float | None = None,
+    timings: list[StepWorkerTiming] | None = None,
+) -> StepWorkerMeshes | StepAssemblyCatalog:
+    revision = _check_job(data, occurrence_id, revision_sha256)
     compact = compact_brep is not None
+    options: list[str] = []
+    if compact:
+        options.append("--compact")
+    elif route_face_limit is not None:
+        options.append(f"--compact-if-over={route_face_limit}")
+    timeout = settings.step_timeout_s if timeout_s is None else timeout_s
     with TemporaryDirectory(prefix="qcs-step-") as directory:
         job = Path(directory)
-        (job / "source.step").write_bytes(data)
-        arguments = [
-            sys.executable,
-            "-m",
-            "app.services.step_worker",
-            directory,
-            str(settings.step_worker_memory_mb),
-        ]
-        if occurrence_id is not None:
-            arguments.append(occurrence_id)
-        if compact:
-            arguments.append("--compact")
-        elif route_face_limit is not None:
-            arguments.append(f"--compact-if-over={route_face_limit}")
-        flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-        environment = {
-            **os.environ,
-            "OPENBLAS_NUM_THREADS": "1",
-            "OMP_NUM_THREADS": "1",
-        }
-        timeout = settings.step_timeout_s if timeout_s is None else timeout_s
         result_path = job / "result.json"
-        worker_error: StepImportError | None = None
         started = monotonic()
-        try:
-            process = subprocess.run(
-                arguments,
-                cwd=Path(__file__).resolve().parents[2],
-                env=environment,
-                timeout=timeout,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                creationflags=flags,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            logger.warning(
-                "STEP worker timeout: phase=%s timeout_s=%g input_bytes=%d compact=%s",
-                _worker_phase(job),
-                timeout,
-                len(data),
-                compact,
-            )
-            worker_error = StepImportError(
-                "timeout", f"Превышено время обработки STEP. Лимит: {timeout:g} с."
-            )
-        except OSError as exc:
-            raise StepImportError("worker_failed", "Воркер STEP недоступен.") from exc
-        else:
-            if process.returncode:
-                logger.warning(
-                    "STEP worker failed: phase=%s exit_code=%s input_bytes=%d",
-                    _worker_phase(job),
-                    process.returncode,
-                    len(data),
-                )
-                worker_error = StepImportError(
-                    "worker_failed", "Воркер STEP завершился с ошибкой."
-                )
+        worker_error = _launch_worker(
+            job, data, occurrence_id, options, timeout, compact=compact
+        )
         process_seconds = monotonic() - started
         # A compact attempt can fail after the primary mesh has been published.
         if worker_error is not None and (
@@ -420,22 +443,7 @@ async def _process_upload(
     return stl_id, mesh_bytes, mesh, metadata
 
 
-def _read_original_step(stl_id: UUID) -> tuple[bytes, ImportedStep]:
-    metadata = load_metadata(stl_id)
-    if metadata is None or metadata.source.format != "step":
-        raise StepImportError(
-            "step_not_found", "Исходный STEP для этой модели недоступен."
-        )
-    ranges = metadata.source.face_triangle_ranges
-    if (
-        not ranges
-        or ranges[-1][2] <= prismatic_route.MAX_FACES
-        or metadata.brep.part_family == "turning_candidate"
-    ):
-        raise StepImportError(
-            "route_mesh_not_needed",
-            "Модель уже подходит для своего расчётного маршрута.",
-        )
+def _read_step_file(stl_id: UUID, metadata: ImportedStep) -> bytes:
     path = stl_storage_path(stl_id).with_suffix(".step")
     limit = settings.step_max_mb * 1024 * 1024
     try:
@@ -453,7 +461,79 @@ def _read_original_step(stl_id: UUID) -> tuple[bytes, ImportedStep]:
         raise StepImportError(
             "revision_mismatch", "Сохранённая ревизия STEP изменилась."
         )
-    return data, metadata
+    return data
+
+
+def read_step_source(stl_id: UUID) -> tuple[bytes, ImportedStep]:
+    """Исходник и снимок любой сохранённой модели STEP."""
+    metadata = load_metadata(stl_id)
+    if metadata is None or metadata.source.format != "step":
+        raise StepImportError(
+            "step_not_found", "Исходный STEP для этой модели недоступен."
+        )
+    return _read_step_file(stl_id, metadata), metadata
+
+
+def _read_original_step(stl_id: UUID) -> tuple[bytes, ImportedStep]:
+    metadata = load_metadata(stl_id)
+    if metadata is None or metadata.source.format != "step":
+        raise StepImportError(
+            "step_not_found", "Исходный STEP для этой модели недоступен."
+        )
+    ranges = metadata.source.face_triangle_ranges
+    if (
+        not ranges
+        or ranges[-1][2] <= prismatic_route.MAX_FACES
+        or metadata.brep.part_family == "turning_candidate"
+    ):
+        raise StepImportError(
+            "route_mesh_not_needed",
+            "Модель уже подходит для своего расчётного маршрута.",
+        )
+    return _read_step_file(stl_id, metadata), metadata
+
+
+def _export_step_source(
+    data: bytes, occurrence_id: str | None, revision_sha256: str | None
+) -> bytes:
+    _check_job(data, occurrence_id, revision_sha256)
+    with TemporaryDirectory(prefix="qcs-step-editor-") as directory:
+        job = Path(directory)
+        if error := _launch_worker(
+            job, data, occurrence_id, ["--export-step"], settings.step_timeout_s
+        ):
+            raise error
+        try:
+            output = WorkerResult.model_validate_json(
+                (job / "result.json").read_bytes()
+            )
+            if output.error_code:
+                raise StepImportError(
+                    output.error_code, output.message or "Проверьте STEP."
+                )
+            return (job / "local.step").read_bytes()
+        except (OSError, ValueError) as exc:
+            raise StepImportError(
+                "worker_failed", "Не удалось подготовить STEP для редактора."
+            ) from exc
+
+
+async def export_editor_step(stl_id: UUID) -> tuple[bytes, ImportedStep]:
+    """STEP выбранного тела в системе координат расчёта — исходник для редактора.
+
+    Воркер записывает одно тело в миллиметрах: исходник сборки содержит все
+    позиции, а расчёт выполняется по выбранной без размещения в сборке.
+    """
+    data, metadata = await asyncio.to_thread(read_step_source, stl_id)
+    position = metadata.source.assembly_position
+    async with _slots:
+        source = await asyncio.to_thread(
+            _export_step_source,
+            data,
+            position.occurrence_id if position else None,
+            metadata.source.revision_sha256 if position else None,
+        )
+    return source, metadata
 
 
 async def prepare_saved_step(stl_id: UUID) -> SavedStep:
@@ -488,6 +568,37 @@ def _save_step(data: bytes, mesh_bytes: bytes, metadata: ImportedStep) -> UUID:
                 item.unlink(missing_ok=True)
         raise StepImportError("storage_failed", "Не удалось сохранить STEP.") from exc
     return stl_id
+
+
+def copy_step_source(source_id: UUID, target_id: UUID) -> ImportedStep | None:
+    """Переносит исходник и снимок STEP на версию, переданную без CAD-правок.
+
+    None означает, что исходная модель не STEP или её сетка изменилась:
+    тогда новая версия остаётся обычной STL.
+    """
+    metadata = load_metadata(source_id)
+    if metadata is None or metadata.source.format != "step":
+        return None
+    target = stl_storage_path(target_id)
+    try:
+        data = target.read_bytes()
+    except OSError as exc:
+        raise StepImportError(
+            "storage_failed", "Не удалось прочитать сетку модели."
+        ) from exc
+    if hashlib.sha256(data).hexdigest() != metadata.source.mesh_sha256:
+        return None
+    try:
+        target.with_suffix(".step.json").write_text(
+            metadata.model_dump_json(), encoding="utf-8"
+        )
+        shutil.copyfile(
+            stl_storage_path(source_id).with_suffix(".step"),
+            target.with_suffix(".step"),
+        )
+    except OSError as exc:
+        raise StepImportError("storage_failed", "Не удалось сохранить STEP.") from exc
+    return metadata
 
 
 def load_metadata(stl_id: UUID, mesh_sha256: str | None = None) -> ImportedStep | None:
