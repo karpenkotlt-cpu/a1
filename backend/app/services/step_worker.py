@@ -394,6 +394,7 @@ def _tessellate(
     mapping: list[tuple[int, int, int]] = []
     faces = TopExp_Explorer(solid, TopAbs_FACE)
     triangle = struct.Struct("<12fH")
+    vertex32 = struct.Struct("<3f")
     triangle_count = 0
     with path.open("wb") as output:
         output.write(b"QCS STEP".ljust(84, b"\0"))
@@ -412,11 +413,19 @@ def _tessellate(
                 for index in range(1, mesh.NbNodes() + 1)
             ]
             flip = face.Orientation() == TopAbs_REVERSED
+            start = triangle_count
             for index in range(1, mesh.NbTriangles() + 1):
                 a, b, c = mesh.Triangle(index).Get()
                 if flip:
                     b, c = c, b
                 p, q, r = vertices[a - 1], vertices[b - 1], vertices[c - 1]
+                # The OCCT mesher leaves degenerate triangles on sphere poles
+                # (two vertices coincide). In binary STL such a triangle adds
+                # an unpaired loop edge, so the merged mesh is not watertight;
+                # dropping it keeps the mesh closed without moving geometry.
+                corners = (vertex32.pack(*p), vertex32.pack(*q), vertex32.pack(*r))
+                if len(set(corners)) < 3:
+                    continue
                 ux, uy, uz = (q[k] - p[k] for k in range(3))
                 vx, vy, vz = (r[k] - p[k] for k in range(3))
                 nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
@@ -427,8 +436,7 @@ def _tessellate(
                     else (0, 0, 0)
                 )
                 output.write(triangle.pack(*normal, *p, *q, *r, 0))
-            start = triangle_count
-            triangle_count += mesh.NbTriangles()
+                triangle_count += 1
             mapping.append((len(mapping) + 1, start, triangle_count))
         output.seek(80)
         output.write(struct.pack("<I", triangle_count))

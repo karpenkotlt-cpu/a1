@@ -32,6 +32,7 @@ def _step_file(path: Path, kind: str, unit: str = "MM") -> bytes:
         BRepPrimAPI_MakeBox,
         BRepPrimAPI_MakeCone,
         BRepPrimAPI_MakeCylinder,
+        BRepPrimAPI_MakeSphere,
     )
     from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
     from OCP.IFSelect import IFSelect_RetDone
@@ -66,6 +67,8 @@ def _step_file(path: Path, kind: str, unit: str = "MM") -> bytes:
             else BRepPrimAPI_MakeBox(gp_Pnt(28, -1, 8), 8, 24, 9).Shape()
         )
         shape = BRepAlgoAPI_Cut(blank, cut).Shape()
+    elif kind == "sphere":
+        shape = BRepPrimAPI_MakeSphere(25.0).Shape()
     else:
         shape = BRepPrimAPI_MakeBox(30, 20, 16).Shape()
     writer = STEPControl_Writer()
@@ -283,6 +286,40 @@ def test_step_geometry_and_restoration(
             client.get(quote_path + "/replay", headers=api_headers).json()["status"]
             == "matches"
         )
+
+
+@requires_ocp
+def test_step_sphere_imports_watertight(
+    client: TestClient,
+    api_headers: dict[str, str],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The OCCT mesher leaves degenerate triangles on the sphere poles. They
+    # used to break mesh watertightness after STL vertex merging, and the
+    # import failed with mesh_deviation although volume and extents matched.
+    monkeypatch.setattr(settings, "stl_storage_dir", str(tmp_path / "uploads"))
+    payload = _step_file(tmp_path / "ball.step", "sphere")
+    upload = client.post(
+        "/api/v1/scad/upload-step",
+        headers=api_headers,
+        files={"file": ("ball.step", payload)},
+    )
+    assert upload.status_code == 200, upload.text
+    body = upload.json()
+    assert body["is_watertight"] is True
+    assert body["valid_for_calculation"] is True
+    assert body["v_net_cm3"] == pytest.approx(65.4498, rel=0.005)
+    assert body["bbox_mm"] == pytest.approx([50, 50, 50], abs=0.012)
+    result = body["recognition"]
+    assert result["source"]["format"] == "step"
+    assert result["source"]["face_triangle_ranges"]
+    assert result["geometry_summary"]["bbox_dimensions_mm"] == pytest.approx(
+        [50, 50, 50]
+    )
+    assert result["geometry_summary"]["part_volume_mm3"] == pytest.approx(
+        65449.85, rel=1e-6
+    )
 
 
 @requires_ocp

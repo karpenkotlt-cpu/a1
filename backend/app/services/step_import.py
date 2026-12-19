@@ -31,6 +31,7 @@ from app.services.model_pipeline import (
     measure_uploaded_stl,
     stl_storage_path,
 )
+from app.services.step_worker import MESH_DEVIATION_MM
 
 logger = logging.getLogger(__name__)
 
@@ -286,20 +287,41 @@ def _run_step_job(
         return StepWorkerMeshes(primary, candidate)
 
 
-def _validated_mesh(data: bytes, report: BrepReport) -> MeshMeasurements:
+def _validated_mesh(
+    data: bytes, report: BrepReport, mesh_deviation_mm: float | None
+) -> MeshMeasurements:
     mesh = measure_uploaded_stl(data)
-    exact_extents = [high - low for low, high in zip(*report.bounds_mm, strict=True)]
-    if (
-        not mesh.valid_for_calculation
-        or abs(mesh.volume_mm3 - report.part_volume_mm3) / report.part_volume_mm3
-        > 0.005
-        or any(
-            abs(actual - exact) > 0.01
-            for actual, exact in zip(mesh.extents_mm, exact_extents, strict=True)
-        )
-    ):
+    if not mesh.valid_for_calculation:
         raise StepImportError(
-            "mesh_deviation", "Тесселяция STEP расходится с измерениями B-Rep."
+            "mesh_not_closed", "Тесселяция STEP не замкнута. Проверьте деталь."
+        )
+    exact_extents = [high - low for low, high in zip(*report.bounds_mm, strict=True)]
+    # An inscribed mesh undershoots a curved extent by up to one deflection
+    # per side, so the budget is two deflections plus a margin for the
+    # mesher overshooting its own target.
+    extent_tolerance = 2 * (mesh_deviation_mm or MESH_DEVIATION_MM) + 0.001
+    extent_diffs = [
+        actual - exact
+        for actual, exact in zip(mesh.extents_mm, exact_extents, strict=True)
+    ]
+    volume_error = abs(mesh.volume_mm3 - report.part_volume_mm3) / (
+        report.part_volume_mm3
+    )
+    problems: list[str] = []
+    if any(abs(diff) > extent_tolerance for diff in extent_diffs):
+        axis, diff = max(enumerate(extent_diffs), key=lambda item: abs(item[1]))
+        problems.append(
+            f"габарит по оси {axis + 1} — {abs(diff):.4f} мм "
+            f"при допуске {extent_tolerance:.4f} мм"
+        )
+    if volume_error > 0.005:
+        problems.append(f"объём — {100 * volume_error:.2f}% при допуске 0.50%")
+    if problems:
+        raise StepImportError(
+            "mesh_deviation",
+            "Тесселяция STEP расходится с измерениями B-Rep: "
+            + "; ".join(problems)
+            + ".",
         )
     return mesh
 
@@ -336,7 +358,7 @@ def _validate_compact_mesh(
         or [face for face, _, _ in ranges] != [face for face, _, _ in old_ranges]
     ):
         return None
-    mesh = _validated_mesh(data_stl, metadata.brep)
+    mesh = _validated_mesh(data_stl, metadata.brep, metadata.source.mesh_deviation_mm)
     source = compact.source.model_copy(
         update={"initial_triangle_count": old_ranges[-1][2]}
     )
@@ -360,7 +382,7 @@ def prepare_step_upload(
     if isinstance(result, StepAssemblyCatalog):
         return result
     mesh_bytes, metadata = result.primary
-    mesh = _validated_mesh(mesh_bytes, metadata.brep)
+    mesh = _validated_mesh(mesh_bytes, metadata.brep, metadata.source.mesh_deviation_mm)
     if result.compact is not None:
         try:
             if candidate := _validate_compact_mesh(result.compact, metadata):
