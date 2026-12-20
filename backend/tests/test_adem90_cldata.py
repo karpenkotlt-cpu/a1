@@ -42,6 +42,8 @@ def test_original_cldata_matches_native_adem_report_and_tdm() -> None:
     assert result.time.feed_min == pytest.approx(1.13542665092799, abs=2e-8)
     assert result.time.adem_machine_min == pytest.approx(1.37122871642883, abs=2e-8)
     assert result.time.threading_min == pytest.approx(0.08)
+    assert result.time.thread_pass_count == 4
+    assert result.time.thread_travel_mm == pytest.approx(20)
     assert result.time.machine_min == pytest.approx(1.45122871642883, abs=2e-8)
     assert result.time.feed_min == pytest.approx(
         result.time.feed_motion_min + result.time.feed_dwell_min
@@ -67,6 +69,7 @@ def test_original_cldata_matches_native_adem_report_and_tdm() -> None:
         )
         assert step.time.feed_min == pytest.approx(feed, abs=2e-8)
         assert step.time.adem_machine_min == pytest.approx(machine, abs=2e-8)
+        assert step.time.thread_pass_count == (4 if obj == 12 else 0)
     assert [tool.tool_position for tool in result.tools] == [1, 2, 5, 8, 9]
     assert sum(tool.time.machine_min for tool in result.tools) == pytest.approx(
         result.time.machine_min

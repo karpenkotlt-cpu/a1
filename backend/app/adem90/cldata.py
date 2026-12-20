@@ -168,6 +168,8 @@ class _Time:
     rapid_travel_mm: float = 0.0
     idle: float = 0.0
     thread: float = 0.0
+    thread_travel_mm: float = 0.0
+    thread_pass_count: int = 0
 
     @property
     def feed_min(self) -> float:
@@ -181,6 +183,8 @@ class _Time:
         self.rapid_travel_mm += other.rapid_travel_mm
         self.idle += other.idle
         self.thread += other.thread
+        self.thread_travel_mm += other.thread_travel_mm
+        self.thread_pass_count += other.thread_pass_count
 
     def dto(self) -> AdemClDataMachiningDTO:
         legacy = self.feed_motion + self.feed_dwell + self.rapid + self.idle
@@ -193,6 +197,8 @@ class _Time:
             rapid_travel_mm=self.rapid_travel_mm,
             idle_min=self.idle,
             threading_min=self.thread,
+            thread_travel_mm=self.thread_travel_mm,
+            thread_pass_count=self.thread_pass_count,
             adem_machine_min=legacy,
             machine_min=legacy + self.thread,
         )
@@ -341,6 +347,8 @@ class _Reader:
                 elapsed = _segment_min(length, state.spindle_rpm * abs(pitch), True)
                 time = self.steps[program, obj, state.tool]
                 time.thread += scale * elapsed
+                time.thread_travel_mm += scale * length
+                time.thread_pass_count += scale
                 time.feed_travel_mm += scale * length
             elif code == 223:
                 self.call(r, state, program, obj, scale, stack)

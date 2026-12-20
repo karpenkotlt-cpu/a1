@@ -10,6 +10,8 @@ class AdemClDataMachiningDTO(BaseModel):
     rapid_travel_mm: float
     idle_min: float
     threading_min: float
+    thread_travel_mm: float = 0.0
+    thread_pass_count: int = 0
     adem_machine_min: float
     machine_min: float
 

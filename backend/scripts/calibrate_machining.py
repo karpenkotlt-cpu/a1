@@ -15,9 +15,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.adem90.cldata import calculate_cldata
 from app.adem90.tdm_xml import parse_tdm_xml
 from app.domain.dto.calculation import CalculationResultDTO
-from app.domain.dto.quote import QuoteDetailDTO
+from app.domain.dto.quote import QuoteDetailDTO, QuoteRecalculationDTO
 from app.domain.dto.time_norms import TimeSourceDTO
 from app.domain.engine.separate_costing import sum_known
+from scripts.turning_calibration import compare_second_setup
 
 Family = Literal["shaft", "bushing", "plate", "housing", "gear", "rework"]
 NonNegative = Annotated[Decimal, Field(ge=0)]
@@ -460,11 +461,21 @@ def main() -> None:
     mode.add_argument("--adem-xml", type=Path, help="Control XML from ADEM")
     parser.add_argument("--adem-cldata", type=Path, help="Main CLDATA program")
     parser.add_argument("--adem-subprograms", type=Path, help="CLDATA subprograms")
+    parser.add_argument(
+        "--turning-result", type=Path, help="Internal quote recalculation JSON"
+    )
+    parser.add_argument(
+        "--turning-stl", type=Path, help="STL from the same recalculation"
+    )
     args = parser.parse_args()
     if args.adem_subprograms is not None and args.adem_cldata is None:
         parser.error("--adem-subprograms requires --adem-cldata")
     if args.adem_cldata is not None and args.adem_xml is None:
         parser.error("--adem-cldata requires --adem-xml")
+    if (args.turning_result is None) != (args.turning_stl is None):
+        parser.error("--turning-result and --turning-stl must be used together")
+    if args.turning_result is not None and args.adem_cldata is None:
+        parser.error("Turning comparison requires --adem-cldata")
 
     try:
         if args.schema:
@@ -483,6 +494,13 @@ def main() -> None:
                     document=document,
                 )
                 payload["cldata"] = cldata.model_dump(mode="json")
+                if args.turning_result is not None:
+                    calculation = QuoteRecalculationDTO.model_validate_json(
+                        args.turning_result.read_bytes()
+                    )
+                    payload["turning_comparison"] = compare_second_setup(
+                        calculation, args.turning_stl.read_bytes(), cldata
+                    )
         else:
             dataset = PilotDataset.model_validate_json(args.dataset.read_bytes())
             payload = evaluate(dataset, args.dataset.parent)

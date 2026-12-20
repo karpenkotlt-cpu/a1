@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
+from numpy.typing import NDArray
 
 from app.domain.engine import process_planner as turning
 from app.domain.engine import route_geometry
@@ -174,6 +175,50 @@ def _external_cut(
     return volume, route_geometry._ranges(mask)
 
 
+def _radius_gap(radius: float, band: tuple[float, float]) -> float:
+    return max(band[0] - radius, radius - band[1], 0.0)
+
+
+def _thread_faces(
+    sections: list[_Section],
+    z: NDArray[np.float64],
+    radii: NDArray[np.float64],
+    walls: NDArray[np.bool_],
+    point_z: float,
+    band: tuple[float, float],
+    *,
+    external: bool,
+    sample_step: float,
+) -> NDArray[np.bool_]:
+    # Keep the contiguous wall selected in CAD, including cosmetic threads on a
+    # smooth wall. These bounds describe only the highlight, not the cutting length.
+    inner, outer = band
+    tolerance = max(0.08, (outer - inner) * 0.2)
+
+    def matches(section: _Section) -> bool:
+        candidates = section.radius_bands[:1] if external else section.radius_bands[1:]
+        return any(
+            abs(a - inner) <= tolerance and abs(b - outer) <= tolerance
+            for a, b in candidates
+        )
+
+    low = high = point_z
+    for section in reversed(sections):
+        if section.z < point_z:
+            if not matches(section):
+                break
+            low = section.z
+    for section in sections:
+        if section.z > point_z:
+            if not matches(section):
+                break
+            high = section.z
+
+    on_wall = walls & (radii.min(axis=1) >= inner - tolerance)
+    on_wall &= radii.max(axis=1) <= outer + tolerance
+    return on_wall & (z >= low - sample_step / 2) & (z <= high + sample_step / 2)
+
+
 def plan(
     triangles: list[turning.Triangle],
     volume: float,
@@ -192,9 +237,11 @@ def plan(
     if length <= 0.5:
         return None
     mid = (lo + hi) / 2
+    center = (x, y)
+    sample_step = length / 48
     sections = [
-        _section(mesh, float(z), (x, y))
-        for z in np.linspace(lo + length / 96, hi - length / 96, 48)
+        _section(mesh, float(z), center)
+        for z in np.linspace(lo + sample_step / 2, hi - sample_step / 2, 48)
     ]
     if any(len(section.radius_bands) not in (2, 4) for section in sections):
         return None
@@ -213,39 +260,61 @@ def plan(
         return None
     # Open from the larger entrance, then machine the opposite end after reversal.
     first = 0 if mouth_diameters[0] >= mouth_diameters[1] else 1
+    z = mesh.centers[:, 2]
+    xy = mesh.centers[:, :2] - center
+    radii = np.linalg.norm(mesh.vertices[:, :, :2] - center, axis=2)
+    radial_normal = np.sum(mesh.normals[:, :2] * xy, axis=1)
+    normal_limit = 0.05 * np.linalg.norm(xy, axis=1)
+    outward = radial_normal > normal_limit
+    inward = radial_normal < -normal_limit
+    thread_faces = np.zeros(len(triangles), dtype=np.bool_)
     thread_steps = []
     for thread in threads:
         point = route_geometry.axial_point(thread.point, axis) if thread.point else None
         side: Literal["internal", "external"] | None = None
+        band = None
         if point and lo < point[2] < hi:
-            bands = _section(mesh, point[2], (x, y)).radius_bands
+            bands = _section(mesh, point[2], center).radius_bands
             if len(bands) >= 2:
                 radius = math.hypot(point[0] - x, point[1] - y)
-                outer = bands[0]
-                external = max(outer[0] - radius, radius - outer[1], 0.0)
-                internal = min(
-                    max(small - radius, radius - large, 0.0)
-                    for small, large in bands[1:]
-                )
+                inner_band = min(bands[1:], key=lambda b: _radius_gap(radius, b))
+                external = _radius_gap(radius, bands[0])
+                internal = _radius_gap(radius, inner_band)
                 if min(external, internal) <= 0.6 and abs(internal - external) > 0.25:
                     side = "external" if external < internal else "internal"
+                    band = bands[0] if side == "external" else inner_band
         setup = (1 if int(point[2] >= mid) == first else 2) if point and side else 3
         span = (
-            _external_span(mesh, sections, (x, y), point[2], thread)
+            _external_span(mesh, sections, center, point[2], thread)
             if point and side == "external"
             else None
         )
         step = _thread_operation(thread, point, setup, side, span)
         if span is not None:
-            removed, faces = _external_cut(mesh, sections, (x, y), thread, span)
+            removed, faces = _external_cut(mesh, sections, center, thread, span)
             step = replace(step, volume_mm3=removed, face_ranges=faces)
+        if not step.face_ranges and point and band is not None:
+            selected = _thread_faces(
+                sections,
+                z,
+                radii,
+                outward if side == "external" else inward,
+                point[2],
+                band,
+                external=side == "external",
+                sample_step=sample_step,
+            )
+            step = replace(step, face_ranges=route_geometry._ranges(selected))
+        for face_start, face_end in step.face_ranges:
+            thread_faces[face_start:face_end] = True
         thread_steps.append(step)
 
-    finished_diameter = float(
-        2 * np.max(np.linalg.norm(mesh.vertices[:, :, :2] - (x, y), axis=2))
-    )
+    finished_diameter = 2 * float(np.max(radii))
     stock = stock or select_round_stock(round(finished_diameter, 3), length)
     rows: list[turning.RecognizedFeature] = []
+
+    def ring(start: float, end: float, inner: float, outer: float) -> turning.RadialCut:
+        return turning.RadialCut(x, y, start, end, inner, outer)
 
     def add(
         code: str,
@@ -256,7 +325,13 @@ def plan(
         diameter: float = 0.0,
         *,
         through: bool = False,
+        faces: NDArray[np.bool_] | None = None,
+        zone: turning.RadialCut | None = None,
     ) -> None:
+        # A thread keeps its own surface area even when it overlaps the turning setup.
+        face_ranges = (
+            route_geometry._ranges(faces & ~thread_faces) if faces is not None else ()
+        )
         rows.append(
             turning.RecognizedFeature(
                 step_order=0,
@@ -270,13 +345,25 @@ def plan(
                 volume_mm3=0,
                 feature_id=f"turn-{setup}-{code}",
                 through=through,
+                face_ranges=face_ranges,
+                cut_zones=(zone,) if zone is not None and not face_ranges else (),
+                show_cut_zone=zone is not None and not face_ranges,
             )
         )
 
     allowance = stock.facing_allowance_mm / 2
+    stock_radius = stock.diameter_mm / 2
+    stock_start = lo - allowance - stock.saw_kerf_mm
     if stock.saw_kerf_mm:
-        start = lo - allowance - stock.saw_kerf_mm
-        add("sawing", "Отрезать заготовку", 0, start, lo - allowance, stock.diameter_mm)
+        add(
+            "sawing",
+            "Отрезать заготовку",
+            0,
+            stock_start,
+            lo - allowance,
+            stock.diameter_mm,
+            zone=ring(stock_start, lo - allowance, 0, stock_radius),
+        )
     for setup, side_index in enumerate((first, 1 - first), start=1):
         side_sections = halves[side_index]
         start, end = (lo, mid) if side_index == 0 else (mid, hi)
@@ -285,7 +372,38 @@ def plan(
         )
         outside = 2 * max(s.radius_bands[0][1] for s in side_sections)
         bore = mouth_diameters[side_index]
-        add("facing", "Подрезать торец", setup, face_lo, face_hi, stock.diameter_mm)
+        end_face = lo if side_index == 0 else hi
+        in_setup = (z >= start) & (z <= end)
+        face = (np.abs(z - end_face) <= 0.01) & (np.abs(mesh.normals[:, 2]) > 0.9)
+        groove = [s for s in side_sections if len(s.radius_bands) == 4]
+        groove_faces = np.zeros(len(triangles), dtype=np.bool_)
+        if groove:
+            groove_low = min(s.radius_bands[2][0] for s in groove)
+            groove_high = max(s.radius_bands[1][1] for s in groove)
+            groove_start = max(start, groove[0].z - sample_step / 2)
+            groove_end = min(end, groove[-1].z + sample_step / 2)
+            groove_faces = (
+                (z >= groove_start)
+                & (z <= groove_end)
+                & (radii.min(axis=1) >= groove_low - 0.08)
+                & (radii.max(axis=1) <= groove_high + 0.08)
+            )
+        outside_faces = in_setup & outward & ~groove_faces
+        bore_faces = in_setup & inward & ~groove_faces
+        outside_zone = ring(
+            start, end, min(s.radius_bands[0][0] for s in side_sections), stock_radius
+        )
+        bore_zone = ring(start, end, pilot / 2, bore / 2)
+        add(
+            "facing",
+            "Подрезать торец",
+            setup,
+            face_lo,
+            face_hi,
+            stock.diameter_mm,
+            faces=face,
+            zone=ring(face_lo, face_hi, 0, stock_radius),
+        )
         add(
             "turning_rough",
             "Точить наружную поверхность начерно",
@@ -293,6 +411,8 @@ def plan(
             start,
             end,
             outside,
+            faces=outside_faces,
+            zone=outside_zone,
         )
         add(
             "turning_finish",
@@ -301,10 +421,24 @@ def plan(
             start,
             end,
             outside,
+            faces=outside_faces,
+            zone=outside_zone,
         )
         if setup == 1:
-            end_face = lo if side_index == 0 else hi
-            add("centering", "Центровать торец", setup, end_face, end_face)
+            center_depth = pilot / 4
+            a, b = (
+                (end_face, end_face + center_depth)
+                if side_index == 0
+                else (end_face - center_depth, end_face)
+            )
+            add(
+                "centering",
+                "Центровать торец",
+                setup,
+                end_face,
+                end_face,
+                zone=ring(a, b, 0, center_depth),
+            )
             add(
                 "drilling",
                 "Сверлить заготовку напроход",
@@ -313,6 +447,7 @@ def plan(
                 hi,
                 pilot,
                 through=True,
+                zone=ring(lo, hi, 0, pilot / 2),
             )
             if bore - pilot >= 3:
                 add(
@@ -322,6 +457,7 @@ def plan(
                     start,
                     end,
                     bore,
+                    zone=bore_zone,
                 )
         add(
             "boring_rough",
@@ -330,6 +466,8 @@ def plan(
             start,
             end,
             bore,
+            faces=bore_faces,
+            zone=bore_zone,
         )
         add(
             "boring_finish",
@@ -338,8 +476,9 @@ def plan(
             start,
             end,
             bore,
+            faces=bore_faces,
+            zone=bore_zone,
         )
-        groove = [s for s in side_sections if len(s.radius_bands) == 4]
         if groove:
             add(
                 "grooving",
@@ -347,7 +486,9 @@ def plan(
                 setup,
                 groove[0].z,
                 groove[-1].z,
-                2 * max(s.radius_bands[1][1] for s in groove),
+                2 * groove_high,
+                faces=groove_faces,
+                zone=ring(groove_start, groove_end, groove_low, groove_high),
             )
         rows.extend(s for s in thread_steps if s.setup_number == setup)
     rows.extend(s for s in thread_steps if s.setup_number == 3)
@@ -366,9 +507,8 @@ def plan(
         net_volume_mm3=volume,
         removed_volume_mm3=max(blank_volume - volume, 0.0),
         groove_count=sum(step.operation_code == "grooving" for step in rows),
-        stock_center_xy=(x, y),
-        mesh_face_count=len(triangles)
-        if any(s.face_ranges for s in thread_steps)
-        else None,
+        stock_center_xy=center,
+        stock_z_start_mm=stock_start,
+        mesh_face_count=len(triangles),
         diagnostics=("Последовательность по осевому профилю и признакам резьбы CAD.",),
     )
