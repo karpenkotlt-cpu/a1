@@ -261,6 +261,8 @@ class RecognizedFeature:
     milling_direction: tuple[float, float, float] | None = None
     outside_profile: bool = False
     recess_kind: Literal["pocket", "slot"] | None = None
+    thread_designation: str | None = None
+    thread_pitch_mm: float | None = None
 
 
 @dataclass(frozen=True)

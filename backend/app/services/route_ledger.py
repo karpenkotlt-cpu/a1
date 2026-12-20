@@ -89,6 +89,20 @@ def build_route_ledger(
                 continue
             indices = op_links.get(mesh_step.feature_id, [])
             pending = _review_reason(result, indices)
+            minutes = None
+            source = None
+            if mesh_step.operation_code == "thread_external" and len(indices) == 1:
+                threading = result.operations[indices[0]]
+                if threading.route_step_ids == [mesh_step.feature_id]:
+                    minutes = threading.charged_minutes_per_part
+                    source = next(
+                        (
+                            line.time_source
+                            for line in threading.time_lines or ()
+                            if line.phase == "cutting"
+                        ),
+                        None,
+                    )
             rows.append(
                 RouteLedgerRowDTO(
                     step_id=mesh_step.feature_id,
@@ -99,11 +113,19 @@ def build_route_ledger(
                     finish_area_mm2=mesh_step.finish_area_mm2,
                     face_ranges=mesh_step.face_ranges,
                     resource=mesh_step.assigned_resource,
-                    time_status="grouped" if indices else "missing",
+                    time_status=(
+                        "estimated"
+                        if minutes is not None
+                        else "grouped"
+                        if indices and pending is None
+                        else "missing"
+                    ),
                     norm_source=", ".join(
                         dict.fromkeys(result.operations[i].code for i in indices)
                     )
                     or None,
+                    minutes_per_part=minutes,
+                    time_source=source,
                     operation_indices=indices,
                     review_reason=pending
                     or (

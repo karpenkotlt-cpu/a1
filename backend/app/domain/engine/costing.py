@@ -239,6 +239,7 @@ class RouteCostZone:
     # Норма только по площади (электроэрозионная вырезка): время даёт S,
     # съём по Q не считается.
     surface_norm: bool = False
+    norm_time_source: TimeSourceDTO | None = None
 
 
 @dataclass(frozen=True)
@@ -1201,7 +1202,20 @@ class FeatureCostingEngine:
                 warnings.extend(risks)
                 continue
             time_lines: tuple[CalculationTimeLineDTO, ...]
-            if route_zone.norm_time_min is not None:
+            if (
+                route_zone.norm_time_min is not None
+                and route_zone.norm_time_source is not None
+            ):
+                t_zone = route_zone.norm_time_min
+                time_lines = (
+                    CalculationTimeLineDTO(
+                        title=route_zone.norm_basis or route_zone.name,
+                        minutes=t_zone,
+                        time_source=route_zone.norm_time_source,
+                        phase="cutting",
+                    ),
+                )
+            elif route_zone.norm_time_min is not None:
                 # Норма маршрута (зубофрезерование по модулю, зубьям и ширине
                 # венца): съём по Q/S не считается, kq поправляет на материал.
                 t_zone = route_zone.norm_time_min / kq
@@ -1384,6 +1398,11 @@ class FeatureCostingEngine:
             ZERO,
         )
         zone_cost_total = ZERO
+        shared_norms = {
+            zone.code
+            for zone in inputs.route_zones
+            if zone.shares_setup and zone.norm_time_source is not None
+        }
         for zone_rate in rates.zones:
             if zone_rate.code not in zone_time_by_code:
                 continue
@@ -1537,7 +1556,9 @@ class FeatureCostingEngine:
                     pending=pending_zones.get(zone_rate.code),
                     step_ids=zone_steps.get(zone_rate.code),
                     rate_source=(
-                        rates.main.code if zone_rate.code in drilling_codes else None
+                        rates.main.code
+                        if zone_rate.code in drilling_codes | shared_norms
+                        else None
                     ),
                 )
             )

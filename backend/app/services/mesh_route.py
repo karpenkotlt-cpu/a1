@@ -22,15 +22,21 @@ from app.domain.dto.route import (
     ResourceCandidate,
     RouteDeclarations,
 )
+from app.domain.dto.time_norms import TimeSourceDTO
 from app.domain.engine import (
     axial_route,
     prismatic_route,
     process_planner,
     route_geometry,
+    threaded_turning,
     volume_guard,
 )
 from app.domain.engine.costing import RouteCostZone, RouteDrilling
-from app.domain.engine.feature_pipeline import MORPHOLOGY_MILLING, detect_morphology
+from app.domain.engine.feature_pipeline import (
+    MORPHOLOGY_MILLING,
+    MORPHOLOGY_TURNING,
+    detect_morphology,
+)
 from app.domain.engine.geometry import RoundStock, stock_box_dimensions
 from app.domain.engine.prismatic_surfaces import (
     FACE_MILLING,
@@ -56,6 +62,7 @@ from app.domain.engine.route_resources import (
     check_shared_setup,
 )
 from app.domain.engine.scad_metrics import MeshMeasurements
+from app.domain.engine.threaded_turning import CadThread
 from app.domain.engine.volume_guard import CutMesh, VolumeBalance
 from app.repositories.uow import UnitOfWork
 from app.services.master_data_service import MasterDataService
@@ -761,6 +768,8 @@ class RecognizedFeatureDTO(BaseModel):
     through: bool = False
     opens_into_passage: bool = False
     recess_kind: Literal["pocket", "slot"] | None = None
+    thread_designation: str | None = None
+    thread_pitch_mm: float | None = None
 
 
 class ChipVolumeBalanceDTO(BaseModel):
@@ -909,6 +918,8 @@ def route_to_dto(
                 through=f.through,
                 opens_into_passage=f.opens_into_passage,
                 recess_kind=f.recess_kind,
+                thread_designation=f.thread_designation,
+                thread_pitch_mm=f.thread_pitch_mm,
             )
             for i, f in enumerate(plan.features)
             if f.feature_id != REVIEW_STEP
@@ -967,6 +978,8 @@ def suggest_route(
     *,
     prismatic_hints: tuple[prismatic_route.Axis, ...] = (),
     step_source: RecognitionSource | None = None,
+    round_stock: RoundStock | None = None,
+    threads: tuple[CadThread, ...] = (),
     default_pressure_angle_deg: float = axial_route.DEFAULT_GEAR_PRESSURE_ANGLE_DEG,
 ) -> SuggestedRouteDTO | None:
     """Маршрут не должен ронять превью: любая ошибка анализа -> None."""
@@ -976,7 +989,24 @@ def suggest_route(
             stl_bytes, mesh.extents_mm, mesh.rotation_axis
         )
         if not triangles:
-            return None
+            return _unresolved_thread_route(threads)
+        if (
+            threads
+            and mesh.is_watertight
+            and not mesh.inclined_rotational_axis
+            and (
+                round_stock is not None
+                or detect_morphology(mesh.principal_inertia, mesh.radial_section_cv)
+                == MORPHOLOGY_TURNING
+            )
+        ):
+            threaded_plan = threaded_turning.plan(
+                triangles, mesh.volume_mm3, axis_rotation, threads, round_stock
+            )
+            if threaded_plan is not None:
+                return route_to_dto(
+                    threaded_plan, axis_rotation=axis_rotation, stl=stl_bytes
+                )
         detailed = (
             route_geometry.recognize_axial_geometry(triangles)
             if mesh.is_watertight
@@ -988,6 +1018,7 @@ def suggest_route(
                 mesh.volume_mm3,
                 scad_code=scad_code,
                 declarations=declarations,
+                round_stock=round_stock,
                 default_pressure_angle_deg=default_pressure_angle_deg,
             )
         else:
@@ -1002,17 +1033,21 @@ def suggest_route(
                     prismatic_hints,
                 )
                 if analysis is not None:
-                    return route_to_dto(
-                        analysis.plan,
-                        analysis.balance,
-                        stl=stl_bytes,
-                        step_source=step_source,
+                    return append_unresolved_threads(
+                        route_to_dto(
+                            analysis.plan,
+                            analysis.balance,
+                            stl=stl_bytes,
+                            step_source=step_source,
+                        ),
+                        threads,
                     )
             plan = process_planner.analyze_triangles_and_build_route(
                 triangles,
                 v_net_mm3=mesh.volume_mm3,
                 axial_cv=mesh.radial_section_cv,
                 morphology=morphology,
+                round_stock=round_stock,
             )
         if mesh.is_watertight and len(triangles) <= 300_000:
             try:
@@ -1038,7 +1073,7 @@ def suggest_route(
             plan = replace(plan, features=features)
     except Exception:  # noqa: BLE001 — маршрут вторичен относительно превью
         logger.exception("Could not analyze STL for process planning")
-        return None
+        return _unresolved_thread_route(threads)
     balance = volume_guard.compute_volume_balance(triangles, plan)
     result = route_to_dto(plan, balance, axis_rotation, stl=stl_bytes)
     if plan.mesh_face_count is None:
@@ -1049,7 +1084,113 @@ def suggest_route(
         result.diagnostics += (
             "Венец не подтверждён сечениями сетки. Проверьте модель и её ось.",
         )
-    return result
+    return append_unresolved_threads(result, threads)
+
+
+def _unresolved_thread_route(
+    threads: tuple[CadThread, ...],
+) -> SuggestedRouteDTO | None:
+    if not threads:
+        return None
+    return append_unresolved_threads(
+        SuggestedRouteDTO(
+            part_family="unknown",
+            needs_reposition=False,
+            recommended_aux_codes=[],
+            features=[],
+        ),
+        threads,
+    )
+
+
+def append_unresolved_threads(
+    route: SuggestedRouteDTO, threads: tuple[CadThread, ...]
+) -> SuggestedRouteDTO:
+    if threads:
+        order = max((step.step_order for step in route.features), default=0)
+        setup = max((step.setup_number for step in route.features), default=0) + 1
+        pending = threaded_turning.unresolved_threads(threads, order=order, setup=setup)
+        route.features.extend(
+            route_to_dto(
+                ProcessPlanResult(
+                    part_family=route.part_family,
+                    needs_reposition=False,
+                    recommended_aux_codes=(),
+                    features=pending,
+                )
+            ).features
+        )
+    return route
+
+
+def turning_zones(
+    route: SuggestedRouteDTO, material_iso_group: str
+) -> tuple[RouteCostZone, ...]:
+    """Keep unsupported steps pending and estimate the validated pilot scope."""
+    split_turning = any(step.operation_code == "centering" for step in route.features)
+    codes = {
+        "sawing": ("SAW_CUT", "Отрезка прутка"),
+        "centering": ("CENTER_DRILL", "Центрование"),
+        "drilling": ("DRILL_CNC", "Сквозное сверление"),
+        "drilling_enlarge": ("DRILL_ENLARGE", "Рассверливание"),
+        "boring_rough": ("TURN_CNC_INT_ROUGH", "Черновая расточка"),
+        "boring_finish": ("TURN_CNC_INT_FINISH", "Чистовая расточка"),
+        "grooving": ("TURN_GROOVE", "Точение канавки"),
+    }
+    zones = []
+    for step in route.features:
+        if step.feature_id is None:
+            continue
+        op = step.operation_code
+        if (
+            op == "thread_external"
+            and material_iso_group == "P"
+            and step.thread_pitch_mm == threaded_turning.EXTERNAL_PILOT_PITCH_MM
+            and step.length_mm > 0
+            and step.volume_mm3 > 0
+            and step.finish_area_mm2
+        ):
+            passes = threaded_turning.EXTERNAL_PILOT_PASSES
+            rpm = threaded_turning.EXTERNAL_PILOT_RPM
+            pitch = step.thread_pitch_mm
+            minutes = step.length_mm * passes / (pitch * rpm)
+            zones.append(
+                RouteCostZone(
+                    code="THREAD_EXTERNAL",
+                    name="Нарезание наружной резьбы",
+                    volume_mm3=step.volume_mm3,
+                    area_mm2=step.finish_area_mm2,
+                    setups=0,
+                    step_ids=(step.feature_id,),
+                    shares_setup=True,
+                    norm_time_min=minutes,
+                    norm_basis=(
+                        f"Резьбовой ход {step.length_mm:g} мм, "
+                        f"{passes} прохода, {rpm} об/мин, шаг {pitch:g} мм"
+                    ),
+                    norm_time_source=TimeSourceDTO(
+                        kind="rule_estimate",
+                        reference="Длина по модели · контрольный режим ADEM 010",
+                    ),
+                )
+            )
+            continue
+        if op in threaded_turning.THREAD_OPERATIONS:
+            code, title = op.upper(), step.title
+            reason = (
+                "Требуется определить длину наружной резьбы по модели."
+                if op == "thread_external" and step.length_mm <= 0
+                else threaded_turning.THREAD_NORM_REQUIRED
+            )
+        elif split_turning and op in codes:
+            code, title = codes[op]
+            reason = "Требуется подтвердить норму и объём перехода."
+        else:
+            continue
+        zones.append(
+            RouteCostZone(code, title, 0, 0, 0, reason, step_ids=(step.feature_id,))
+        )
+    return tuple(zones)
 
 
 async def gear_pressure_angle_default(uow: UnitOfWork) -> float:

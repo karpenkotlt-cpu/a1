@@ -140,6 +140,7 @@ async def stl_metadata(
     prismatic_hints: tuple[Axis, ...] = (),
     step: step_import.ImportedStep | None = None,
 ) -> UploadedStlResponse:
+    threads = await asyncio.to_thread(solidcraft.stored_threads, stl_id)
     route = await asyncio.to_thread(
         _suggest_route,
         data,
@@ -148,6 +149,7 @@ async def stl_metadata(
         declarations,
         prismatic_hints=prismatic_hints,
         step_source=step.source if step is not None else None,
+        threads=threads,
         default_pressure_angle_deg=await gear_pressure_angle_default(uow),
     )
     route = await attach_equipment_warnings(route, uow)
@@ -339,6 +341,7 @@ async def analyze_uploaded_route(
         None,
         effective,
         prismatic_hints=solidcraft.prismatic_axes(revision),
+        threads=solidcraft.cad_threads(revision),
         default_pressure_angle_deg=await gear_pressure_angle_default(uow),
     )
     return await attach_equipment_warnings(route, uow)

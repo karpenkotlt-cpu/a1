@@ -1151,6 +1151,40 @@ class CalculationService:
             inputs, route = await self._gear_inputs(
                 request, pipeline, inputs, with_cut_source=with_cut_source
             )
+        threads = (
+            await asyncio.to_thread(solidcraft.stored_threads, request.model_stl_id)
+            if request.model_stl_id is not None
+            else ()
+        )
+        if threads:
+            if route is None:
+                route = await asyncio.to_thread(
+                    mesh_route.suggest_route,
+                    pipeline.base_stl,
+                    pipeline.base,
+                    declarations=request.route_declarations,
+                    round_stock=round_stock if rotational else None,
+                    threads=threads,
+                    default_pressure_angle_deg=await self._gear_pressure_angle(),
+                )
+            else:
+                route = mesh_route.append_unresolved_threads(route, threads)
+            assert route is not None
+            setups_from_route = len(
+                {
+                    step.setup_number
+                    for step in route.features
+                    if step.operation_code == "facing"
+                }
+            )
+            inputs = replace(
+                inputs,
+                route_zones=(
+                    *inputs.route_zones,
+                    *mesh_route.turning_zones(route, request.material.iso_group),
+                ),
+                setups=max(inputs.setups, setups_from_route),
+            )
         review = []
         is_gear = route is not None and route.gear is not None
         if (
@@ -1179,7 +1213,7 @@ class CalculationService:
             )
         recognition = None
         step_residual_review = None
-        if request.model_stl_id is not None and step is not None:
+        if request.model_stl_id is not None and (step is not None or threads):
             recognition_route = route
             if recognition_route is None and request.plate_dimensions_mm is None:
                 recognition_route = await asyncio.to_thread(
@@ -1187,6 +1221,7 @@ class CalculationService:
                     pipeline.base_stl,
                     pipeline.base,
                     declarations=request.route_declarations,
+                    round_stock=round_stock if rotational else None,
                     default_pressure_angle_deg=await self._gear_pressure_angle(),
                 )
             recognition = recognize_part(
@@ -1438,7 +1473,11 @@ class CalculationService:
             covered: set[str] = set()
             for zone in prepared.costing.route_zones:
                 covered.update(zone.step_ids)
-                if zone.pending_reason is None and zone.step_ids:
+                if (
+                    zone.pending_reason is None
+                    and zone.step_ids
+                    and not (zone.shares_setup and zone.norm_time_source is not None)
+                ):
                     resources[zone.code] = [
                         by_id[step_id].assigned_resource if step_id in by_id else None
                         for step_id in zone.step_ids
@@ -2644,9 +2683,12 @@ class CalculationService:
             zone = route_by_code.get(code)
             shares_setup = zone is not None and zone.shares_setup
             is_drilling = zone is not None and bool(zone.drills)
+            shares_turning_rate = (
+                zone is not None and shares_setup and zone.norm_time_source is not None
+            )
             rates = (
                 main_rates
-                if is_drilling and shares_setup
+                if (is_drilling and shares_setup) or shares_turning_rate
                 else await self._operation_rates(code)
             )
             if rates is None:

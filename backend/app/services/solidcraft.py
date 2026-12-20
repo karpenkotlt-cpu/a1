@@ -25,6 +25,7 @@ from app.domain.dto.route import RouteDeclarations
 from app.domain.engine import axial_route, route_geometry
 from app.domain.engine.prismatic_route import Axis
 from app.domain.engine.scad_metrics import MeshMeasurements
+from app.domain.engine.threaded_turning import CadThread
 from app.services import model_pipeline, scad_compiler
 from app.services.scad_commands import CadStep, UnsupportedScad, step
 from app.services.scad_gear import gear_cad_plan
@@ -43,6 +44,8 @@ _EDITABLE_MESH_TARGET = 20_000
 _MESH_SIMPLIFICATION_MM = (0.005, 0.01, 0.02, 0.035, 0.05)
 _COMPLEX_REBUILD_TIMEOUT_S = 180
 _COMPLEX_SCAD_ORIGINS = {"scad_gear", "scad_worm"}
+# Винтовые фичи редактора: многовитковая резьба и пружины.
+_HELICAL_FEATURE_TYPES = ("thread", "coil")
 _IMPORTED_GEOMETRY = ("import", "mesh_import", "mesh_convert")
 _NATIVE_MODEL_REQUIRED = (
     "Постройте деталь в SolidCraft из параметров, эскизов и CAD-операций."
@@ -86,6 +89,29 @@ class SolidCraftUnavailable(SolidCraftError):
 
 def _complex_rebuild_timeout() -> int:
     return max(settings.solidcraft_timeout_s, _COMPLEX_REBUILD_TIMEOUT_S)
+
+
+def _helical_document(document: str) -> bool:
+    """Признак винтовых фич (резьба, пружина) в документе, включая вложенные.
+
+    Перестроение и тесселяция многовитковой винтовой геометрии растут
+    сверхлинейно по числу витков, поэтому такие документы получают
+    увеличенный бюджет и тесселяцию по хорде.
+    """
+    try:
+        payload = json.loads(document)
+    except ValueError:
+        return False
+    pending: list[object] = [payload]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, dict):
+            if node.get("type") in _HELICAL_FEATURE_TYPES:
+                return True
+            pending.extend(node.values())
+        elif isinstance(node, list):
+            pending.extend(node)
+    return False
 
 
 class Revision(BaseModel):
@@ -168,8 +194,10 @@ def _process(
             check=False,
         )
     except subprocess.TimeoutExpired as exc:
+        budget = exc.timeout
+        suffix = f" ({budget:g} с)" if isinstance(budget, (int, float)) else ""
         raise SolidCraftError(
-            "Перестроение SolidCraft превысило время ожидания."
+            f"Перестроение SolidCraft превысило время ожидания{suffix}."
         ) from exc
     except OSError as exc:
         raise SolidCraftUnavailable("Не удалось запустить SolidCraft CLI.") from exc
@@ -478,6 +506,72 @@ def load_stl_revision(
     return revision, merge_declarations(
         revision_declarations(revision, stl, mesh), manual
     )
+
+
+_METRIC_THREAD = re.compile(r"M(\d+(?:[.,]\d+)?)[xX×хХ](\d+(?:[.,]\d+)?)", re.I)
+
+
+def _positive_mm(value: object) -> float | None:
+    if not isinstance(value, (str, int, float)):
+        return None
+    try:
+        mm = float(str(value).strip().removesuffix("mm").replace(",", "."))
+    except ValueError:
+        return None
+    return mm if math.isfinite(mm) and mm > 0 else None
+
+
+def cad_threads(revision: Revision | None) -> tuple[CadThread, ...]:
+    if revision is None:
+        return ()
+    result = []
+    features = json.loads(revision.document)["features"]
+    geometry_changed = False
+    for index, feature in reversed(list(enumerate(features))):
+        if not isinstance(feature, dict) or feature.get("suppressed"):
+            continue
+        if feature.get("type") != "thread":
+            geometry_changed = True
+            continue
+        designation = str(
+            feature.get("designation") or feature.get("form") or ""
+        ).strip()
+        metric = _METRIC_THREAD.fullmatch(designation)
+        diameter = _positive_mm(metric[1]) if metric else None
+        pitch = (
+            _positive_mm(metric[2]) if metric else _positive_mm(feature.get("pitch"))
+        )
+        raw = feature.get("face")
+        point = None
+        # A later CAD edit can invalidate the saved face point. Keep the
+        # manufacturing requirement and flag the missing setup in that case.
+        if not geometry_changed and isinstance(raw, list) and len(raw) == 3:
+            try:
+                x, y, z = (float(value) for value in raw)
+            except (TypeError, ValueError, OverflowError):
+                pass
+            else:
+                if all(math.isfinite(value) for value in (x, y, z)):
+                    point = (x, y, z)
+        result.append(
+            CadThread(
+                feature_id=f"cad-thread:{index}",
+                designation=designation if metric else designation.upper(),
+                point=point,
+                diameter_mm=diameter or 0.0,
+                pitch_mm=pitch,
+                length_mm=_positive_mm(feature.get("length")) or 0.0,
+            )
+        )
+    return tuple(reversed(result))
+
+
+def stored_threads(stl_id: UUID) -> tuple[CadThread, ...]:
+    try:
+        revision = load_revision(stl_id)
+    except FileNotFoundError:
+        return ()
+    return cad_threads(revision)
 
 
 def prismatic_axes(revision: Revision | None) -> tuple[Axis, ...]:
@@ -858,10 +952,26 @@ def import_step(
 def _export_stl(
     document: str, *, timeout_s: int | None
 ) -> tuple[bytes, MeshMeasurements]:
+    helical = _helical_document(document)
+    if helical:
+        # Тесселяция по умолчанию доводит кривые грани до минимального угла
+        # 25° (режим «shaped»): на гранях витков резьбы мелких шагов размер
+        # сетки и время экспорта растут сверхлинейно — модельная резьба
+        # M30x0,5 на 30 мм (60 витков) не перестраивалась и за 10 минут.
+        # Тесселяция по хорде держит прежний допуск качества и укладывает
+        # ту же модель примерно в 20 секунд; бюджет берётся как у сложных
+        # винтовых форм SCAD.
+        timeout_s = max(timeout_s or 0, _complex_rebuild_timeout())
     with _workdir() as job:
         (job / "model.json").write_text(document, encoding="utf-8")
         report = _run(
-            job, "--in", "model.json", "--out", "part.stl", timeout_s=timeout_s
+            job,
+            "--in",
+            "model.json",
+            "--out",
+            "part.stl",
+            *(("--curved-faces", "chord") if helical else ()),
+            timeout_s=timeout_s,
         )
         if report["body_count"] != 1 or not _has_closed_bodies(report):
             raise SolidCraftError("Для расчёта оставьте одно замкнутое тело.")

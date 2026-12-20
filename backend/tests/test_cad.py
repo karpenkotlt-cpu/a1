@@ -235,6 +235,8 @@ class _FakeCli:
         self.report: dict[str, object] = _CLOSED_CYLINDER
         self.document: dict[str, object] = _NATIVE_CYLINDER
         self.runs = 0
+        self.run_args: list[list[str]] = []
+        self.run_timeouts: list[int | None] = []
 
     def process(
         self, args: list[str], cwd: Path | None = None, *, timeout_s: int | None = None
@@ -243,8 +245,13 @@ class _FakeCli:
             code = 0 if self.version_output else 1
             return subprocess.CompletedProcess(args, code, self.version_output, "")
         self.runs += 1
+        self.run_args.append(list(args))
+        self.run_timeouts.append(timeout_s)
         assert cwd is not None
         (cwd / "report.json").write_text(json.dumps(self.report), encoding="utf-8")
+        if "--out" in args:
+            name = args[args.index("--out") + 1]
+            (cwd / name).write_bytes(_EXPORT_BOX_STL)
         if "--save" in args:
             name = args[args.index("--save") + 1]
             (cwd / name).write_text(json.dumps(self.document), encoding="utf-8")
@@ -274,6 +281,11 @@ _NATIVE_CYLINDER = {
     "params": [],
     "features": [{"id": 1, "type": "cylinder", "body_names": ["SCAD body 1"]}],
 }
+# Экспорт «part.stl» подменённого CLI: замкнутый бокс, объём совпадает
+# с _CLOSED_CYLINDER в пределах сверки _export_stl.
+_EXPORT_BOX_STL = trimesh.exchange.stl.export_stl(
+    trimesh.creation.box(extents=(10.0, 10.0, 15.70796))
+)
 
 
 @pytest.fixture
@@ -1723,3 +1735,77 @@ def test_module_shaft_import_has_cylindrical_faces_and_parametric_cuts(
     )
     assert published.status_code == 201, published.text
     assert published.json()["bbox_mm"] == pytest.approx([122, 36, 36], abs=0.05)
+
+
+def test_publish_helical_document_uses_chord_tessellation(
+    fake_cli: _FakeCli, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Резьба и пружины: тесселяция по хорде и увеличенный бюджет перестроения.
+
+    Многовитковая винтовая геометрия в режиме «shaped» (доводка кривых граней
+    до 25°) не укладывается в таймаут перестроения.
+    """
+    monkeypatch.setattr(settings, "stl_storage_dir", str(tmp_path / "stl"))
+    threaded = {
+        "format": "solidcraft/96",
+        "name": "threaded",
+        "units": "mm",
+        "params": [],
+        "features": [
+            {"id": 1, "type": "cylinder", "body_names": ["SCAD body 1"]},
+            {"id": 2, "type": "thread", "name": "Thread1"},
+        ],
+    }
+    assert solidcraft._helical_document(json.dumps(threaded))
+    assert not solidcraft._helical_document(json.dumps(_NATIVE_CYLINDER))
+
+    published = solidcraft.publish(json.dumps(threaded), 1, None)
+    assert published.mesh.valid_for_calculation
+    export_args = fake_cli.run_args[-1]
+    assert export_args[export_args.index("--curved-faces") + 1] == "chord"
+    assert fake_cli.run_timeouts[-1] == solidcraft._complex_rebuild_timeout()
+
+    solidcraft.publish(json.dumps(_NATIVE_CYLINDER), 1, None)
+    plain_args = fake_cli.run_args[-1]
+    assert "--curved-faces" not in plain_args
+    assert fake_cli.run_timeouts[-1] is None
+
+
+def test_publish_modelled_thread_rebuilds_within_timeout(
+    native_cad_storage: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Модельная резьба M30x0,5 передаётся в расчёт без таймаута перестроения."""
+    monkeypatch.setattr(settings, "stl_storage_dir", str(tmp_path / "stl"))
+    with solidcraft._workdir() as job:
+        report = solidcraft._script(
+            job,
+            [
+                step(
+                    "solid.cylinder",
+                    base=[0.0, 0.0, 0.0],
+                    height=30.0,
+                    diameter=30.0,
+                    body_name="Rod",
+                ),
+                step(
+                    "solid.thread",
+                    faces=[{"body": "Rod", "point": [15.0, 0.0, 14.0]}],
+                    designation="M30x0.5",
+                    modeled=True,
+                    **{"from": [0.0, 0.0, 14.0]},
+                    length="2.5 mm",
+                ),
+            ],
+            "--save",
+            "threaded.json",
+        )
+        assert report["body_count"] == 1
+        document = solidcraft._document(job, "threaded.json")
+    assert solidcraft._helical_document(document)
+
+    published = solidcraft.publish(document, 1, None)
+    assert published.mesh.valid_for_calculation
+    # Пруток Ø30×30 минус канавки пяти витков мелкой резьбы.
+    assert published.mesh.volume_mm3 == pytest.approx(
+        math.pi * 15.0**2 * 30.0, rel=0.005
+    )

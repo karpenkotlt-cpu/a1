@@ -366,6 +366,17 @@ class _Mesh:
         )
 
 
+def axial_point(
+    point: tuple[float, float, float], axis: Literal["x", "y"] | None
+) -> tuple[float, float, float]:
+    x, y, z = point
+    if axis == "x":
+        return (z, y, -x)
+    if axis == "y":
+        return (x, -z, y)
+    return point
+
+
 def rotate_to_z_axis(
     triangles: list[Triangle], axis: Literal["x", "y"]
 ) -> list[Triangle]:
@@ -377,12 +388,10 @@ def rotate_to_z_axis(
     системе — обратный разворот на фронте по полю axis_rotation.
     """
 
-    def rot(p: tuple[float, float, float]) -> tuple[float, float, float]:
-        if axis == "x":
-            return (p[2], p[1], -p[0])
-        return (p[0], -p[2], p[1])
-
-    return [(rot(normal), (rot(a), rot(b), rot(c))) for normal, (a, b, c) in triangles]
+    return [
+        (axial_point(normal, axis), tuple(axial_point(p, axis) for p in (a, b, c)))
+        for normal, (a, b, c) in triangles
+    ]
 
 
 def recognize_axial_geometry(triangles: list[Triangle]) -> AxialGeometry | None:

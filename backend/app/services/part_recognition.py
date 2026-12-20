@@ -197,7 +197,7 @@ def recognize_part(
                 if brep
                 else []
             )
-            dimensions = {
+            dimensions: dict[str, float | str | list[float] | None] = {
                 "diameter_mm": item.diameter_mm or None,
                 "length_mm": item.length_mm or None,
                 "depth_mm": item.length_mm
@@ -205,6 +205,10 @@ def recognize_part(
                 else None,
                 "count": float(item.hole_count),
             }
+            if item.thread_designation is not None:
+                dimensions["thread_designation"] = item.thread_designation
+            if item.thread_pitch_mm is not None:
+                dimensions["thread_pitch_mm"] = item.thread_pitch_mm
             if item.recess_kind is not None:
                 recess_profile = next(
                     (zone for zone in item.cut_zones if isinstance(zone, ProfileCut)),
@@ -240,7 +244,13 @@ def recognize_part(
                     dimensions=dimensions,
                     accessibility=access,
                     source_confidence=0.5 if flags else 0.8,
-                    data_origin=["brep_mapped_mesh" if step else "mesh_topology"],
+                    data_origin=[
+                        "cad_thread"
+                        if code.startswith("cad-thread:")
+                        else "brep_mapped_mesh"
+                        if step
+                        else "mesh_topology"
+                    ],
                     review_flags=flags,
                 )
             )
