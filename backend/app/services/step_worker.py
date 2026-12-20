@@ -23,6 +23,9 @@ class StepRejected(ValueError):
 MESH_DEVIATION_MM = 0.005
 MESH_ANGLE_RAD = 0.08
 COMPACT_MESH_ANGLE_RAD = 0.12
+# Режим --loose: ускоренная тесселяция для винтовой геометрии, на которой
+# Delabella строит сетку дольше бюджета импорта (многовитковая резьба).
+LOOSE_MESH_DEVIATION_MM = 0.01
 MAX_ASSEMBLY_NODES = 2_000
 MAX_ASSEMBLY_DEPTH = 32
 
@@ -393,7 +396,12 @@ def _export_step(solid: Any, path: Path) -> None:
 
 
 def _tessellate(
-    solid: Any, path: Path, *, angle_rad: float = MESH_ANGLE_RAD
+    solid: Any,
+    path: Path,
+    *,
+    angle_rad: float = MESH_ANGLE_RAD,
+    deviation_mm: float = MESH_DEVIATION_MM,
+    delabella: bool = True,
 ) -> list[tuple[int, int, int]]:
     from OCP.BRep import BRep_Tool
     from OCP.BRepMesh import BRepMesh_IncrementalMesh
@@ -404,11 +412,16 @@ def _tessellate(
     from OCP.TopoDS import TopoDS
 
     parameters = IMeshTools_Parameters()
-    parameters.MeshAlgo = IMeshTools_MeshAlgoType_Delabella
-    parameters.Deflection = MESH_DEVIATION_MM
+    # Delabella точен на обычных деталях, но на винтовых гранях мелких шагов
+    # строит сетку дольше бюджета импорта (M30x0.5 на 60 витков — минуты).
+    # Классический месер (Watson) на таких гранях в разы быстрее при том же
+    # допуске; параллельная тесселяция граней не меняет саму сетку.
+    if delabella:
+        parameters.MeshAlgo = IMeshTools_MeshAlgoType_Delabella
+    parameters.Deflection = deviation_mm
     parameters.Angle = angle_rad
     parameters.Relative = False
-    parameters.InParallel = False
+    parameters.InParallel = True
     mesher = BRepMesh_IncrementalMesh(solid, parameters)
     if not mesher.IsDone():
         raise StepRejected("mesh_failed", "Не удалось построить сетку STEP.")
@@ -492,14 +505,16 @@ def main() -> None:
     option = arguments[-1] if arguments else ""
     export = option == "--export-step"
     compact = option == "--compact"
+    loose = option == "--loose"
     face_limit = (
         int(option.removeprefix("--compact-if-over="))
         if option.startswith("--compact-if-over=")
         else None
     )
-    if compact or face_limit is not None or export:
+    if compact or face_limit is not None or export or loose:
         arguments.pop()
-    angle = COMPACT_MESH_ANGLE_RAD if compact else MESH_ANGLE_RAD
+    angle = COMPACT_MESH_ANGLE_RAD if (compact or loose) else MESH_ANGLE_RAD
+    deviation = LOOSE_MESH_DEVIATION_MM if loose else MESH_DEVIATION_MM
     occurrence_id = arguments[0] if arguments else None
     result: dict[str, Any]
     try:
@@ -529,9 +544,13 @@ def main() -> None:
                 result["report"] = recognize_solid(solid, 0)
             mark_phase("tessellation")
             result["face_triangle_ranges"] = _tessellate(
-                solid, job / "model.stl", angle_rad=angle
+                solid,
+                job / "model.stl",
+                angle_rad=angle,
+                deviation_mm=deviation,
+                delabella=not loose,
             )
-            result["mesh_deviation_mm"] = MESH_DEVIATION_MM
+            result["mesh_deviation_mm"] = deviation
     except StepRejected as exc:
         result = {"error_code": exc.code, "message": str(exc)}
     mark_phase("result")

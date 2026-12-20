@@ -1191,10 +1191,10 @@ from app.services import step_worker
 
 tessellate = step_worker._tessellate
 
-def fail_compaction(solid, path, *, angle_rad):
+def fail_compaction(solid, path, **kwargs):
     if path.name == "compact.stl":
         raise RuntimeError("Compact tessellation failed")
-    return tessellate(solid, path, angle_rad=angle_rad)
+    return tessellate(solid, path, **kwargs)
 
 step_worker._tessellate = fail_compaction
 step_worker.main()
@@ -1231,6 +1231,107 @@ def test_step_timeout_is_reported(
         convert_step(data)
     assert error.value.code == "timeout"
     assert "STEP worker timeout: phase=" in caplog.text
+
+
+@requires_ocp
+def test_step_tessellation_timeout_retries_loose(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Таймаут в фазе тесселяции — повтор один раз в режиме --loose.
+
+    Многовитковая резьба мешается дольше базового бюджета; повтор получает
+    ускоренный месер и удвоенный бюджет, сетка остаётся с ослабленным допуском.
+    """
+    import json
+
+    calls: list[tuple[list[str], float]] = []
+
+    def fake_launch(
+        job: Path,
+        data: bytes,
+        occurrence_id: str | None,
+        options: list[str],
+        timeout_s: float,
+        *,
+        compact: bool = False,
+    ) -> StepImportError | None:
+        calls.append((list(options), timeout_s))
+        (job / "phase").write_text("tessellation", encoding="ascii")
+        if len(calls) == 1:
+            return StepImportError("timeout", "Превышено время обработки STEP.")
+        result = {
+            "source": {
+                "units_original": "MILLIMETRE",
+                "mesh_angle_rad": 0.12,
+            },
+            "report": {
+                "part_family": "turning_candidate",
+                "bounds_mm": [[0.0, 0.0, 0.0], [10.0, 10.0, 10.0]],
+                "part_volume_mm3": 1000.0,
+                "surface_area_mm2": 600.0,
+                "features": [],
+                "unresolved_face_ids": [],
+            },
+            "mesh_deviation_mm": 0.01,
+            "face_triangle_ranges": [[1, 0, 12]],
+        }
+        (job / "result.json").write_text(json.dumps(result), encoding="utf-8")
+        (job / "model.stl").write_bytes(b"\0" * 84 + struct.pack("<I", 12))
+        return None
+
+    monkeypatch.setattr(step_import, "_launch_worker", fake_launch)
+    meshes = step_import._run_step_job(b"ISO-10303-21; step", None, None)
+    assert calls == [
+        ([], settings.step_timeout_s),
+        (["--loose"], 2 * settings.step_timeout_s),
+    ]
+    _, metadata = meshes.primary
+    assert metadata.source.mesh_deviation_mm == pytest.approx(0.01)
+    assert metadata.source.mesh_angle_rad == pytest.approx(0.12)
+
+
+@requires_ocp
+def test_step_worker_loose_mode_reports_looser_tessellation(
+    tmp_path: Path,
+) -> None:
+    """Режим --loose: Watson-месер, допуск 0,01 мм и угол 0,12 рад."""
+    import json
+    import sys
+
+    import trimesh
+
+    from app.services import step_worker
+
+    data = _step_file(tmp_path / "loose.step", "shaft")
+    job = tmp_path / "loose-job"
+    job.mkdir()
+    (job / "source.step").write_bytes(data)
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "app.services.step_worker",
+            str(job),
+            str(settings.step_worker_memory_mb),
+            "--loose",
+        ],
+        cwd=Path(__file__).resolve().parents[2],
+        timeout=60,
+        check=False,
+    )
+    assert completed.returncode == 0
+    result = json.loads((job / "result.json").read_text(encoding="utf-8"))
+    assert result.get("error_code") is None
+    assert result["mesh_deviation_mm"] == pytest.approx(
+        step_worker.LOOSE_MESH_DEVIATION_MM
+    )
+    assert result["source"]["mesh_angle_rad"] == pytest.approx(
+        step_worker.COMPACT_MESH_ANGLE_RAD
+    )
+    assert result["face_triangle_ranges"]
+    mesh = trimesh.load_mesh(str(job / "model.stl"))
+    assert mesh.is_watertight
+    assert mesh.volume == pytest.approx(result["report"]["part_volume_mm3"], rel=0.005)
 
 
 def test_coaxial_cylinders_use_axis_offset_and_length() -> None:

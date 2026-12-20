@@ -259,6 +259,27 @@ def _run_step_job(
             job, data, occurrence_id, options, timeout, compact=compact
         )
         process_seconds = monotonic() - started
+        if (
+            worker_error is not None
+            and worker_error.code == "timeout"
+            and not compact
+            and timeout_s is None
+            and not result_path.is_file()
+            and _worker_phase(job) == "tessellation"
+        ):
+            # The first attempt ran out of time while tessellating: helical
+            # faces of a fine multi-turn thread take Delabella minutes. Retry
+            # once in --loose mode (the Watson mesher, 0.01 mm deflection);
+            # the mesh still passes the B-Rep cross-check, and the doubled
+            # budget bounds the total wait.
+            logger.info(
+                "STEP worker exceeded the budget at tessellation, retrying loose"
+            )
+            started = monotonic()
+            worker_error = _launch_worker(
+                job, data, occurrence_id, ["--loose"], 2 * settings.step_timeout_s
+            )
+            process_seconds = monotonic() - started
         # A compact attempt can fail after the primary mesh has been published.
         if worker_error is not None and (
             route_face_limit is None or not result_path.is_file()
