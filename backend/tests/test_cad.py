@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import math
 import struct
@@ -21,6 +22,7 @@ from app.services.scad_shaft_modules import shaft_module_commands, worm_cad_comm
 from app.services.scad_turning import turning_commands
 from app.services.step_transfer import compact_planar_step
 from tests.conftest import ADMIN_EMAIL, PASSWORD, TECHNOLOGIST_EMAIL
+from tests.test_step_recognition import _step_file, requires_ocp
 from tests.test_stl_upload import MATERIAL, _login
 
 PLATE = """
@@ -230,6 +232,9 @@ class _FakeCli:
         self.version_output = "solidcraft-cli 9.9.9\n"
         self.run_exit_code = 0
         self.run_stderr = ""
+        self.report: dict[str, object] = _CLOSED_CYLINDER
+        self.document: dict[str, object] = _NATIVE_CYLINDER
+        self.runs = 0
 
     def process(
         self, args: list[str], cwd: Path | None = None, *, timeout_s: int | None = None
@@ -237,11 +242,12 @@ class _FakeCli:
         if args[1:] == ["--version"]:
             code = 0 if self.version_output else 1
             return subprocess.CompletedProcess(args, code, self.version_output, "")
+        self.runs += 1
         assert cwd is not None
-        (cwd / "report.json").write_text(json.dumps(_CLOSED_CYLINDER), encoding="utf-8")
+        (cwd / "report.json").write_text(json.dumps(self.report), encoding="utf-8")
         if "--save" in args:
             name = args[args.index("--save") + 1]
-            (cwd / name).write_text(json.dumps(_NATIVE_CYLINDER), encoding="utf-8")
+            (cwd / name).write_text(json.dumps(self.document), encoding="utf-8")
         return subprocess.CompletedProcess(
             args, self.run_exit_code, "", self.run_stderr
         )
@@ -1147,6 +1153,175 @@ def test_unsupported_saved_scad_reports_location_and_archived_step_opens(
         json={"document": json.dumps(edited), "parent_id": str(archived.id)},
     )
     assert replacement.status_code == 422, replacement.text
+
+
+# Отчёт и документ, которые CLI возвращает для STEP-бруса 30 × 20 × 16 мм.
+_STEP_BOX_REPORT = {
+    "bodies": [
+        {
+            "name": "STEP body 1",
+            "closed": True,
+            "bbox": {"min": [0.0, 0.0, 0.0], "max": [30.0, 20.0, 16.0]},
+            "volume_mm3": 9600.0,
+            "faces": 6,
+            "face_types": {"plane": 6},
+        }
+    ],
+    "body_count": 1,
+    "total": {"volume_mm3": 9600.0},
+}
+_STEP_DOCUMENT = {
+    "format": "solidcraft/90",
+    "name": "step",
+    "units": "mm",
+    "params": [],
+    "features": [{"id": 1, "type": "import", "name": "STEP", "step": "ISO-10303-21;"}],
+}
+
+
+@requires_ocp
+def test_step_opens_in_editor_once_and_only_with_the_imported_solid(
+    client: TestClient,
+    fake_cli: _FakeCli,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "stl_storage_dir", str(tmp_path / "stl"))
+    auth = {"Authorization": f"Bearer {_login(client)}"}
+    other_login = client.post(
+        "/api/v1/auth/login", json={"email": TECHNOLOGIST_EMAIL, "password": PASSWORD}
+    )
+    other = {"Authorization": f"Bearer {other_login.json()['access_token']}"}
+    files = {"file": ("block.step", _step_file(tmp_path / "block.step", "block"))}
+    upload = client.post("/api/v1/scad/upload-step", headers=auth, files=files)
+    assert upload.status_code == 200, upload.text
+    stl_id = upload.json()["stl_id"]
+    assert upload.json()["cad_revision_id"] is None
+
+    fake_cli.report = _STEP_BOX_REPORT
+    fake_cli.document = _STEP_DOCUMENT
+    solidcraft._require_supported(solidcraft._binary())
+    runs = fake_cli.runs
+    opened = client.post(f"/api/v1/cad/from-step/{stl_id}", headers=auth)
+    assert opened.status_code == 201, opened.text
+    assert opened.json() == {"id": stl_id}
+    assert fake_cli.runs == runs + 1
+    source_path = f"/api/v1/cad/revisions/{stl_id}"
+    assert client.get(source_path, headers=other).status_code == 404
+    source = client.get(source_path, headers=auth).json()
+    assert source["origin"] == "step"
+    assert source["document"] == json.dumps(_STEP_DOCUMENT)
+    revision = solidcraft.load_revision(UUID(stl_id))
+    assert revision.source_unchanged
+    assert revision.source_scad is None
+
+    # Сохранённая версия возвращается без повторного запуска CLI.
+    assert client.post(f"/api/v1/cad/from-step/{stl_id}", headers=auth).json() == {
+        "id": stl_id
+    }
+    assert fake_cli.runs == runs + 1
+    restored = client.post(f"/api/v1/scad/upload/{stl_id}/restore", headers=auth)
+    assert restored.status_code == 200, restored.text
+    assert restored.json()["cad_revision_id"] == stl_id
+
+    # Тело, которое не совпадает с измерениями импорта, не сохраняется.
+    plate = {"file": ("plate.step", _step_file(tmp_path / "plate.step", "plate"))}
+    second = client.post("/api/v1/scad/upload-step", headers=auth, files=plate)
+    fake_cli.report = _CLOSED_CYLINDER
+    fake_cli.document = _NATIVE_CYLINDER
+    rejected = client.post(
+        f"/api/v1/cad/from-step/{second.json()['stl_id']}", headers=auth
+    )
+    assert rejected.status_code == 422, rejected.text
+    assert "расходится" in rejected.json()["detail"]
+    assert solidcraft.step_revision(UUID(second.json()["stl_id"])) is None
+
+    box = trimesh.creation.box(extents=[10, 10, 10])
+    plain = client.post(
+        "/api/v1/scad/upload",
+        headers=auth,
+        files={"file": ("box.stl", trimesh.exchange.stl.export_stl(box))},
+    )
+    assert plain.status_code == 200, plain.text
+    for missing in (plain.json()["stl_id"], str(uuid4())):
+        absent = client.post(f"/api/v1/cad/from-step/{missing}", headers=auth)
+        assert absent.status_code == 404, absent.text
+
+
+@requires_ocp
+def test_step_opens_in_editor_and_unchanged_publish_keeps_the_step(
+    client: TestClient, native_cad_storage: None, tmp_path: Path
+) -> None:
+    auth = {"Authorization": f"Bearer {_login(client)}"}
+    payload = _step_file(tmp_path / "plate.step", "plate")
+    upload = client.post(
+        "/api/v1/scad/upload-step",
+        headers=auth,
+        files={"file": ("plate.step", payload)},
+    )
+    assert upload.status_code == 200, upload.text
+    imported = upload.json()
+    stl_id = imported["stl_id"]
+    opened = client.post(f"/api/v1/cad/from-step/{stl_id}", headers=auth)
+    assert opened.status_code == 201, opened.text
+    assert opened.json() == {"id": stl_id}
+    source = client.get(f"/api/v1/cad/revisions/{stl_id}", headers=auth).json()
+    assert source["origin"] == "step"
+    document = json.loads(source["document"])
+    assert [feature["type"] for feature in document["features"]] == ["import"]
+
+    # Без CAD-правок переданная версия остаётся исходным импортом STEP.
+    published = client.post(
+        "/api/v1/cad/revisions",
+        headers=auth,
+        json={"document": source["document"], "parent_id": stl_id},
+    )
+    assert published.status_code == 201, published.text
+    untouched = published.json()
+    assert untouched["stl_id"] != stl_id
+    assert untouched["cad_revision_id"] == untouched["stl_id"]
+    assert untouched["source_unchanged"] is True
+    assert untouched["mesh_sha256"] == imported["mesh_sha256"]
+    assert untouched["stl_base64"] == imported["stl_base64"]
+    recognition = untouched["recognition"]["source"]
+    assert recognition["format"] == "step"
+    assert recognition["revision_sha256"] == hashlib.sha256(payload).hexdigest()
+    assert untouched["bbox_mm"] == imported["bbox_mm"]
+
+    # Добавленная операция публикует новую сетку вместо снимка STEP.
+    with solidcraft._workdir() as job:
+        (job / "before.json").write_text(source["document"], encoding="utf-8")
+        report = solidcraft._run(job, "--in", "before.json")
+        solidcraft._script(
+            job,
+            [
+                step(
+                    "solid.cylinder",
+                    base=[35, 25, -1],
+                    diameter=8,
+                    height=18,
+                    operation="cut",
+                    targets=[report["bodies"][0]["name"]],
+                )
+            ],
+            "--in",
+            "before.json",
+            "--save",
+            "cut.json",
+        )
+        edited = (job / "cut.json").read_text(encoding="utf-8")
+    changed = client.post(
+        "/api/v1/cad/revisions",
+        headers=auth,
+        json={"document": edited, "parent_id": stl_id},
+    )
+    assert changed.status_code == 201, changed.text
+    cut = changed.json()
+    assert cut["source_unchanged"] is False
+    assert cut["recognition"]["source"]["format"] == "stl"
+    assert cut["v_net_cm3"] == pytest.approx(
+        untouched["v_net_cm3"] - math.pi * 16 * 16 / 1000, abs=0.01
+    )
 
 
 def test_publish_new_solidcraft_part(client: TestClient, cad_storage: None) -> None:

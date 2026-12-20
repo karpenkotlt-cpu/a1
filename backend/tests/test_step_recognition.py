@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import hashlib
 import importlib.util
@@ -8,7 +9,7 @@ import subprocess
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,7 +17,7 @@ from fastapi.testclient import TestClient
 from app.core.config import settings
 from app.domain.engine.costing import RouteCostZone
 from app.domain.engine.prismatic_surfaces import REVIEW_STEP
-from app.services import mesh_route
+from app.services import mesh_route, step_import
 from app.services.part_recognition import RESIDUAL_CONFIRMATION_REASON
 from app.services.step_import import StepImportError, convert_step
 from tests.conftest import ADMIN_EMAIL, MANAGER_EMAIL, PASSWORD, TECHNOLOGIST_EMAIL
@@ -218,7 +219,7 @@ def test_step_geometry_and_restoration(
     restored = client.post(path, headers=api_headers)
     assert restored.status_code == 200, restored.text
     assert restored.json()["recognition"] == result
-    if kind == "plate":
+    if kind in {"bushing", "plate"}:
         request = {
             "project_id": str(uuid4()),
             "model_stl_id": body["stl_id"],
@@ -239,6 +240,18 @@ def test_step_geometry_and_restoration(
         assert report["calculation_selection"]["geometry_source"] == "step"
         assert report["calculation_selection"]["geometry_method"] == "model"
         assert report["report"]["recognition"]["source"] == result["source"]
+    if kind == "bushing":
+        purchase = report["round_stock"]["purchase"]
+        recognition_stock = report["report"]["recognition"]["stock"]
+        preview_stock = result["stock"]["profile_dimensions_mm"]
+        assert purchase["diameter_mm"] > preview_stock["diameter"]
+        assert recognition_stock["profile_dimensions_mm"] == pytest.approx(
+            {"diameter": purchase["diameter_mm"], "length": purchase["length_mm"]}
+        )
+        assert recognition_stock["stock_volume_mm3"] == pytest.approx(
+            purchase["volume_mm3"], abs=0.051
+        )
+    if kind == "plate":
         assert report["stock_box_mm"] == pytest.approx([76, 56, 22])
         request.update(blank_shape="PLATE", plate_dimensions_mm=[82, 66, 23])
         url = "/api/v1/calculate/25d-feature"
@@ -1255,3 +1268,150 @@ def test_step_inches_are_normalized(tmp_path: Path) -> None:
     assert [b - a for a, b in zip(minimum, maximum, strict=True)] == pytest.approx(
         [70, 50, 16], abs=0.01
     )
+
+
+def _solid_measure(
+    path: Path, data: bytes
+) -> tuple[int, list[float], list[float], float]:
+    """Число тел, габариты и объём STEP, прочитанного заново в миллиметрах."""
+    from OCP.Bnd import Bnd_Box
+    from OCP.BRepBndLib import BRepBndLib
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    from OCP.IFSelect import IFSelect_RetDone
+    from OCP.STEPControl import STEPControl_Reader
+    from OCP.TopAbs import TopAbs_SOLID
+    from OCP.TopExp import TopExp_Explorer
+
+    path.write_bytes(data)
+    reader = STEPControl_Reader()
+    assert reader.ReadFile(str(path)) == IFSelect_RetDone
+    assert reader.TransferRoots() == 1
+    shape = reader.OneShape()
+    solids = TopExp_Explorer(shape, TopAbs_SOLID)
+    count = 0
+    while solids.More():
+        count += 1
+        solids.Next()
+    box = Bnd_Box()
+    BRepBndLib.Add_s(shape, box, False)
+    values = box.Get()
+    properties = GProp_GProps()
+    BRepGProp.VolumeProperties_s(shape, properties)
+    return count, list(values[:3]), list(values[3:]), properties.Mass()
+
+
+@pytest.mark.parametrize(
+    ("kind", "extents", "volume"),
+    [("block", [30, 20, 16], 9600.0), ("plate", [70, 50, 16], 55195.752)],
+)
+@requires_ocp
+def test_editor_step_is_one_body_in_calculation_coordinates(
+    kind: str,
+    extents: list[float],
+    volume: float,
+    api_headers: dict[str, str],
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "stl_storage_dir", str(tmp_path / "uploads"))
+    data = _step_file(tmp_path / "part.step", kind)
+    upload = client.post(
+        "/api/v1/scad/upload-step",
+        headers=api_headers,
+        files={"file": ("part.step", data)},
+    )
+    assert upload.status_code == 200, upload.text
+    stl_id = UUID(upload.json()["stl_id"])
+    exported, metadata = asyncio.run(step_import.export_editor_step(stl_id))
+    assert exported.startswith(b"ISO-10303-21;")
+    assert b"MILLI." in exported and b"INCH" not in exported
+    assert metadata == step_import.load_metadata(stl_id)
+    count, minimum, maximum, measured = _solid_measure(
+        tmp_path / "editor.step", exported
+    )
+    assert count == 1
+    assert minimum == pytest.approx([0, 0, 0], abs=1e-3)
+    assert maximum == pytest.approx(extents, abs=1e-3)
+    assert measured == pytest.approx(volume, rel=1e-4)
+
+
+@requires_ocp
+def test_editor_step_of_assembly_position_drops_the_placement(
+    api_headers: dict[str, str],
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    uploads = tmp_path / "uploads"
+    monkeypatch.setattr(settings, "stl_storage_dir", str(uploads))
+    data = _assembly_file(tmp_path / "assembly.step", "INCH")
+    files = {"file": ("assembly.step", data)}
+    catalog = client.post(
+        "/api/v1/scad/upload-step", headers=api_headers, files=files
+    ).json()
+    upper = catalog["positions"][0]
+    upload = client.post(
+        "/api/v1/scad/upload-step",
+        headers=api_headers,
+        files=files,
+        data={
+            "occurrence_id": upper["occurrence_id"],
+            "revision_sha256": catalog["revision_sha256"],
+        },
+    )
+    assert upload.status_code == 200, upload.text
+    stl_id = UUID(upload.json()["stl_id"])
+    exported, metadata = asyncio.run(step_import.export_editor_step(stl_id))
+    position = metadata.source.assembly_position
+    assert position is not None
+    assert position.occurrence_id == upper["occurrence_id"]
+    assert position.assembly_path == upper["assembly_path"] == "FIXTURE / UPPER"
+    for row, expected in zip(position.transform_mm, upper["transform_mm"], strict=True):
+        assert row == pytest.approx(expected)
+    count, minimum, maximum, measured = _solid_measure(
+        tmp_path / "editor.step", exported
+    )
+    # The occurrence is rotated and moved in the assembly; the editor receives
+    # the body where the calculation measures it: at the definition origin.
+    assert count == 1
+    assert minimum == pytest.approx([0, 0, 0], abs=1e-3)
+    assert maximum == pytest.approx([30, 20, 16], abs=1e-3)
+    assert measured == pytest.approx(9600, rel=1e-4)
+
+
+@requires_ocp
+def test_step_source_copy_requires_the_same_mesh(
+    api_headers: dict[str, str],
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "stl_storage_dir", str(tmp_path / "uploads"))
+    data = _step_file(tmp_path / "plate.step", "plate")
+    upload = client.post(
+        "/api/v1/scad/upload-step",
+        headers=api_headers,
+        files={"file": ("plate.step", data)},
+    )
+    assert upload.status_code == 200, upload.text
+    stl_id = UUID(upload.json()["stl_id"])
+    metadata = step_import.load_metadata(stl_id)
+    assert metadata is not None
+
+    with pytest.raises(StepImportError) as error:
+        asyncio.run(step_import.export_editor_step(uuid4()))
+    assert error.value.code == "step_not_found"
+
+    # A changed mesh does not inherit the STEP snapshot.
+    target = step_import.stl_storage_path(uuid4())
+    target.write_bytes(b"changed")
+    assert step_import.copy_step_source(stl_id, UUID(target.stem)) is None
+    assert not target.with_suffix(".step").exists()
+
+    target.write_bytes(base64.b64decode(upload.json()["stl_base64"]))
+    assert step_import.copy_step_source(stl_id, UUID(target.stem)) == metadata
+    assert target.with_suffix(".step").read_bytes() == data
+    assert step_import.load_metadata(UUID(target.stem)) == metadata
+    assert step_import.copy_step_source(uuid4(), UUID(target.stem)) is None
